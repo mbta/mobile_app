@@ -43,6 +43,7 @@ public enum class Settings(
     HideMaps(booleanPreferencesKey("hide_maps")),
     SearchRouteResults(booleanPreferencesKey("searchRouteResults_featureFlag")),
     StationAccessibility(booleanPreferencesKey("elevator_accessibility")),
+    TimeOrderedDepartures(booleanPreferencesKey("timeOrderedDepartures_featureFlag")),
 }
 
 public class MockSettingsRepository
