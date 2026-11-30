@@ -163,6 +163,7 @@ class StopOverviewViewTest {
                 isFavorite = { false },
                 navCallbacks = NavigationCallbacks.empty,
                 updateRouteStopFilter = filterState::value::set,
+                updatePageFilters = {},
                 openModal = {},
                 errorBannerViewModel = koinInject(),
             )
@@ -175,6 +176,8 @@ class StopOverviewViewTest {
         composeTestRule.onNodeWithText("Sample Route").assertExists()
         composeTestRule.onNodeWithText("Sample Headsign").assertExists()
         composeTestRule.onNodeWithText("1 min").assertExists()
+        // Time ordered departures feature flag is off
+        composeTestRule.onNodeWithText("By time").assertDoesNotExist()
     }
 
     @Test
@@ -234,6 +237,7 @@ class StopOverviewViewTest {
                 isFavorite = { false },
                 navCallbacks = NavigationCallbacks.empty,
                 updateRouteStopFilter = filterState::value::set,
+                updatePageFilters = {},
                 openModal = {},
                 errorBannerViewModel = koinInject(),
             )

@@ -190,7 +190,7 @@ fun MapAndSheetPage(
     val tileScrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
 
-    fun updateRouteStopFilters(filters: RouteStopPageFilters) {
+    fun updateStopPageFilters(filters: RouteStopPageFilters) {
         nearbyTabViewModel.setRouteStopFilters(
             currentNavEntry,
             filters,
@@ -340,7 +340,7 @@ fun MapAndSheetPage(
         // filterUpdates is a StateFlow on a shared view model, so it can replay a value before the
         // NavHost has attached its graph. Defer until the controller is ready rather than drop it.
         if (!navControllerInitialized) return@LaunchedEffect
-        filterUpdates?.let { updateRouteStopFilters(it) }
+        filterUpdates?.let { updateStopPageFilters(it) }
     }
 
     val vehiclesData: List<Vehicle> =
@@ -646,6 +646,7 @@ fun MapAndSheetPage(
                 allAlerts = nearbyTransit.alertData,
                 navCallbacks = navCallbacks,
                 updateRouteStopFilter = { updateRouteStopFilter(navRoute.stopId, it) },
+                updatePageFilters = ::updateStopPageFilters,
                 openModal = ::openModal,
                 errorBannerViewModel = errorBannerViewModel,
             )

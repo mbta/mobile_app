@@ -12,6 +12,7 @@ import com.mbta.tid.mbta_app.android.util.manageFavorites
 import com.mbta.tid.mbta_app.android.util.timer
 import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
+import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.utils.NavigationCallbacks
@@ -27,6 +28,7 @@ fun StopOverviewPage(
     allAlerts: AlertsStreamDataResponse?,
     navCallbacks: NavigationCallbacks,
     updateRouteStopFilter: (RouteStopFilter?) -> Unit,
+    updatePageFilters: (RouteStopPageFilters) -> Unit,
     openModal: (ModalRoutes) -> Unit,
     errorBannerViewModel: IErrorBannerViewModel,
     stopCentricViewModel: IStopCentricViewModel = koinInject(),
@@ -70,6 +72,7 @@ fun StopOverviewPage(
         ::isFavorite,
         navCallbacks,
         updateRouteStopFilter,
+        updatePageFilters,
         openModal,
         errorBannerViewModel,
         stopCentricViewModel,

@@ -595,9 +595,12 @@ public data class RouteCardData(
          * departing later than a scheduled trip (including added trips with a different ID) is
          * considered to cover that scheduled trip.
          */
-        public fun hasLaterTripsWithoutPredictions(tiles: List<TileData>): Boolean {
+        public fun hasLaterTripsWithoutPredictions(tiles: List<TileData>): Boolean =
+            hasLaterTripsWithoutPredictions(tiles.mapNotNull { it.upcoming.time }.maxOrNull())
+
+        internal fun hasLaterTripsWithoutPredictions(lastShownTime: EasternTimeInstant?): Boolean {
             if (!lineOrRoute.sortRoute.hidesScheduledTimes) return false
-            val lastTileTime = tiles.mapNotNull { it.upcoming.time }.maxOrNull() ?: return false
+            val lastTileTime = lastShownTime ?: return false
             return upcomingTrips.any { upcoming ->
                 val scheduledTime = upcoming.schedule?.stopTime
                 upcoming.prediction == null &&

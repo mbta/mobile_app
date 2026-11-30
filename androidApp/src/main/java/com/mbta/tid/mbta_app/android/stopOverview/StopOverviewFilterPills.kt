@@ -37,6 +37,7 @@ import com.mbta.tid.mbta_app.model.Line
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.Route
 import com.mbta.tid.mbta_app.model.RouteStopFilter
+import com.mbta.tid.mbta_app.model.response.GlobalResponse
 
 sealed interface PillFilter {
     val id: LineOrRoute.Id
@@ -50,6 +51,15 @@ sealed interface PillFilter {
         override val id: Line.Id
             get() = line.id
     }
+
+    companion object {
+        fun from(lineOrRoute: LineOrRoute, global: GlobalResponse?): PillFilter =
+            when (lineOrRoute) {
+                is LineOrRoute.Line -> ByLine(lineOrRoute.line)
+                is LineOrRoute.Route ->
+                    ByRoute(lineOrRoute.route, global?.getLine(lineOrRoute.route.lineId))
+            }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -59,11 +69,13 @@ fun StopOverviewFilterPills(
     filter: RouteStopFilter? = null,
     onTapRoutePill: (PillFilter) -> Unit,
     onClearFilter: () -> Unit,
+    multiSelection: Set<LineOrRoute.Id>? = null,
 ) {
+    val selectedIds = multiSelection ?: setOfNotNull(filter?.routeId)
 
     @Composable
-    fun pillHint(appliedFilter: RouteStopFilter?, pillFilter: PillFilter): String {
-        val filteredToPill = appliedFilter?.routeId == pillFilter.id
+    fun pillHint(pillFilter: PillFilter): String {
+        val filteredToPill = pillFilter.id in selectedIds
         return if (filteredToPill) {
             stringResource(R.string.stop_filter_pills_remove_hint)
         } else {
@@ -80,14 +92,14 @@ fun StopOverviewFilterPills(
                 .align(Alignment.CenterStart),
         ) {
             for (filterBy in servedRoutes) {
-                val isActive = filter == null || filter.routeId == filterBy.id
+                val isActive = selectedIds.isEmpty() || filterBy.id in selectedIds
                 val requester = remember { BringIntoViewRequester() }
                 val pillModifier =
                     Modifier.padding(end = 8.dp)
                         .minimumInteractiveComponentSize()
                         .bringIntoViewRequester(requester)
                         .clickable(
-                            onClickLabel = pillHint(filter, filterBy),
+                            onClickLabel = pillHint(filterBy),
                             onClick = { onTapRoutePill(filterBy) },
                         )
                         .semantics {
@@ -124,7 +136,7 @@ fun StopOverviewFilterPills(
             }
         }
 
-        if (filter != null) {
+        if (selectedIds.isNotEmpty()) {
             Button(
                 modifier = Modifier.align(Alignment.CenterEnd),
                 onClick = onClearFilter,
