@@ -1,5 +1,6 @@
 package com.mbta.tid.mbta_app.model.routeStopPage
 
+import com.mbta.tid.mbta_app.model.LeafFormat
 import com.mbta.tid.mbta_app.model.Route
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
 import com.mbta.tid.mbta_app.model.TripInstantDisplay
@@ -41,3 +42,16 @@ public data class TileData(
         }
     }
 }
+
+/**
+ * The departure tiles on the route stop page, in the order they're shown: [predicted] tiles come
+ * before the predictions not yet available tile (shown if [showPredictionsNotYetAvailable]), then
+ * [trailing] tiles (the scheduled-only last trip of a subway branch), then a tile for each
+ * [serviceEnded] branch.
+ */
+public data class TileGroups(
+    val predicted: List<TileData>,
+    val showPredictionsNotYetAvailable: Boolean,
+    val trailing: List<TileData>,
+    val serviceEnded: List<LeafFormat.Branched.BranchRow>,
+)

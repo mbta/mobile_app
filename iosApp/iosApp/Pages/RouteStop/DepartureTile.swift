@@ -9,6 +9,9 @@
 import Shared
 import SwiftUI
 
+/// The widest a departure tile gets before its headsign wraps
+private let departureTileMaxWidth: CGFloat = 195
+
 struct DepartureTile: View {
     @ObserveInjection var inject
     var data: TileData
@@ -29,7 +32,7 @@ struct DepartureTile: View {
     /// the ideal width is measured on the background in the initial render, then used on subsequent renders.
     @State var computedMultilineWidth: CGFloat? = nil
 
-    let maxTileWidth: CGFloat = 195.0
+    let maxTileWidth = departureTileMaxWidth
 
     private var hasRoutePill: Bool {
         if case .onPrediction = pillDecoration { true } else { false }
@@ -154,6 +157,43 @@ struct PredictionsNotAvailableYetTile: View {
                     .frame(width: iconDiameter, height: iconDiameter)
                     .offset(y: (iconDiameter - capHeight) / 2)
                     .foregroundColor(textColor.opacity(0.5))
+            }
+        }
+        .enableInjection()
+    }
+}
+
+/// Shown after the last ``DepartureTile`` for a branch whose service has ended for the day. Tapping it shows the
+/// service ended card for that branch.
+struct ServiceEndedTile: View {
+    @ObserveInjection var inject
+    var branch: LeafFormat.Branched.BranchedBranchRow
+    var onTap: () -> Void
+    var isSelected: Bool = false
+
+    var body: some View {
+        DepartureTileContainer(
+            onTap: onTap,
+            isSelected: isSelected,
+            maxWidth: departureTileMaxWidth,
+            accessibilityHint: NSLocalizedString(
+                "displays more information",
+                comment: "Screen reader hint for tapping on the trip details header on the stop page"
+            )
+        ) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(branch.headsign)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .font(Typography.footnoteSemibold)
+                    .multilineTextAlignment(.leading)
+                HStack(alignment: .center, spacing: 0) {
+                    if let route = branch.route {
+                        RoutePill(route: route, type: .flex)
+                        Spacer(minLength: 8)
+                    }
+                    Text("Service ended")
+                        .font(Typography.footnote)
+                }
             }
         }
         .enableInjection()

@@ -361,19 +361,33 @@ internal fun List<UpcomingTrip>.isArrivalOnly(): Boolean {
 /**
  * Associate each upcoming trip with its format.
  *
- * Any upcoming trip that shouldn't be shown will have a format of null.
+ * Any upcoming trip that shouldn't be shown will have a format of null. The trips with an
+ * [UpcomingTrip.id] in [scheduledLastTripIds] are shown even if they only have a scheduled time on
+ * a route that hides scheduled times, and are flagged as the last trip.
  */
 internal fun List<UpcomingTrip>.withFormat(
     now: EasternTimeInstant,
     route: Route,
     context: TripInstantDisplay.Context,
+    scheduledLastTripIds: Set<String>,
 ): List<UpcomingTrip.WithFormat> {
+    // Like [UpcomingTrip.format], but also shows the schedule of the scheduled last trips
+    fun UpcomingTrip.formatInList(lastTrip: Boolean) =
+        format(
+            now,
+            route.type,
+            context,
+            route.hidesScheduledTimes && this.id !in scheduledLastTripIds,
+            lastTrip,
+        )
+
     val formattedTrips =
         this.map {
             val last =
                 (route.type.isSubway() && it.prediction?.lastTrip == true) ||
-                    (!route.type.isSubway() && this.last() == it)
-            val formatted = it.format(now, route, context, last)
+                    (!route.type.isSubway() && this.last() == it) ||
+                    it.id in scheduledLastTripIds
+            val formatted = it.formatInList(last)
             UpcomingTrip.WithFormat(it, formatted)
         }
 
@@ -392,9 +406,9 @@ internal fun List<UpcomingTrip>.withFormat(
     // trip flag on the cancelled trip to false, and set it to true on the actual last trip
     return formattedTrips.map {
         if (it == lastNonCancelledTrip) {
-            it.copy(format = it.trip.format(now, route, context, true))
-        } else if (it.format?.lastTrip == true) {
-            it.copy(format = it.trip.format(now, route, context, false))
+            it.copy(format = it.trip.formatInList(true))
+        } else if (it.format?.lastTrip == true && it.trip.id !in scheduledLastTripIds) {
+            it.copy(format = it.trip.formatInList(false))
         } else {
             it
         }

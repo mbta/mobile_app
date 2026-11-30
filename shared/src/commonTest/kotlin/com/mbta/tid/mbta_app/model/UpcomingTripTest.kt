@@ -986,4 +986,67 @@ class UpcomingTripTest {
         assertEquals(Route.Id("route2"), UpcomingTrip(trip, schedule, prediction = null).routeId)
         assertEquals(Route.Id("route1"), UpcomingTrip(trip, schedule, prediction).routeId)
     }
+
+    private class ScheduledLastTripFixture {
+        val now = EasternTimeInstant.now()
+        val objects = ObjectCollectionBuilder()
+        val route = objects.route { type = RouteType.HEAVY_RAIL }
+
+        fun upcoming(minutes: Int, predicted: Boolean): UpcomingTrip {
+            val trip = objects.trip { routeId = route.id.idText }
+            val schedule = objects.schedule {
+                this.trip = trip
+                departureTime = now + minutes.minutes
+            }
+            val prediction =
+                if (predicted)
+                    objects.prediction {
+                        this.trip = trip
+                        departureTime = now + minutes.minutes
+                    }
+                else null
+            return objects.upcomingTrip(schedule, prediction)
+        }
+
+        fun lastTrips(trips: List<UpcomingTrip>, scheduledLastTripIds: Set<String>) =
+            trips
+                .withFormat(now, route, TripInstantDisplay.Context.RouteStop, scheduledLastTripIds)
+                .filter { it.format?.lastTrip == true }
+                .map { it.trip }
+    }
+
+    @Test
+    fun `withFormat shows the given scheduled last trips on routes that hide schedules`() {
+        val fixture = ScheduledLastTripFixture()
+        val predicted = fixture.upcoming(5, predicted = true)
+        val hidden = fixture.upcoming(20, predicted = false)
+        val last = fixture.upcoming(30, predicted = false)
+        val trips = listOf(predicted, hidden, last)
+
+        val shown =
+            trips
+                .withFormat(
+                    fixture.now,
+                    fixture.route,
+                    TripInstantDisplay.Context.RouteStop,
+                    setOf(last.id),
+                )
+                .filter { it.format != null }
+                .map { it.trip }
+        assertEquals(listOf(predicted, last), shown)
+        assertEquals(listOf(last), fixture.lastTrips(trips, setOf(last.id)))
+    }
+
+    @Test
+    fun `withFormat keeps the scheduled last trip flag when a later trip is hidden`() {
+        val fixture = ScheduledLastTripFixture()
+        val last = fixture.upcoming(30, predicted = false)
+        val trips =
+            listOf(
+                fixture.upcoming(5, predicted = true),
+                last,
+                fixture.upcoming(40, predicted = false),
+            )
+        assertEquals(listOf(last), fixture.lastTrips(trips, setOf(last.id)))
+    }
 }
