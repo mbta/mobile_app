@@ -68,14 +68,10 @@ struct VehicleMarkerView: View {
     }
 
     @ViewBuilder var vehicleIcon: some View {
-        if vehicle.decoration == .googlyEyes, routeAccents.type == .commuterRail {
-            Image(.vehicleCrEyes)
-        } else if vehicle.decoration == .googlyEyes, routeAccents.type.isSubway() {
-            Image(.vehicleSubwayEyes)
-        } else if vehicle.decoration == .winterHoliday, routeAccents.type.isSubway() {
-            Image(.vehicleSubwayWinterHoliday)
-        } else if vehicle.decoration == .pride {
+        if vehicle.decoration == .pride {
             routeIcon(routeAccents.type).foregroundStyle(.white)
+        } else if let decoration = vehicle.decoration {
+            routeIcon(routeAccents.type, decoration)
         } else {
             routeIcon(routeAccents.type).foregroundStyle(routeAccents.textColor)
         }
@@ -178,8 +174,8 @@ struct DecorationPreview: PreviewProvider {
         var body: some View {
             VStack(spacing: 16) {
                 demoRow(.pride)
-                demoRow(.winterHoliday, modes: [.lightRail, .heavyRail])
-                demoRow(.googlyEyes, modes: [.lightRail, .heavyRail, .commuterRail])
+                demoRow(.winterHoliday)
+                demoRow(.googlyEyes)
             }
             .padding(16)
             .background(Color.fill1)

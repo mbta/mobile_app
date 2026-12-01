@@ -166,18 +166,11 @@ fun VehiclePuck(
             }
         }
         val (modeIcon, colorFilter) =
-            when {
-                vehicle.decoration == Vehicle.Decoration.GooglyEyes &&
-                    routeType == RouteType.COMMUTER_RAIL ->
-                    Pair(painterResource(R.drawable.vehicle_cr_eyes), null)
-                vehicle.decoration == Vehicle.Decoration.GooglyEyes && routeType.isSubway() ->
-                    Pair(painterResource(R.drawable.vehicle_subway_eyes), null)
-                vehicle.decoration == Vehicle.Decoration.WinterHoliday && routeType.isSubway() ->
-                    Pair(painterResource(R.drawable.vehicle_subway_winter_holiday), null)
-                vehicle.decoration == Vehicle.Decoration.Pride ->
+            vehicle.decoration?.let {
+                if (it == Vehicle.Decoration.Pride)
                     Pair(routeIcon(routeType), ColorFilter.tint(Color.White))
-                else -> Pair(routeIcon(routeType), ColorFilter.tint(textColor))
-            }
+                else Pair(routeIcon(routeType, it), null)
+            } ?: Pair(routeIcon(routeType), ColorFilter.tint(textColor))
         Image(painter = modeIcon, contentDescription = null, colorFilter = colorFilter)
     }
 }
@@ -255,10 +248,7 @@ private fun DecorationPreview() {
     }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         DemoRow(Vehicle.Decoration.Pride)
-        DemoRow(Vehicle.Decoration.WinterHoliday, setOf(RouteType.LIGHT_RAIL, RouteType.HEAVY_RAIL))
-        DemoRow(
-            Vehicle.Decoration.GooglyEyes,
-            setOf(RouteType.LIGHT_RAIL, RouteType.HEAVY_RAIL, RouteType.COMMUTER_RAIL),
-        )
+        DemoRow(Vehicle.Decoration.WinterHoliday)
+        DemoRow(Vehicle.Decoration.GooglyEyes)
     }
 }
