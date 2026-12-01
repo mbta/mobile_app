@@ -26,6 +26,11 @@ class DisplayAlertTest {
         effect = Effect.ElevatorClosure
     }
 
+    val hereParkingNow = objects.alert {
+        id = "hereParkingNow"
+        effect = Effect.ParkingClosure
+    }
+
     val hereMajorLater = objects.alert {
         id = "hereMajorLater"
         effect = Effect.Shuttle
@@ -160,6 +165,14 @@ class DisplayAlertTest {
         assertEquals(
             AlertCardSpec.Elevator,
             DisplayAlert(hereElevatorNow).cardSpec(now, false, null),
+        )
+    }
+
+    @Test
+    fun `cardSpec parking`() {
+        assertEquals(
+            AlertCardSpec.Parking,
+            DisplayAlert(hereParkingNow).cardSpec(now, false, null),
         )
     }
 }

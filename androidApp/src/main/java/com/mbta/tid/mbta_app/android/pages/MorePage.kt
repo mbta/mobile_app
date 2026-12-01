@@ -138,6 +138,15 @@ fun MorePage(
                                                     )
                                                 }
                                             }
+                                            Settings.ParkingAlerts -> {
+                                                fcmInstallationId?.let {
+                                                    viewModel.updateParking(
+                                                        it,
+                                                        newValue,
+                                                        currentLocale,
+                                                    )
+                                                }
+                                            }
                                             Settings.DevDebugMode,
                                             Settings.HideMaps,
                                             Settings.SearchRouteResults,

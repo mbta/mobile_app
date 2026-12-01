@@ -42,6 +42,7 @@ import com.mbta.tid.mbta_app.android.util.TripRouteAccents
 import com.mbta.tid.mbta_app.android.util.contrastTranslucent
 import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 import com.mbta.tid.mbta_app.model.AlertCardSpec
+import com.mbta.tid.mbta_app.model.AlertSignificance
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.Direction
 import com.mbta.tid.mbta_app.model.LineOrRoute
@@ -86,9 +87,19 @@ fun StopOverviewRoutesView(
     val showStationAccessibility =
         SettingsCache.get(Settings.StationAccessibility) &&
             !globalData.isStopBlocklisted(stop.parentStationId ?: stop.id)
-    val elevatorAlerts =
-        routeCardData.flatMap { it.stopData.flatMap { it.elevatorAlerts } }.distinct()
-    val hasAccessibilityWarning = elevatorAlerts.isNotEmpty() || !stop.isWheelchairAccessible
+    val showParking =
+        SettingsCache.get(Settings.ParkingAlerts) &&
+            !globalData.isStopBlocklisted(stop.parentStationId ?: stop.id)
+    val stopLevelAlerts =
+        routeCardData
+            .flatMap {
+                it.stopData.flatMap {
+                    (if (showStationAccessibility) it.elevatorAlerts else emptyList()) +
+                        (if (showParking) it.parkingAlerts else emptyList())
+                }
+            }
+            .distinct()
+    val hasAccessibilityWarning = showStationAccessibility && !stop.isWheelchairAccessible
     val multiRoute = servedRoutes.size > 1
 
     Column(
@@ -150,18 +161,26 @@ fun StopOverviewRoutesView(
                 contentPadding =
                     PaddingValues(start = 15.dp, top = 17.dp, end = 15.dp, bottom = 16.dp),
             ) {
-                if (showStationAccessibility && hasAccessibilityWarning) {
+                if (stopLevelAlerts.isNotEmpty() || hasAccessibilityWarning) {
                     item {
                         Column(Modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (elevatorAlerts.isNotEmpty()) {
+                            if (stopLevelAlerts.isNotEmpty()) {
                                 AlertListContainer(
                                     highPriority =
-                                        elevatorAlerts.map {
+                                        stopLevelAlerts.map { alert ->
+                                            val spec =
+                                                when (alert.intrinsicSignificance) {
+                                                    AlertSignificance.Accessibility ->
+                                                        AlertCardSpec.Elevator
+                                                    AlertSignificance.Parking ->
+                                                        AlertCardSpec.Parking
+                                                    else -> AlertCardSpec.Basic
+                                                }
                                             { modifier ->
                                                 AlertCard(
-                                                    it,
+                                                    alert,
                                                     null,
-                                                    AlertCardSpec.Elevator,
+                                                    spec,
                                                     TripRouteAccents(
                                                         color = Color.Unspecified,
                                                         textColor = colorResource(R.color.text),
@@ -170,7 +189,7 @@ fun StopOverviewRoutesView(
                                                     {
                                                         openModal(
                                                             ModalRoutes.AlertDetails(
-                                                                it.id,
+                                                                alert.id,
                                                                 null,
                                                                 null,
                                                                 stop.id,

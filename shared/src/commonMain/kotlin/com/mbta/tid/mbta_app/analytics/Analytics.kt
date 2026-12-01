@@ -112,6 +112,12 @@ public abstract class Analytics {
 
     @OptIn(ExperimentalObjCName::class)
     @ObjCName(swiftName = "recordSession")
+    public fun recordSessionParkingAlerts(parkingAlerts: Boolean) {
+        setUserProperty("parking_alerts_on", parkingAlerts.toString())
+    }
+
+    @OptIn(ExperimentalObjCName::class)
+    @ObjCName(swiftName = "recordSession")
     public fun recordSessionHideMaps(hideMaps: Boolean) {
         setUserProperty("hide_maps_on", hideMaps.toString())
     }

@@ -92,6 +92,13 @@ public data class RouteCardData(
                     .filter { alert -> alert.effect == Alert.Effect.ElevatorClosure }
                     .distinct()
 
+        val parkingAlerts: List<Alert>
+            get() =
+                data
+                    .flatMap { it.alertsHere() }
+                    .filter { alert -> alert.intrinsicSignificance == AlertSignificance.Parking }
+                    .distinct()
+
         val hasElevatorAlerts: Boolean
             get() = elevatorAlerts.isNotEmpty()
     }
@@ -952,7 +959,9 @@ public data class RouteCardData(
                         )
                     val elevatorAlerts =
                         Alert.elevatorAlerts(activeRelevantAlerts, leafBuilder.stopIds.orEmpty())
-                    val alertsHere = (applicableAlerts + elevatorAlerts).distinct()
+                    val parkingAlerts =
+                        Alert.parkingAlerts(activeRelevantAlerts, leafBuilder.stopIds.orEmpty())
+                    val alertsHere = (applicableAlerts + elevatorAlerts + parkingAlerts).distinct()
 
                     // If the routes here are on the GL,
                     // include alerts on other branches as downstream alerts

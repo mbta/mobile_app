@@ -102,12 +102,14 @@ fun RouteStopDeparturesView(
 
     val showStationAccessibility =
         SettingsCache.get(Settings.StationAccessibility) && !global.isStopBlocklisted(stopId)
+    val showParking = SettingsCache.get(Settings.ParkingAlerts) && !global.isStopBlocklisted(stopId)
 
     val displayAlerts =
         DisplayAlerts.forAlertsAtStop(
             leaf.alertsHere(tripFilter?.tripId),
             leaf.alertsDownstream(tripFilter?.tripId),
             showStationAccessibility,
+            showParking,
             now,
         )
 
@@ -141,8 +143,12 @@ fun RouteStopDeparturesView(
         openModal(
             ModalRoutes.AlertDetails(
                 alertId = alert.id,
-                lineId = if (spec == AlertCardSpec.Elevator) null else lineId,
-                routeIds = if (spec == AlertCardSpec.Elevator) null else routeIds,
+                lineId =
+                    if (spec in setOf(AlertCardSpec.Elevator, AlertCardSpec.Parking)) null
+                    else lineId,
+                routeIds =
+                    if (spec in setOf(AlertCardSpec.Elevator, AlertCardSpec.Parking)) null
+                    else routeIds,
                 stopId = stop.id,
             ),
         )

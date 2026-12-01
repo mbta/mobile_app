@@ -40,6 +40,7 @@ internal class SettingsRepositoryTest : KoinTest {
                 Settings.SearchRouteResults to false,
                 Settings.StationAccessibility to false,
                 Settings.TimeOrderedDepartures to false,
+                Settings.ParkingAlerts to false,
             ),
             repo.getSettings(),
         )

@@ -67,6 +67,10 @@ struct StopOverviewView: View {
         settingsCache.get(.stationAccessibility) && !global.isStopBlocklisted(stop?.parentStationId ?? stopId)
     }
 
+    var parking: Bool {
+        settingsCache.get(.parkingAlerts) && !global.isStopBlocklisted(stop?.parentStationId ?? stopId)
+    }
+
     var routeCardData: [RouteCardData]? {
         if case let .stopOverview(data) = onEnum(of: routeData),
            data.filteredWith.stopId == stopId {
@@ -76,16 +80,18 @@ struct StopOverviewView: View {
 
     var servedRoutes: [StopOverviewFilterPills.FilterBy] { routeCardData?.servedRouteFilters ?? [] }
 
-    var elevatorAlerts: [Shared.Alert]? {
+    var stopLevelAlerts: [Shared.Alert]? {
         if let routeCardData {
-            routeCardData.flatMap { $0.stopData.flatMap(\.elevatorAlerts) }.removingDuplicates()
+            routeCardData.flatMap { routeCardData in routeCardData.stopData.flatMap { stopData in
+                (stationAccessibility ? stopData.elevatorAlerts : []) + (parking ? stopData.parkingAlerts : [])
+            } }.removingDuplicates()
         } else {
             nil
         }
     }
 
     var hasAccessibilityWarning: Bool {
-        elevatorAlerts?.isEmpty == false || stop?.isWheelchairAccessible == false
+        stationAccessibility && stop?.isWheelchairAccessible == false
     }
 
     var hasPillFilters: Bool { servedRoutes.count > 1 }
@@ -124,44 +130,42 @@ struct StopOverviewView: View {
                     Color.fill1.ignoresSafeArea(.all)
                     ScrollView {
                         LazyVStack(spacing: 0) {
-                            if stationAccessibility, hasAccessibilityWarning, let elevatorAlerts {
-                                if !elevatorAlerts.isEmpty {
-                                    let displayAlerts: DisplayAlerts = .init(highPriority: elevatorAlerts.map { alert in
-                                        DisplayAlert(alert: alert, isDownstream: false)
-                                    },
-                                    lowPriority: [])
-                                    AlertListContainer(displayAlerts: displayAlerts,
-                                                       showNotAccessibleCard: false,
-                                                       now: now,
-                                                       isAllServiceDisrupted: false,
-                                                       routeIdMatcher: MatcherWildcard(),
-                                                       stopIdMatcher: MatcherData(value: stopId as NSString),
-                                                       directionIdMatcher: MatcherWildcard(),
-                                                       tripId: nil,
-                                                       routeAccents: .init(),
-                                                       onRowTap: { id, _ in
-                                                           navManager.pushNavEntry(.alertDetails(
-                                                               alertId: id,
-                                                               line: nil,
-                                                               routes: nil,
-                                                               stop: stop
-                                                           ))
-                                                           analytics.tappedAlertDetails(
-                                                               routeId: nil,
-                                                               stopId: stopId,
-                                                               alertId: id,
-                                                               elevator: true
-                                                           )
-                                                       })
-                                                       .padding(.horizontal, 16)
-                                                       .padding(.bottom, 16)
+                            if let stopLevelAlerts, !stopLevelAlerts.isEmpty {
+                                let displayAlerts: DisplayAlerts = .init(highPriority: stopLevelAlerts.map { alert in
+                                    DisplayAlert(alert: alert, isDownstream: false)
+                                },
+                                lowPriority: [])
+                                AlertListContainer(displayAlerts: displayAlerts,
+                                                   showNotAccessibleCard: false,
+                                                   now: now,
+                                                   isAllServiceDisrupted: false,
+                                                   routeIdMatcher: MatcherWildcard(),
+                                                   stopIdMatcher: MatcherData(value: stopId as NSString),
+                                                   directionIdMatcher: MatcherWildcard(),
+                                                   tripId: nil,
+                                                   routeAccents: .init(),
+                                                   onRowTap: { id, _ in
+                                                       navManager.pushNavEntry(.alertDetails(
+                                                           alertId: id,
+                                                           line: nil,
+                                                           routes: nil,
+                                                           stop: stop
+                                                       ))
+                                                       analytics.tappedAlertDetails(
+                                                           routeId: nil,
+                                                           stopId: stopId,
+                                                           alertId: id,
+                                                           elevator: true
+                                                       )
+                                                   })
+                                                   .padding(.horizontal, 16)
+                                                   .padding(.bottom, 16)
 
-                                } else {
-                                    NotAccessibleCard()
-                                        .standaloneStyling()
-                                        .padding(.horizontal, 16)
-                                        .padding(.bottom, 16)
-                                }
+                            } else if hasAccessibilityWarning {
+                                NotAccessibleCard()
+                                    .standaloneStyling()
+                                    .padding(.horizontal, 16)
+                                    .padding(.bottom, 16)
                             }
 
                             if let routeCardData, let global {

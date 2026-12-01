@@ -21,6 +21,7 @@
     <string name="alert_details">Alert Details</string>
     <string name="alert_elevator_header">Elevator closure (%1$s)</string>
     <string name="alert_ended">Alert is no longer in effect</string>
+    <string name="alert_parking_header">Parking closure (%1$s)</string>
     <string name="alert_summary">&lt;b&gt;%1$s&lt;/b&gt;%2$s%3$s%4$s</string>
     <string name="alert_summary_location_successive">" from &lt;b&gt;%1$s&lt;/b&gt; to &lt;b&gt;%2$s&lt;/b&gt;"</string>
     <string name="alert_summary_timeframe_this_week">" through %1$s"</string>
@@ -299,6 +300,7 @@
     <string name="outbound">Outbound</string>
     <string name="parade">Parade</string>
     <string name="parade_lowercase">parade</string>
+    <string name="parking_alerts">Parking Alerts</string>
     <string name="parking_closed">Parking closed</string>
     <string name="parking_closure">Parking Closure</string>
     <string name="parking_issue">Parking Issue</string>

@@ -578,12 +578,20 @@ internal class FavoritesViewModelTest : KoinTest {
                 listOf(
                     Triple(
                         "fcmInstallationId",
-                        SubscriptionRequest.fromFavorites(initialFavorites.routeStopDirection),
+                        SubscriptionRequest.fromFavorites(
+                            initialFavorites.routeStopDirection,
+                            includeAccessibility = false,
+                            includeParking = false,
+                        ),
                         null,
                     ),
                     Triple(
                         "fcmInstallationId",
-                        SubscriptionRequest.fromFavorites(initialFavorites.routeStopDirection),
+                        SubscriptionRequest.fromFavorites(
+                            initialFavorites.routeStopDirection,
+                            includeAccessibility = false,
+                            includeParking = false,
+                        ),
                         "es",
                     ),
                 ),

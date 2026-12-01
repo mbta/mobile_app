@@ -122,6 +122,7 @@ struct AlertCard: View {
     var iconSize: Double {
         switch spec {
         case .elevator: elevatorIconSize
+        case .parking: elevatorIconSize
         default: miniIconSize
         }
     }
@@ -135,7 +136,7 @@ struct AlertCard: View {
                 let preservesOriginalColors: Bool = isPresenceOfWhalesAlert || alertState == .elevator
                 let iconSize =
                     if isPresenceOfWhalesAlert { 32.0 }
-                    else if alertState == .allClear || spec == .elevator { elevatorIconSize }
+                    else if alertState == .allClear || spec == .elevator || spec == .parking { elevatorIconSize }
                     else { miniIconSize }
                 HStack(alignment: .center, spacing: isPresenceOfWhalesAlert ? 12 : 16) {
                     // Override alert state and icon size in the case of all clear

@@ -452,4 +452,49 @@ final class StopOverviewViewTests: XCTestCase {
         let sut = overviewView.withFixedSettings([.stationAccessibility: true])
         XCTAssertNotNil(try sut.inspect().find(text: "Elevator alert"))
     }
+
+    @MainActor func testShowsParkingAlertsWhenGroupedByDirection() async throws {
+        let alert = try XCTUnwrap(builder?.clone().alert { alert in
+            alert.header = "Parking alert"
+            alert.effect = .parkingClosure
+            alert.informedEntity(
+                activities: [.parkCar],
+                directionId: nil,
+                facility: nil,
+                route: nil,
+                routeType: nil,
+                stop: self.stop!.id,
+                trip: nil
+            )
+        })
+
+        let routeCardData = try await RouteCardData.companion.routeCardsForStopList(
+            stopIds: [XCTUnwrap(stop?.id)] + stop!.childStopIds,
+            globalData: XCTUnwrap(globalResponse),
+            sortByDistanceFrom: nil,
+            schedules: nil,
+            predictions: .init(objects: XCTUnwrap(builder)),
+            alerts: .init(alerts: [alert.id: alert]),
+            now: XCTUnwrap(now),
+            context: .stopOverview
+        )!
+
+        let overviewView = try StopOverviewView(
+            filters: .init(stopId: XCTUnwrap(stop?.id)),
+            routeData: StopCentricViewModel.RouteDataStopOverview(
+                filteredWith: .init(stopId: XCTUnwrap(stop?.id)),
+                routeCards: routeCardData
+            ),
+            favorites: .init(routeStopDirection: [:]),
+            global: .init(objects: XCTUnwrap(builder)),
+            now: XCTUnwrap(now),
+            setRouteStopFilter: { _ in },
+            navCallbacks: .companion.empty,
+            errorBannerVM: errorBannerViewModel,
+            navManager: .init(),
+        )
+
+        let sut = overviewView.withFixedSettings([.parkingAlerts: true])
+        XCTAssertNotNil(try sut.inspect().find(text: "Parking alert"))
+    }
 }

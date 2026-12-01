@@ -81,7 +81,9 @@ fun TripDetailsPage(
             ModalRoutes.AlertDetails(
                 alertId = alert.id,
                 lineId = null,
-                routeIds = if (spec == AlertCardSpec.Elevator) null else listOfNotNull(route?.id),
+                routeIds =
+                    if (spec in setOf(AlertCardSpec.Elevator, AlertCardSpec.Parking)) null
+                    else listOfNotNull(route?.id),
                 stopId = filter.stopId,
             ),
         )
