@@ -98,14 +98,6 @@ public class MoreViewModel(
                             label = SharedString.RouteSearch,
                             settings = Settings.SearchRouteResults,
                         ),
-                        MoreItem.Action(
-                            label = SharedString.ForceNotificationsBeta,
-                            action = {
-                                CoroutineScope(coroutineDispatcher).launch {
-                                    onboardingRepository.notificationsBetaResetAndForce()
-                                }
-                            },
-                        ),
                         MoreItem.Toggle(
                             label = SharedString.TimeOrderedDepartures,
                             settings = Settings.TimeOrderedDepartures,
