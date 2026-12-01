@@ -24,6 +24,7 @@ public enum class SharedString {
     SupportHours,
     SupportSection,
     TermsOfUse,
+    TimeOrderedDepartures,
     TripPlanner,
     ViewSourceOnGithub,
 }

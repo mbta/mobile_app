@@ -10,18 +10,18 @@ import androidx.compose.ui.Modifier
 import com.mbta.tid.mbta_app.analytics.Analytics
 import com.mbta.tid.mbta_app.android.ModalRoutes
 import com.mbta.tid.mbta_app.android.state.getGlobalData
-import com.mbta.tid.mbta_app.android.stopOverview.PillFilter.ByLine
-import com.mbta.tid.mbta_app.android.stopOverview.PillFilter.ByRoute
 import com.mbta.tid.mbta_app.android.util.IsLoadingSheetContents
+import com.mbta.tid.mbta_app.android.util.SettingsCache
 import com.mbta.tid.mbta_app.android.util.modifiers.loading
-import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.LoadingPlaceholders
 import com.mbta.tid.mbta_app.model.RouteCardData
 import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
+import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.Stop
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
 import com.mbta.tid.mbta_app.repositories.ErrorKey
+import com.mbta.tid.mbta_app.repositories.Settings
 import com.mbta.tid.mbta_app.routes.SheetRoutes
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.utils.NavigationCallbacks
@@ -38,6 +38,7 @@ fun StopOverviewView(
     isFavorite: (RouteStopDirection) -> Boolean?,
     navCallbacks: NavigationCallbacks,
     updateRouteStopFilter: (RouteStopFilter?) -> Unit,
+    updatePageFilters: (RouteStopPageFilters) -> Unit,
     openModal: (ModalRoutes) -> Unit,
     errorBannerViewModel: IErrorBannerViewModel,
     stopCentricViewModel: IStopCentricViewModel = koinInject(),
@@ -49,12 +50,23 @@ fun StopOverviewView(
     val analytics: Analytics = koinInject()
 
     val state by stopCentricViewModel.models.collectAsState()
-    val routeCardData =
-        when (val data = state.routeData) {
-            is StopCentricViewModel.RouteData.StopOverview ->
-                if (data.filteredWith.stopId == stopId) data.routeCards else null
-            else -> null
+    val stopOverviewData =
+        (state.routeData as? StopCentricViewModel.RouteData.StopOverview)?.takeIf {
+            it.filteredWith.stopId == stopId
         }
+    val routeCardData = stopOverviewData?.routeCards
+
+    val timeOrderedEnabled = SettingsCache.get(Settings.TimeOrderedDepartures)
+    val timeOrdered =
+        if (timeOrderedEnabled)
+            TimeOrderedProps(
+                mode = state.departureGroupingMode,
+                departures = stopOverviewData?.timeOrderedDepartures,
+                setMode = stopCentricViewModel::setDepartureGroupingMode,
+                setRouteFilter = stopCentricViewModel::setTimeOrderedRouteFilter,
+                openRouteStop = updatePageFilters,
+            )
+        else null
 
     val onTapRoutePill = { pillFilter: PillFilter ->
         analytics.tappedRouteFilter(pillFilter.id, stopId)
@@ -73,13 +85,7 @@ fun StopOverviewView(
     fun getFilterPillRoutes(
         routeCardData: List<RouteCardData>,
         global: GlobalResponse,
-    ): List<PillFilter> = routeCardData.map {
-        when (val lineOrRoute = it.lineOrRoute) {
-            is LineOrRoute.Line -> ByLine(lineOrRoute.line)
-            is LineOrRoute.Route ->
-                ByRoute(lineOrRoute.route, global.getLine(lineOrRoute.route.lineId))
-        }
-    }
+    ): List<PillFilter> = routeCardData.map { PillFilter.from(it.lineOrRoute, global) }
 
     if (routeCardData != null) {
         stop?.let {
@@ -98,6 +104,7 @@ fun StopOverviewView(
                 navCallbacks,
                 onTapRoutePill,
                 updateRouteStopFilter,
+                timeOrdered,
                 openModal,
             )
         }
@@ -124,6 +131,7 @@ fun StopOverviewView(
                     onTapRoutePill = {},
                     updateRouteStopFilter = {},
                     openModal = {},
+                    timeOrdered = timeOrdered?.copy(departures = null),
                 )
             }
         }

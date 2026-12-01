@@ -42,6 +42,7 @@ import com.mbta.tid.mbta_app.android.util.TripRouteAccents
 import com.mbta.tid.mbta_app.android.util.contrastTranslucent
 import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 import com.mbta.tid.mbta_app.model.AlertCardSpec
+import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.Direction
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
@@ -77,8 +78,11 @@ fun StopOverviewRoutesView(
     navCallbacks: NavigationCallbacks,
     onTapRoutePill: (PillFilter) -> Unit,
     updateRouteStopFilter: (RouteStopFilter?) -> Unit,
+    timeOrdered: TimeOrderedProps? = null,
     openModal: (ModalRoutes) -> Unit,
 ) {
+    val timeOrderedDepartures =
+        timeOrdered?.departures?.takeIf { timeOrdered.mode == DepartureGroupingMode.ByTime }
     val showStationAccessibility =
         SettingsCache.get(Settings.StationAccessibility) &&
             !globalData.isStopBlocklisted(stop.parentStationId ?: stop.id)
@@ -99,13 +103,34 @@ fun StopOverviewRoutesView(
                 buttonColors = ButtonDefaults.contrastTranslucent(),
             )
             ChannelDebugView(content = { Text("stop id: ${stop.id}") })
+            if (timeOrdered != null) {
+                DepartureGroupingToggle(
+                    timeOrdered.mode,
+                    timeOrdered.setMode,
+                    Modifier.padding(bottom = 8.dp),
+                )
+            }
             if (multiRoute) {
                 Box(Modifier.height(56.dp).fillMaxWidth()) {
-                    StopOverviewFilterPills(
-                        servedRoutes = servedRoutes,
-                        onTapRoutePill = onTapRoutePill,
-                        onClearFilter = { updateRouteStopFilter(null) },
-                    )
+                    if (timeOrderedDepartures != null) {
+                        StopOverviewFilterPills(
+                            servedRoutes =
+                                timeOrderedPillFilters(timeOrderedDepartures, globalData),
+                            onTapRoutePill = {
+                                timeOrdered.setRouteFilter(
+                                    toggledRouteFilter(timeOrderedDepartures, it),
+                                )
+                            },
+                            onClearFilter = { timeOrdered.setRouteFilter(emptySet()) },
+                            multiSelection = timeOrderedDepartures.selectedRouteIds,
+                        )
+                    } else {
+                        StopOverviewFilterPills(
+                            servedRoutes = servedRoutes,
+                            onTapRoutePill = onTapRoutePill,
+                            onClearFilter = { updateRouteStopFilter(null) },
+                        )
+                    }
                 }
             }
         }
@@ -163,17 +188,21 @@ fun StopOverviewRoutesView(
                         }
                     }
                 }
-                items(routeCardData, key = { it.lineOrRoute.id.idText }) { routeCardData ->
-                    RouteCard(
-                        routeCardData,
-                        globalData,
-                        now,
-                        isFavorite = { rsd -> isFavorite(rsd) },
-                        showStopHeader = false,
-                        onOpenRouteStop = { _, routeStopFilter ->
-                            updateRouteStopFilter(routeStopFilter)
-                        },
-                    )
+                if (timeOrderedDepartures != null) {
+                    timeOrderedDepartureItems(timeOrderedDepartures, timeOrdered.openRouteStop)
+                } else {
+                    items(routeCardData, key = { it.lineOrRoute.id.idText }) { routeCardData ->
+                        RouteCard(
+                            routeCardData,
+                            globalData,
+                            now,
+                            isFavorite = { rsd -> isFavorite(rsd) },
+                            showStopHeader = false,
+                            onOpenRouteStop = { _, routeStopFilter ->
+                                updateRouteStopFilter(routeStopFilter)
+                            },
+                        )
+                    }
                 }
             }
         }

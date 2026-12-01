@@ -116,6 +116,7 @@ extension SharedString {
                 "Terms of Use",
                 comment: "Label for a More page link to the MBTA.com terms of use"
             )
+        case .timeOrderedDepartures: "Time Ordered Departures" // dev only, no i18n
         case .tripPlanner:
             NSLocalizedString(
                 "Trip Planner",

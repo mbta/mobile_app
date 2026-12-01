@@ -106,6 +106,10 @@ public class MoreViewModel(
                                 }
                             },
                         ),
+                        MoreItem.Toggle(
+                            label = SharedString.TimeOrderedDepartures,
+                            settings = Settings.TimeOrderedDepartures,
+                        ),
                         MoreItem.Action(
                             label = SharedString.Crash,
                             action = {
