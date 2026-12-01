@@ -17,23 +17,12 @@ import com.mbta.tid.mbta_app.android.component.PillDecoration
 import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.LeafFormat
-import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.UpcomingFormat
-import com.mbta.tid.mbta_app.model.response.GlobalResponse
 import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
 
 // TODO: All strings in this file are placeholders until designs are finalized, then localize them
-
-/** Everything needed to show the "By time" mode. Only provided when the feature flag is enabled. */
-data class TimeOrderedProps(
-    val mode: DepartureGroupingMode,
-    val departures: TimeOrderedDepartures?,
-    val setMode: (DepartureGroupingMode) -> Unit,
-    val setRouteFilter: (Set<LineOrRoute.Id>) -> Unit,
-    val openRouteStop: (RouteStopPageFilters) -> Unit,
-)
 
 @Composable
 fun DepartureGroupingToggle(
@@ -59,18 +48,6 @@ fun DepartureGroupingToggle(
         }
     }
 }
-
-fun timeOrderedPillFilters(
-    departures: TimeOrderedDepartures,
-    globalData: GlobalResponse?,
-): List<PillFilter> = departures.filterOptions.map { PillFilter.from(it.lineOrRoute, globalData) }
-
-fun toggledRouteFilter(
-    departures: TimeOrderedDepartures,
-    pillFilter: PillFilter,
-): Set<LineOrRoute.Id> =
-    if (pillFilter.id in departures.selectedRouteIds) departures.selectedRouteIds - pillFilter.id
-    else departures.selectedRouteIds + pillFilter.id
 
 fun LazyListScope.timeOrderedDepartureItems(
     departures: TimeOrderedDepartures,

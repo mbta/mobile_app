@@ -106,7 +106,6 @@ class StopOverviewTimeOrderedViewTest {
                 now = now,
                 isFavorite = { false },
                 navCallbacks = NavigationCallbacks.empty,
-                updateRouteStopFilter = {},
                 updatePageFilters = updatePageFilters,
                 openModal = {},
                 errorBannerViewModel = koinInject(),
@@ -123,6 +122,7 @@ class StopOverviewTimeOrderedViewTest {
                     StopCentricViewModel.RouteData.StopOverview(
                         StopOverviewPageFilters(stop.id),
                         routeCards,
+                        TimeOrderedDepartures.empty(),
                     ),
                 ),
             )

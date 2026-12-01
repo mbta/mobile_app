@@ -7,20 +7,25 @@ import androidx.compose.ui.test.onNodeWithText
 import com.mbta.tid.mbta_app.android.loadKoinMocks
 import com.mbta.tid.mbta_app.android.testUtils.assertCanBeDisplayed
 import com.mbta.tid.mbta_app.model.Alert
+import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.LocationType
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder.Single
 import com.mbta.tid.mbta_app.model.RouteCardData
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteType
+import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
 import com.mbta.tid.mbta_app.model.WheelchairBoardingStatus
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
 import com.mbta.tid.mbta_app.model.response.PredictionsStreamDataResponse
+import com.mbta.tid.mbta_app.model.stopOverviewPage.PillCallbacks
+import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
 import com.mbta.tid.mbta_app.repositories.MockSettingsRepository
 import com.mbta.tid.mbta_app.repositories.Settings
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.utils.NavigationCallbacks
+import com.mbta.tid.mbta_app.viewModel.StopCentricViewModel
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -131,15 +136,23 @@ class StopOverviewRoutesViewTest {
 
             StopOverviewRoutesView(
                 stop = stop,
-                routeCardData = routeCardData,
+                timeOrderedEnabled = false,
+                departureGroupingMode = DepartureGroupingMode.ByRoute,
+                setGroupingMode = {},
+                data =
+                    StopCentricViewModel.RouteData.StopOverview(
+                        filteredWith = StopOverviewPageFilters(stop.id),
+                        routeCards = routeCardData,
+                        timeOrdered = TimeOrderedDepartures.empty(),
+                    ),
                 servedRoutes = emptyList(),
                 errorBannerViewModel = koinInject(),
                 now = now,
                 globalData = globalResponse,
                 isFavorite = { false },
                 navCallbacks = NavigationCallbacks.empty,
-                onTapRoutePill = {},
-                updateRouteStopFilter = filterState::value::set,
+                pillCallbacks = PillCallbacks(),
+                onTapRow = { rspFilters -> filterState.value = rspFilters.routeStopFilter },
             ) {}
         }
 
@@ -173,15 +186,23 @@ class StopOverviewRoutesViewTest {
 
             StopOverviewRoutesView(
                 stop = inaccessibleStop,
-                routeCardData = routeCardData,
+                timeOrderedEnabled = false,
+                departureGroupingMode = DepartureGroupingMode.ByRoute,
+                setGroupingMode = {},
+                data =
+                    StopCentricViewModel.RouteData.StopOverview(
+                        filteredWith = StopOverviewPageFilters(stop.id),
+                        routeCards = routeCardData,
+                        timeOrdered = TimeOrderedDepartures.empty(),
+                    ),
                 servedRoutes = emptyList(),
                 errorBannerViewModel = koinInject(),
                 now = now,
                 globalData = globalResponse,
                 isFavorite = { false },
                 navCallbacks = NavigationCallbacks.empty,
-                onTapRoutePill = {},
-                updateRouteStopFilter = filterState::value::set,
+                pillCallbacks = PillCallbacks(),
+                onTapRow = { rspFilters -> filterState.value = rspFilters.routeStopFilter },
             ) {}
         }
 
@@ -220,15 +241,23 @@ class StopOverviewRoutesViewTest {
 
             StopOverviewRoutesView(
                 stop = stop,
-                routeCardData = routeCardData,
+                timeOrderedEnabled = false,
+                departureGroupingMode = DepartureGroupingMode.ByRoute,
+                setGroupingMode = {},
+                data =
+                    StopCentricViewModel.RouteData.StopOverview(
+                        filteredWith = StopOverviewPageFilters(stop.id),
+                        routeCards = routeCardData,
+                        timeOrdered = TimeOrderedDepartures.empty(),
+                    ),
                 servedRoutes = emptyList(),
                 errorBannerViewModel = koinInject(),
                 now = now,
                 globalData = globalResponse,
                 isFavorite = { false },
                 navCallbacks = NavigationCallbacks.empty,
-                onTapRoutePill = {},
-                updateRouteStopFilter = filterState::value::set,
+                pillCallbacks = PillCallbacks(),
+                onTapRow = { rspFilters -> filterState.value = rspFilters.routeStopFilter },
             ) {}
         }
 

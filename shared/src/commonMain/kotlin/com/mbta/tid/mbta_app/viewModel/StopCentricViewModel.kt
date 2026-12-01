@@ -92,8 +92,8 @@ public class StopCentricViewModel(
         constructor(
             override val filteredWith: StopOverviewPageFilters,
             val routeCards: List<RouteCardData>,
-            val timeOrderedDepartures: TimeOrderedDepartures? = null,
-        ) : RouteData()
+            val timeOrdered: TimeOrderedDepartures,
+        ) : RouteData() {}
     }
 
     @set:JvmName("setAlertsState")
@@ -236,17 +236,14 @@ public class StopCentricViewModel(
                             RouteData.StopOverview(
                                 resolvedFilters,
                                 routeCards,
-                                timeOrderedDepartures =
-                                    if (departureGroupingMode == DepartureGroupingMode.ByTime)
-                                        TimeOrderedDepartures.build(
-                                            routeCards,
-                                            timeOrderedRouteFilter,
-                                            // TODO: Get favorites so they can be sorted first
-                                            favoriteRouteIds = emptySet(),
-                                            globalData,
-                                            now,
-                                        )
-                                    else null,
+                                TimeOrderedDepartures.build(
+                                    routeCards,
+                                    timeOrderedRouteFilter,
+                                    // TODO: Get favorites so they can be sorted first
+                                    favoriteRouteIds = emptySet(),
+                                    globalData,
+                                    now,
+                                ),
                             )
                         }
                 }
