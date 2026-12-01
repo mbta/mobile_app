@@ -109,6 +109,14 @@ android {
         @Suppress("UnstableApiUsage")
         generateLocaleConfig = true
     }
+    lint {
+        //noinspection WrongGradleMethod
+        if (gradle.startParameter.taskNames.any { it.endsWith("ProdRelease") }) {
+            fatal += "MissingTranslation"
+        } else {
+            warning += "MissingTranslation"
+        }
+    }
 }
 
 dependencies {
