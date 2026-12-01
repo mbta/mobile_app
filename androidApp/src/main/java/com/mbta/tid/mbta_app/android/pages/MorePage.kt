@@ -140,7 +140,8 @@ fun MorePage(
                                             }
                                             Settings.DevDebugMode,
                                             Settings.HideMaps,
-                                            Settings.SearchRouteResults -> {}
+                                            Settings.SearchRouteResults,
+                                            Settings.TimeOrderedDepartures -> {}
                                         }
                                     },
                                 )

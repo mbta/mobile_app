@@ -98,6 +98,10 @@ public class MoreViewModel(
                             label = SharedString.RouteSearch,
                             settings = Settings.SearchRouteResults,
                         ),
+                        MoreItem.Toggle(
+                            label = SharedString.TimeOrderedDepartures,
+                            settings = Settings.TimeOrderedDepartures,
+                        ),
                         MoreItem.Action(
                             label = SharedString.Crash,
                             action = {

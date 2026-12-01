@@ -35,6 +35,7 @@ val SharedString.value: String
             SharedString.SupportHours -> stringResource(R.string.more_section_support_note_hours)
             SharedString.SupportSection -> stringResource(R.string.more_section_support)
             SharedString.TermsOfUse -> stringResource(R.string.other_link_tos)
+            SharedString.TimeOrderedDepartures -> "Time Ordered Departures"
             SharedString.TripPlanner -> stringResource(R.string.resources_link_trip_planner)
             SharedString.ViewSourceOnGithub -> stringResource(R.string.other_link_source_code)
         }
