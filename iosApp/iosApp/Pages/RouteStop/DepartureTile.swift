@@ -32,8 +32,6 @@ struct DepartureTile: View {
     /// the ideal width is measured on the background in the initial render, then used on subsequent renders.
     @State var computedMultilineWidth: CGFloat? = nil
 
-    let maxTileWidth = departureTileMaxWidth
-
     private var hasRoutePill: Bool {
         if case .onPrediction = pillDecoration { true } else { false }
     }
@@ -44,7 +42,7 @@ struct DepartureTile: View {
         DepartureTileContainer(
             onTap: onTap,
             isSelected: isSelected,
-            maxWidth: maxTileWidth,
+            maxWidth: departureTileMaxWidth,
             accessibilityHint: NSLocalizedString(
                 "displays more information about this trip",
                 comment: "Screen reader hint for tapping a departure card in stop details"
@@ -61,7 +59,7 @@ struct DepartureTile: View {
                     } else {
                         Text(headsign)
                             .lineLimit(1)
-                            .frame(maxWidth: maxTileWidth)
+                            .frame(maxWidth: departureTileMaxWidth)
                             .font(Typography.footnoteSemibold)
                             .multilineTextAlignment(.leading)
                             .background {
@@ -78,10 +76,10 @@ struct DepartureTile: View {
                                                  very tall with no visible headsign. If for some reason the width is
                                                  0.0, set it to the max width of 195 so that it at least renders.
                                                  */
-                                                if width > 0.0, width < maxTileWidth {
+                                                if width > 0.0, width < departureTileMaxWidth {
                                                     computedMultilineWidth = width
                                                 } else {
-                                                    computedMultilineWidth = maxTileWidth
+                                                    computedMultilineWidth = departureTileMaxWidth
                                                 }
                                             }
                                         }
@@ -177,8 +175,8 @@ struct ServiceEndedTile: View {
             isSelected: isSelected,
             maxWidth: departureTileMaxWidth,
             accessibilityHint: NSLocalizedString(
-                "displays more information",
-                comment: "Screen reader hint for tapping on the trip details header on the stop page"
+                "displays more information about this trip",
+                comment: "Screen reader hint for tapping a departure card in stop details"
             )
         ) {
             VStack(alignment: .leading, spacing: 4) {

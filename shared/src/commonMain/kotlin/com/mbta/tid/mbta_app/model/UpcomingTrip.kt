@@ -169,7 +169,8 @@ constructor(
             .takeUnless {
                 it.format is TripInstantDisplay.Hidden ||
                     // API best practices call for hiding scheduled times on subway
-                    (hideSchedule &&
+                    (context != TripInstantDisplay.Context.TripDetails &&
+                        hideSchedule &&
                         (it.format is TripInstantDisplay.ScheduleTime ||
                             it.format is TripInstantDisplay.ScheduleMinutes))
             }
@@ -369,7 +370,7 @@ internal fun List<UpcomingTrip>.withFormat(
     now: EasternTimeInstant,
     route: Route,
     context: TripInstantDisplay.Context,
-    scheduledLastTripIds: Set<String>,
+    scheduledLastTripIds: Set<String> = emptySet(),
 ): List<UpcomingTrip.WithFormat> {
     // Like [UpcomingTrip.format], but also shows the schedule of the scheduled last trips
     fun UpcomingTrip.formatInList(lastTrip: Boolean) =

@@ -1038,6 +1038,28 @@ class UpcomingTripTest {
     }
 
     @Test
+    fun `withFormat shows the given schedules on routes that hide schedules when context is trip details`() {
+        val fixture = ScheduledLastTripFixture()
+        val predicted = fixture.upcoming(5, predicted = true)
+        val hidden = fixture.upcoming(20, predicted = false)
+        val last = fixture.upcoming(30, predicted = false)
+        val trips = listOf(predicted, hidden, last)
+
+        val shown =
+            trips
+                .withFormat(
+                    fixture.now,
+                    fixture.route,
+                    TripInstantDisplay.Context.TripDetails,
+                    setOf(last.id),
+                )
+                .filter { it.format != null }
+                .map { it.trip }
+        assertEquals(listOf(predicted, hidden, last), shown)
+        assertEquals(listOf(last), fixture.lastTrips(trips, setOf(last.id)))
+    }
+
+    @Test
     fun `withFormat keeps the scheduled last trip flag when a later trip is hidden`() {
         val fixture = ScheduledLastTripFixture()
         val last = fixture.upcoming(30, predicted = false)

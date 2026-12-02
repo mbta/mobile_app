@@ -110,7 +110,6 @@ fun RouteStopDeparturesView(
         }
 
     var tappedInfoTile: InfoTileSelection? by remember(routeStopFilter) { mutableStateOf(null) }
-    // The tapped tile stays selected until a trip is tapped or the tile is no longer shown
     val selectedInfoTile =
         when (val selection = tappedInfoTile) {
             InfoTileSelection.PredictionsNotYetAvailable ->
