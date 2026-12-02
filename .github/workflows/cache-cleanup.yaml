@@ -3,7 +3,7 @@ name: Clean up GitHub Actions cache
 on:
   workflow_dispatch:
   schedule:
-    - cron: "32 */12 * * MON-FRI"
+    - cron: "32 */6 * * MON-FRI"
 
 jobs:
   cleanup:
@@ -15,14 +15,21 @@ jobs:
       # TODO: Remove once https://github.com/actions/runner-images/issues/15018 is resolved
       - name: Upgrade CA certificates
         run: sudo apt-get update && sudo apt-get install -y --only-upgrade ca-certificates
-      - run: |
-          gh cache list \
-            --json id,lastAccessedAt,ref \
-            --limit 100 \
-            --sort last_accessed_at \
-            --order asc \
-            --jq '.[] | select(.ref | startswith("refs/heads/gh-readonly-queue/")) | .id' | \
-            xargs -n1 gh cache delete
+      - name: Delete least recently used caches when the limit is closed to budget
+        run: |
+          budget_bytes=$((CACHE_BUDGET_GIB * 1024 * 1024 * 1024))
+          kept_bytes=0
+
+          # Keep the most recently used caches that fit in the budget; delete the rest.
+          gh cache list --limit 1000 --sort last_accessed_at --order desc --json id,sizeInBytes \
+            --jq '.[] | "\(.id) \(.sizeInBytes)"' |
+            while read -r id size; do
+              kept_bytes=$((kept_bytes + size))
+              if [ "$kept_bytes" -gt "$budget_bytes" ]; then
+                gh cache delete "$id"
+              fi
+            done
         env:
+          CACHE_BUDGET_GIB: 9
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
