@@ -1,10 +1,13 @@
 package com.mbta.tid.mbta_app.viewModel
 
+import app.cash.turbine.Event
 import app.cash.turbine.test
 import app.cash.turbine.turbineScope
 import com.mbta.tid.mbta_app.dependencyInjection.MockRepositories
 import com.mbta.tid.mbta_app.dependencyInjection.repositoriesModule
+import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.Line
+import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.Route
 import com.mbta.tid.mbta_app.model.RouteStopFilter
@@ -15,6 +18,7 @@ import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.PredictionsByStopJoinResponse
 import com.mbta.tid.mbta_app.model.response.ScheduleResponse
 import com.mbta.tid.mbta_app.repositories.IdleScheduleRepository
+import com.mbta.tid.mbta_app.repositories.MockDepartureGroupingPreferencesRepository
 import com.mbta.tid.mbta_app.repositories.MockErrorBannerStateRepository
 import com.mbta.tid.mbta_app.repositories.MockPinnedRoutesRepository
 import com.mbta.tid.mbta_app.repositories.MockPredictionsRepository
@@ -440,6 +444,181 @@ class StopCentricViewModelTest : KoinTest {
 
             filterUpdatesTurbine.awaitItemSatisfying {
                 it?.tripFilter?.tripId == trip1.id
+            }
+        }
+    }
+
+    @Test
+    fun testTripFilterNotOverriddenWhenNavigatingFromStopOverview() = runTest {
+        val now = EasternTimeInstant.now()
+        val objects = TestData.clone()
+
+        val stop = objects.getStop("70010")
+        val pattern =
+            objects.getRoutePattern(objects.getTrip("canonical-Orange-C1-0").routePatternId!!)
+        val trips =
+            (1..4).map { index ->
+                val departureTrip = objects.trip(pattern)
+                objects.prediction {
+                    departureTime = now.plus((index * 5).minutes)
+                    stopId = stop.id
+                    trip = departureTrip
+                }
+                departureTrip
+            }
+        val selectedTrip = trips.last()
+
+        val scheduleRepo = MockScheduleRepository(ScheduleResponse(objects))
+        val predictionRepo =
+            MockPredictionsRepository(connectV2Response = PredictionsByStopJoinResponse(objects))
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        setUpKoin(objects, dispatcher) {
+            schedules = scheduleRepo
+            predictions = predictionRepo
+        }
+
+        val viewModel: StopCentricViewModel = get()
+
+        turbineScope {
+            val filterUpdatesTurbine = viewModel.filterUpdates.testIn(backgroundScope)
+            val modelTurbine = testViewModelFlow(viewModel).testIn(backgroundScope)
+            viewModel.setAlerts(AlertsStreamDataResponse(emptyMap()))
+            viewModel.setNow(now)
+            viewModel.setActive(active = true, wasSentToBackground = false)
+            viewModel.setFilters(StopOverviewPageFilters("place-rugg"))
+            modelTurbine.awaitItemSatisfying {
+                it.routeData is StopCentricViewModel.RouteData.StopOverview
+            }
+
+            val routeStopFilters =
+                RouteStopPageFilters(
+                    "place-rugg",
+                    RouteStopFilter(Route.Id("Orange"), 0),
+                    TripDetailsFilter(selectedTrip.id, null, null),
+                )
+            viewModel.setFilters(routeStopFilters)
+            modelTurbine.awaitItemSatisfying {
+                it.routeData is StopCentricViewModel.RouteData.RouteStop
+            }
+            advanceTimeBy(1.seconds)
+
+            val updates = filterUpdatesTurbine.cancelAndConsumeRemainingEvents()
+            val overridden =
+                updates
+                    .filterIsInstance<Event.Item<RouteStopPageFilters?>>()
+                    .mapNotNull { it.value?.tripFilter }
+                    .filter { it.tripId != selectedTrip.id }
+            assertEquals(emptyList(), overridden)
+        }
+    }
+
+    @Test
+    fun testTimeOrderedDeparturesOnlyInByTimeMode() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        setUpKoin(objects, dispatcher)
+
+        val viewModel: StopCentricViewModel = get()
+        viewModel.setFilters(StopOverviewPageFilters("place-gover"))
+        viewModel.setAlerts(AlertsStreamDataResponse(emptyMap()))
+        viewModel.setNow(EasternTimeInstant.now())
+
+        testViewModelFlow(viewModel).test {
+            val byRoute = awaitItemSatisfying {
+                it.routeData is StopCentricViewModel.RouteData.StopOverview
+            }
+            assertEquals(DepartureGroupingMode.ByRoute, byRoute.departureGroupingMode)
+            assertNull(
+                (byRoute.routeData as StopCentricViewModel.RouteData.StopOverview)
+                    .timeOrderedDepartures,
+            )
+
+            viewModel.setDepartureGroupingMode(DepartureGroupingMode.ByTime)
+            val byTime = awaitItemSatisfying {
+                (it.routeData as? StopCentricViewModel.RouteData.StopOverview)
+                    ?.timeOrderedDepartures != null
+            }
+            assertEquals(DepartureGroupingMode.ByTime, byTime.departureGroupingMode)
+            val routeData = byTime.routeData as StopCentricViewModel.RouteData.StopOverview
+            assertEquals(
+                routeData.routeCards.map { it.lineOrRoute },
+                routeData.timeOrderedDepartures?.filterOptions?.map { it.lineOrRoute },
+            )
+        }
+    }
+
+    @Test
+    fun testLoadsSavedDepartureGroupingMode() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        setUpKoin(objects, dispatcher) {
+            departureGroupingPreferences =
+                MockDepartureGroupingPreferencesRepository(DepartureGroupingMode.ByTime)
+        }
+
+        val viewModel: StopCentricViewModel = get()
+        viewModel.setFilters(StopOverviewPageFilters("place-gover"))
+        viewModel.setAlerts(AlertsStreamDataResponse(emptyMap()))
+        viewModel.setNow(EasternTimeInstant.now())
+
+        testViewModelFlow(viewModel).test {
+            awaitItemSatisfying {
+                it.departureGroupingMode == DepartureGroupingMode.ByTime &&
+                    (it.routeData as? StopCentricViewModel.RouteData.StopOverview)
+                        ?.timeOrderedDepartures != null
+            }
+        }
+    }
+
+    @Test
+    fun testSavesSelectedDepartureGroupingMode() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val preferences = MockDepartureGroupingPreferencesRepository()
+        setUpKoin(objects, dispatcher) { departureGroupingPreferences = preferences }
+
+        val viewModel: StopCentricViewModel = get()
+
+        testViewModelFlow(viewModel).test {
+            awaitItemSatisfying { it.departureGroupingMode == DepartureGroupingMode.ByRoute }
+            viewModel.setDepartureGroupingMode(DepartureGroupingMode.ByTime)
+            awaitItemSatisfying { it.departureGroupingMode == DepartureGroupingMode.ByTime }
+            assertEquals(DepartureGroupingMode.ByTime, preferences.mode)
+
+            viewModel.setDepartureGroupingMode(DepartureGroupingMode.ByRoute)
+            awaitItemSatisfying { it.departureGroupingMode == DepartureGroupingMode.ByRoute }
+            assertEquals(DepartureGroupingMode.ByRoute, preferences.mode)
+        }
+    }
+
+    @Test
+    fun testTimeOrderedRouteFilterResetsOnStopChange() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        setUpKoin(objects, dispatcher)
+        val greenLine = Line.Id("line-Green")
+
+        val viewModel: StopCentricViewModel = get()
+        viewModel.setDepartureGroupingMode(DepartureGroupingMode.ByTime)
+        viewModel.setFilters(StopOverviewPageFilters("place-gover"))
+        viewModel.setAlerts(AlertsStreamDataResponse(emptyMap()))
+        viewModel.setNow(EasternTimeInstant.now())
+        viewModel.setTimeOrderedRouteFilter(setOf(greenLine))
+
+        fun StopCentricViewModel.State.timeOrdered() =
+            (routeData as? StopCentricViewModel.RouteData.StopOverview)?.timeOrderedDepartures
+
+        testViewModelFlow(viewModel).test {
+            awaitItemSatisfying { it.timeOrdered()?.selectedRouteIds == setOf(greenLine) }
+
+            // Navigating to a route stop at the same stop and back keeps the selection
+            viewModel.setFilters(
+                RouteStopPageFilters("place-gover", RouteStopFilter(greenLine, 0), null),
+            )
+            awaitItemSatisfying { it.routeData is StopCentricViewModel.RouteData.RouteStop }
+            viewModel.setFilters(StopOverviewPageFilters("place-gover"))
+            awaitItemSatisfying { it.timeOrdered()?.selectedRouteIds == setOf(greenLine) }
+
+            viewModel.setFilters(StopOverviewPageFilters("place-rugg"))
+            awaitItemSatisfying {
+                it.routeData?.filteredWith?.stopId == "place-rugg" &&
+                    it.timeOrdered()?.selectedRouteIds == emptySet<LineOrRoute.Id>()
             }
         }
     }

@@ -44,6 +44,13 @@ public data class TripDetailsFilter(
 
 public sealed class StopCentricPageFilters {
     public abstract val stopId: String
+
+    public val routeCardContext: RouteCardData.Context
+        get() =
+            when (this) {
+                is RouteStopPageFilters -> RouteCardData.Context.RouteStop
+                is StopOverviewPageFilters -> RouteCardData.Context.StopOverview
+            }
 }
 
 @Serializable

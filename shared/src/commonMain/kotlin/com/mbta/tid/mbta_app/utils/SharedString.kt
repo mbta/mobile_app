@@ -8,7 +8,6 @@ public enum class SharedString {
     DebugMode,
     FareInformation,
     FeatureFlagsSection,
-    ForceNotificationsBeta,
     MapDisplay,
     MTicketApp,
     Notifications,
@@ -24,6 +23,7 @@ public enum class SharedString {
     SupportHours,
     SupportSection,
     TermsOfUse,
+    TimeOrderedDepartures,
     TripPlanner,
     ViewSourceOnGithub,
 }

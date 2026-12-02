@@ -46,6 +46,7 @@ class StopOverviewPageTest : KoinTest {
                 allAlerts = alerts,
                 navCallbacks = NavigationCallbacks.empty,
                 updateRouteStopFilter = {},
+                updatePageFilters = {},
                 openModal = {},
                 errorBannerViewModel = koinInject(),
                 stopCentricViewModel = viewModel,

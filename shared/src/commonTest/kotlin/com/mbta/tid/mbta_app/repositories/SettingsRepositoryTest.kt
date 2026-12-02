@@ -39,6 +39,7 @@ internal class SettingsRepositoryTest : KoinTest {
                 Settings.HideMaps to false,
                 Settings.SearchRouteResults to false,
                 Settings.StationAccessibility to false,
+                Settings.TimeOrderedDepartures to false,
             ),
             repo.getSettings(),
         )

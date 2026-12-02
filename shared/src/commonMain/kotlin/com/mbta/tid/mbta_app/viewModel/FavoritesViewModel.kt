@@ -28,6 +28,7 @@ import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.viewModel.composeStateHelpers.DepartureData
 import com.mbta.tid.mbta_app.viewModel.composeStateHelpers.getDepartureData
 import com.mbta.tid.mbta_app.viewModel.composeStateHelpers.getGlobalData
+import io.sentry.kotlin.multiplatform.Sentry
 import io.sentry.kotlin.multiplatform.protocol.Breadcrumb
 import kotlin.experimental.ExperimentalObjCRefinement
 import kotlin.jvm.JvmName
@@ -201,27 +202,22 @@ public class FavoritesViewModel(
             if (currentFavorites == null || globalData == null) return@LaunchedEffect
             val invalid = currentFavorites.keys.invalidFavorites(globalData)
             if (invalid.isEmpty()) return@LaunchedEffect
-            sentryRepository.captureMessage(
-                "FavoritesViewModel: ${invalid.size} favorite(s) are currently invalid and " +
-                    "hidden from display",
-            ) {
-                addBreadcrumb(
-                    Breadcrumb(
-                        message = "Invalid favorites filtered out of display",
-                        data =
-                            invalid.entries.withIndex().associateTo(mutableMapOf()) { (index, entry)
-                                ->
-                                "favorite_$index" to
-                                    mapOf(
-                                        "route" to entry.key.route.idText,
-                                        "stop" to entry.key.stop,
-                                        "direction" to entry.key.direction,
-                                        "reason" to entry.value,
-                                    )
-                            },
-                    ),
-                )
-            }
+
+            Sentry.addBreadcrumb(
+                Breadcrumb(
+                    message = "Invalid favorites filtered out of display",
+                    data =
+                        invalid.entries.withIndex().associateTo(mutableMapOf()) { (index, entry) ->
+                            "favorite_$index" to
+                                mapOf(
+                                    "route" to entry.key.route.idText,
+                                    "stop" to entry.key.stop,
+                                    "direction" to entry.key.direction,
+                                    "reason" to entry.value,
+                                )
+                        },
+                ),
+            )
         }
 
         EventSink(eventHandlingTimeout = 2.seconds, sentryRepository = sentryRepository) { event ->

@@ -43,7 +43,6 @@ extension SharedString {
                 "Feature Flags",
                 comment: "More page section header, only displayed in the developer app for enabling in-progress features"
             )
-        case .forceNotificationsBeta: "Reset and force notifications beta" // dev only, no i18n
         case .mapDisplay:
             NSLocalizedString(
                 "Map Display",
@@ -116,6 +115,7 @@ extension SharedString {
                 "Terms of Use",
                 comment: "Label for a More page link to the MBTA.com terms of use"
             )
+        case .timeOrderedDepartures: "Time Ordered Departures" // dev only, no i18n
         case .tripPlanner:
             NSLocalizedString(
                 "Trip Planner",

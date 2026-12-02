@@ -715,10 +715,12 @@ public data class RouteCardData(
          * considered to cover that scheduled trip. [TileGroups.trailing] tiles aren't passed in,
          * since they're shown after the predictions not yet available tile.
          */
-        private fun hasLaterTripsWithoutPredictions(predictedTiles: List<TileData>): Boolean {
+        public fun hasLaterTripsWithoutPredictions(tiles: List<TileData>): Boolean =
+            hasLaterTripsWithoutPredictions(tiles.mapNotNull { it.upcoming.time }.maxOrNull())
+
+        internal fun hasLaterTripsWithoutPredictions(lastShownTime: EasternTimeInstant?): Boolean {
             if (!lineOrRoute.sortRoute.hidesScheduledTimes) return false
-            val lastTileTime =
-                predictedTiles.mapNotNull { it.upcoming.time }.maxOrNull() ?: return false
+            val lastTileTime = lastShownTime ?: return false
             return upcomingTrips.any { upcoming ->
                 val scheduledTime = upcoming.schedule?.stopTime
                 upcoming.prediction == null &&
