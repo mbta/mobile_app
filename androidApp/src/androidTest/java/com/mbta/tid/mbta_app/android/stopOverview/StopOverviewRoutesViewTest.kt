@@ -2,30 +2,39 @@ package com.mbta.tid.mbta_app.android.stopOverview
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.mbta.tid.mbta_app.android.loadKoinMocks
 import com.mbta.tid.mbta_app.android.testUtils.assertCanBeDisplayed
+import com.mbta.tid.mbta_app.android.testUtils.waitUntilExactlyOneExistsDefaultTimeout
 import com.mbta.tid.mbta_app.model.Alert
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
+import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.LocationType
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder.Single
 import com.mbta.tid.mbta_app.model.RouteCardData
 import com.mbta.tid.mbta_app.model.RouteStopFilter
+import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.RouteType
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
+import com.mbta.tid.mbta_app.model.TripDetailsFilter
 import com.mbta.tid.mbta_app.model.WheelchairBoardingStatus
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
 import com.mbta.tid.mbta_app.model.response.PredictionsStreamDataResponse
 import com.mbta.tid.mbta_app.model.stopOverviewPage.PillCallbacks
+import com.mbta.tid.mbta_app.model.stopOverviewPage.PillFilter
 import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
 import com.mbta.tid.mbta_app.repositories.MockSettingsRepository
 import com.mbta.tid.mbta_app.repositories.Settings
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.utils.NavigationCallbacks
 import com.mbta.tid.mbta_app.viewModel.StopCentricViewModel
+import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -33,6 +42,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.koin.compose.koinInject
 
+@OptIn(ExperimentalTestApi::class)
 class StopOverviewRoutesViewTest {
     val builder = ObjectCollectionBuilder()
     val now = EasternTimeInstant.now()
@@ -111,6 +121,156 @@ class StopOverviewRoutesViewTest {
         )
 
     @get:Rule val composeTestRule = createComposeRule(effectContext = UnconfinedTestDispatcher())
+
+    @Test
+    fun testFilterPillCallbacks() {
+        val secondRoute = builder.route {
+            id = "route_2"
+            type = RouteType.BUS
+            shortName = "66"
+            color = "FF0000"
+            textColor = "000000"
+        }
+        val firstPill = PillFilter.ByRoute(route, null)
+        val secondPill = PillFilter.ByRoute(secondRoute, null)
+        val tappedPills = mutableListOf<PillFilter>()
+        var clearCount = 0
+        loadKoinMocks()
+        composeTestRule.setContent {
+            val selection = remember { mutableStateOf<Set<LineOrRoute.Id>>(emptySet()) }
+            StopOverviewRoutesView(
+                stop = stop,
+                departureGroupingMode = DepartureGroupingMode.ByTime,
+                data =
+                    StopCentricViewModel.RouteData.StopOverview(
+                        StopOverviewPageFilters(stop.id),
+                        emptyList(),
+                        TimeOrderedDepartures.empty(),
+                    ),
+                setGroupingMode = {},
+                servedRoutes = listOf(firstPill, secondPill),
+                errorBannerViewModel = koinInject(),
+                now = now,
+                globalData = globalResponse,
+                isFavorite = { false },
+                navCallbacks = NavigationCallbacks.empty,
+                pillCallbacks =
+                    PillCallbacks(
+                        onTapRoutePill = {
+                            tappedPills.add(it)
+                            selection.value += it.id
+                        },
+                        onClearFilter = {
+                            clearCount++
+                            selection.value = emptySet()
+                        },
+                        multiSelection = selection.value,
+                    ),
+                onTapRow = {},
+                openModal = {},
+            )
+        }
+
+        composeTestRule.onNodeWithText("All", ignoreCase = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText(route.shortName, ignoreCase = true).performClick()
+        assertEquals(listOf(firstPill), tappedPills.toList())
+        assertEquals(0, clearCount)
+        composeTestRule.waitUntilExactlyOneExistsDefaultTimeout(hasText("All", ignoreCase = true))
+        composeTestRule.onNodeWithText("All", ignoreCase = true).performClick()
+        assertEquals(1, clearCount)
+        composeTestRule.onNodeWithText("66", ignoreCase = true).performClick()
+        assertEquals(listOf(firstPill, secondPill), tappedPills.toList())
+    }
+
+    @Test
+    fun testDepartureGroupingToggleVisibilityAndCallback() {
+        val enabled = mutableStateOf(true)
+        var selectedMode: DepartureGroupingMode? = null
+        loadKoinMocks()
+        composeTestRule.setContent {
+            StopOverviewRoutesView(
+                stop = stop,
+                timeOrderedEnabled = enabled.value,
+                departureGroupingMode = DepartureGroupingMode.ByRoute,
+                data =
+                    StopCentricViewModel.RouteData.StopOverview(
+                        StopOverviewPageFilters(stop.id),
+                        emptyList(),
+                        TimeOrderedDepartures.empty(),
+                    ),
+                setGroupingMode = { selectedMode = it },
+                servedRoutes = emptyList(),
+                errorBannerViewModel = koinInject(),
+                now = now,
+                globalData = globalResponse,
+                isFavorite = { false },
+                navCallbacks = NavigationCallbacks.empty,
+                pillCallbacks = PillCallbacks(),
+                onTapRow = {},
+                openModal = {},
+            )
+        }
+
+        composeTestRule.onNodeWithText("By route").assertExists()
+        composeTestRule.onNodeWithText("By time").performClick()
+        composeTestRule.waitForIdle()
+        assertEquals(DepartureGroupingMode.ByTime, selectedMode)
+    }
+
+    @Test
+    fun testShowsAndOpensTimeOrderedDepartures() = runBlocking {
+        val routeCards =
+            RouteCardData.routeCardsForStopList(
+                listOf(stop.id) + stop.childStopIds,
+                globalResponse,
+                null,
+                null,
+                PredictionsStreamDataResponse(builder),
+                AlertsStreamDataResponse(emptyMap()),
+                now,
+                RouteCardData.Context.StopOverview,
+            )!!
+
+        val departures =
+            TimeOrderedDepartures.build(routeCards, emptySet(), emptySet(), globalResponse, now)
+        var openedFilters: RouteStopPageFilters? = null
+        loadKoinMocks()
+        composeTestRule.setContent {
+            StopOverviewRoutesView(
+                stop = stop,
+                timeOrderedEnabled = true,
+                departureGroupingMode = DepartureGroupingMode.ByTime,
+                data =
+                    StopCentricViewModel.RouteData.StopOverview(
+                        StopOverviewPageFilters(stop.id),
+                        emptyList(),
+                        departures,
+                    ),
+                setGroupingMode = {},
+                servedRoutes = emptyList(),
+                errorBannerViewModel = koinInject(),
+                now = now,
+                globalData = globalResponse,
+                isFavorite = { false },
+                navCallbacks = NavigationCallbacks.empty,
+                pillCallbacks = PillCallbacks(),
+                onTapRow = { openedFilters = it },
+                openModal = {},
+            )
+        }
+
+        composeTestRule.onNodeWithText("Sample Headsign").assertExists().performClick()
+        composeTestRule.onNodeWithText("1 min").assertExists()
+        composeTestRule.waitForIdle()
+        assertEquals(
+            RouteStopPageFilters(
+                stop.id,
+                RouteStopFilter(route.id, 0),
+                TripDetailsFilter(trip.id, null, prediction.stopSequence),
+            ),
+            openedFilters,
+        )
+    }
 
     @Test
     fun testGroupsByDirection() = runBlocking {
