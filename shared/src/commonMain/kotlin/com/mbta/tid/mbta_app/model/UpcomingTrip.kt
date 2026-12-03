@@ -169,8 +169,7 @@ constructor(
             .takeUnless {
                 it.format is TripInstantDisplay.Hidden ||
                     // API best practices call for hiding scheduled times on subway
-                    (context != TripInstantDisplay.Context.TripDetails &&
-                        hideSchedule &&
+                    (hideSchedule &&
                         (it.format is TripInstantDisplay.ScheduleTime ||
                             it.format is TripInstantDisplay.ScheduleMinutes))
             }

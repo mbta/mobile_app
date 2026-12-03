@@ -384,7 +384,7 @@ private fun DepartureTiles(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         @Composable
-        fun Tile(tileData: TileData) {
+        fun Tile(tileData: TileData, isLastTrip: Boolean = false) {
             val bringIntoViewRequester =
                 bringIntoViewRequesters.getOrPut(tileData.id, ::BringIntoViewRequester)
             DepartureTile(
@@ -397,6 +397,7 @@ private fun DepartureTiles(
                             vehicleId = upcoming.prediction?.vehicleId,
                             stopSequence = upcoming.stopSequence,
                             selectionLock = false,
+                            isLastTrip = isLastTrip,
                         ),
                     )
                     analytics.tappedDeparture(
@@ -422,7 +423,7 @@ private fun DepartureTiles(
                 isSelected = selectedInfoTile == InfoTileSelection.PredictionsNotYetAvailable,
             )
         }
-        for (tileData in tileGroups.trailing) Tile(tileData)
+        for (tileData in tileGroups.trailing) Tile(tileData, isLastTrip = true)
         for (branch in tileGroups.serviceEnded) {
             val selection = InfoTileSelection.ServiceEnded(branch)
             ServiceEndedTile(

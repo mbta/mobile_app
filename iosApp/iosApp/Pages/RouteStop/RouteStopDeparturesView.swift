@@ -277,7 +277,12 @@ struct RouteStopDeparturesView: View {
     }
 
     @ViewBuilder
-    func departureTile(_ tileData: TileData, _ view: ScrollViewProxy, _ selectedInfoTile: InfoTileSelection?)
+    func departureTile(
+        _ tileData: TileData,
+        _ view: ScrollViewProxy,
+        _ selectedInfoTile: InfoTileSelection?,
+        _ isLastTrip: Bool? = false
+    )
         -> some View {
         DepartureTile(
             data: tileData,
@@ -287,7 +292,8 @@ struct RouteStopDeparturesView: View {
                     tripId: tileData.upcoming.trip.id,
                     vehicleId: tileData.upcoming.prediction?.vehicleId,
                     stopSequence: tileData.upcoming.stopSequence,
-                    selectionLock: false
+                    selectionLock: false,
+                    isLastTrip: isLastTrip ?? false
                 )
                 analytics.tappedDeparture(
                     routeId: leaf.lineOrRoute.id,
@@ -327,7 +333,7 @@ struct RouteStopDeparturesView: View {
                     .padding(.horizontal, 4)
                 }
                 ForEach(tileGroups.trailing, id: \.id) { tileData in
-                    departureTile(tileData, view, selectedInfoTile)
+                    departureTile(tileData, view, selectedInfoTile, true)
                 }
                 ForEach(tileGroups.serviceEnded, id: \.self) { branch in
                     ServiceEndedTile(
