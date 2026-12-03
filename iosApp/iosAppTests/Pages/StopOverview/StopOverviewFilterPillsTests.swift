@@ -45,6 +45,56 @@ final class StopOverviewFilterPillsTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(try pills.last?.actualView().isActive))
     }
 
+    func testMultipleSelectedRoutesAndClear() throws {
+        let objects = ObjectCollectionBuilder()
+        let route1 = objects.route()
+        let route2 = objects.route()
+        let route3 = objects.route()
+        var cleared = false
+        let sut = StopOverviewFilterPills(
+            servedRoutes: [
+                PillFilter.ByRoute(route: route1, line: nil),
+                PillFilter.ByRoute(route: route2, line: nil),
+                PillFilter.ByRoute(route: route3, line: nil),
+            ],
+            tapRoutePill: { _ in },
+            filter: nil,
+            setFilter: { filter in
+                XCTAssertNil(filter)
+                cleared = true
+            },
+            multiSelection: [route1.id, route2.id]
+        )
+
+        let pills = try sut.inspect().findAll(RoutePill.self)
+        XCTAssertEqual(pills.count, 3)
+        XCTAssertTrue(try pills[0].actualView().isActive)
+        XCTAssertTrue(try pills[1].actualView().isActive)
+        XCTAssertFalse(try pills[2].actualView().isActive)
+        try sut.inspect().find(button: "All").tap()
+        XCTAssertTrue(cleared)
+    }
+
+    func testEmptyMultiSelectionShowsAllRoutesWithoutClearButton() throws {
+        let objects = ObjectCollectionBuilder()
+        let sut = StopOverviewFilterPills(
+            servedRoutes: [
+                PillFilter.ByRoute(route: objects.route(), line: nil),
+                PillFilter.ByRoute(route: objects.route(), line: nil),
+            ],
+            tapRoutePill: { _ in },
+            filter: nil,
+            setFilter: { _ in },
+            multiSelection: []
+        )
+
+        let pills = try sut.inspect().findAll(RoutePill.self)
+        XCTAssertEqual(pills.count, 2)
+        XCTAssertTrue(try pills[0].actualView().isActive)
+        XCTAssertTrue(try pills[1].actualView().isActive)
+        XCTAssertThrowsError(try sut.inspect().find(button: "All"))
+    }
+
     func testRoutePillTap() throws {
         let objects = ObjectCollectionBuilder()
         let route1 = objects.route()
