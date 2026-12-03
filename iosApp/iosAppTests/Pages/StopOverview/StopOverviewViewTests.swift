@@ -353,7 +353,8 @@ final class StopOverviewViewTests: XCTestCase {
             filters: .init(stopId: XCTUnwrap(stop?.id)),
             routeData: StopCentricViewModel.RouteDataStopOverview(
                 filteredWith: .init(stopId: XCTUnwrap(stop?.id)),
-                routeCards: routeCardData
+                routeCards: routeCardData,
+                timeOrdered: TimeOrderedDepartures.companion.empty()
             ),
             favorites: .init(routeStopDirection: [:]),
             global: .init(objects: XCTUnwrap(builder)),
