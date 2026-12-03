@@ -18,7 +18,7 @@ final class StopOverviewFilterPillsTests: XCTestCase {
         let route1 = objects.route()
         let route2 = objects.route()
         let sut = StopOverviewFilterPills(
-            servedRoutes: [.route(route1), .route(route2)],
+            servedRoutes: [PillFilter.ByRoute(route: route1, line: nil), PillFilter.ByRoute(route: route2, line: nil)],
             tapRoutePill: { _ in },
             filter: nil,
             setFilter: { _ in }
@@ -34,7 +34,7 @@ final class StopOverviewFilterPillsTests: XCTestCase {
         let route1 = objects.route()
         let route2 = objects.route()
         let sut = StopOverviewFilterPills(
-            servedRoutes: [.route(route1), .route(route2)],
+            servedRoutes: [PillFilter.ByRoute(route: route1, line: nil), PillFilter.ByRoute(route: route2, line: nil)],
             tapRoutePill: { _ in },
             filter: .init(routeId: route1.id, directionId: 0),
             setFilter: { _ in }
@@ -51,14 +51,14 @@ final class StopOverviewFilterPillsTests: XCTestCase {
         let route2 = objects.route()
         let tapExpectation = XCTestExpectation()
         let sut = StopOverviewFilterPills(
-            servedRoutes: [.route(route1), .route(route2)],
+            servedRoutes: [PillFilter.ByRoute(route: route1, line: nil), PillFilter.ByRoute(route: route2, line: nil)],
             tapRoutePill: { filter in
                 tapExpectation.fulfill()
-                guard case let .route(route) = filter else {
+                guard case let .byRoute(route) = onEnum(of: filter) else {
                     XCTFail("Filter was not by route")
                     return
                 }
-                XCTAssertEqual(route, route2)
+                XCTAssertEqual(route.route, route2)
             },
             filter: nil,
             setFilter: { _ in }
@@ -76,14 +76,18 @@ final class StopOverviewFilterPillsTests: XCTestCase {
         let line = objects.line()
         let tapExpectation = XCTestExpectation()
         let sut = StopOverviewFilterPills(
-            servedRoutes: [.route(route1), .route(route2), .line(line)],
+            servedRoutes: [
+                PillFilter.ByRoute(route: route1, line: nil),
+                PillFilter.ByRoute(route: route2, line: nil),
+                PillFilter.ByLine(line: line),
+            ],
             tapRoutePill: { filter in
                 tapExpectation.fulfill()
-                guard case let .line(line) = filter else {
+                guard case let .byLine(selected) = onEnum(of: filter) else {
                     XCTFail("Filter was not by line")
                     return
                 }
-                XCTAssertEqual(line, line)
+                XCTAssertEqual(selected.line, line)
             },
             filter: nil,
             setFilter: { _ in }

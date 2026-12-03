@@ -124,7 +124,7 @@ fun StopOverviewView(
         stop?.let {
             val servedRoutes =
                 remember(stopOverviewData, globalResponse) {
-                    getFilterPillRoutes(stopOverviewData.routeCards, globalResponse)
+                    PillFilter.fromRouteCards(stopOverviewData.routeCards, globalResponse)
                 }
 
             StopOverviewRoutesView(
@@ -150,7 +150,7 @@ fun StopOverviewView(
                 val placeholderData = LoadingPlaceholders.stopOverviewRouteCards()
                 val filterRoutes =
                     if (globalResponse != null) {
-                        getFilterPillRoutes(placeholderData, globalResponse)
+                        PillFilter.fromRouteCards(placeholderData, globalResponse)
                     } else {
                         emptyList()
                     }
