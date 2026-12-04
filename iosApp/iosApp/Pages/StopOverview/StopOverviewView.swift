@@ -18,6 +18,9 @@ struct StopOverviewView: View {
     var filters: StopOverviewPageFilters
 
     var routeData: StopCentricViewModel.RouteData?
+    var departureGroupingMode: DepartureGroupingMode
+    var setDepartureGroupingMode: (DepartureGroupingMode) -> Void
+    var setTimeOrderedRouteFilter: (Set<LineOrRoute.Id>) -> Void
     var alerts: AlertsStreamDataResponse?
     var favorites: Favorites?
     var global: GlobalResponse?
@@ -38,6 +41,9 @@ struct StopOverviewView: View {
     init(
         filters: StopOverviewPageFilters,
         routeData: StopCentricViewModel.RouteData?,
+        departureGroupingMode: DepartureGroupingMode = .byRoute,
+        setDepartureGroupingMode: @escaping (DepartureGroupingMode) -> Void = { _ in },
+        setTimeOrderedRouteFilter: @escaping (Set<LineOrRoute.Id>) -> Void = { _ in },
         favorites: Favorites?,
         global: GlobalResponse?,
         now: EasternTimeInstant,
@@ -48,6 +54,9 @@ struct StopOverviewView: View {
     ) {
         self.filters = filters
         self.routeData = routeData
+        self.departureGroupingMode = departureGroupingMode
+        self.setDepartureGroupingMode = setDepartureGroupingMode
+        self.setTimeOrderedRouteFilter = setTimeOrderedRouteFilter
         self.favorites = favorites
         self.global = global
         self.now = now
@@ -67,19 +76,24 @@ struct StopOverviewView: View {
         settingsCache.get(.stationAccessibility) && !global.isStopBlocklisted(stop?.parentStationId ?? stopId)
     }
 
+<<<<<<< HEAD
     var parking: Bool {
         settingsCache.get(.parkingAlerts) && !global.isStopBlocklisted(stop?.parentStationId ?? stopId)
     }
 
     var routeCardData: [RouteCardData]? {
+=======
+    var stopOverviewData: StopCentricViewModel.RouteDataStopOverview? {
+>>>>>>> 6c8afc73f (feat(ios.StopOverviewPage): By time basic UX)
         if case let .stopOverview(data) = onEnum(of: routeData),
            data.filteredWith.stopId == stopId {
-            data.routeCards
+            data
         } else { nil }
     }
 
-    var servedRoutes: [StopOverviewFilterPills.FilterBy] { routeCardData?.servedRouteFilters ?? [] }
+    var routeCardData: [RouteCardData]? { stopOverviewData?.routeCards }
 
+<<<<<<< HEAD
     var stopLevelAlerts: [Shared.Alert]? {
         if let routeCardData {
             routeCardData.flatMap { routeCardData in routeCardData.stopData.flatMap { stopData in
@@ -92,138 +106,66 @@ struct StopOverviewView: View {
 
     var hasAccessibilityWarning: Bool {
         stationAccessibility && stop?.isWheelchairAccessible == false
+=======
+    var servedRoutes: [PillFilter] { if let routeCardData, let global {
+        PillFilter.companion.fromRouteCards(routeCardData: routeCardData, global: global)
+    } else {
+        []
+    }
+>>>>>>> 6c8afc73f (feat(ios.StopOverviewPage): By time basic UX)
     }
 
-    var hasPillFilters: Bool { servedRoutes.count > 1 }
-
     var body: some View {
-        ZStack {
-            Color.fill2.ignoresSafeArea(.all)
-            VStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    SheetHeader(
-                        title: stop?.name ?? "Invalid Stop",
-                        buttonColor: .deemphasized,
-                        buttonTextColor: .fill2,
-                        navCallbacks: navCallbacks,
-                    ).padding(.bottom, hasPillFilters ? 4 : 16)
-                    ChannelDebugView {
-                        Text(verbatim: "stop id: \(stopId)")
+        StopOverviewRoutesView(
+            stop: stop,
+            timeOrderedEnabled: settingsCache.get(.timeOrderedDepartures),
+            departureGroupingMode: departureGroupingMode,
+            data: stopOverviewData,
+            setGroupingMode: setDepartureGroupingMode,
+            servedRoutes: servedRoutes,
+            errorBannerVM: errorBannerVM,
+            now: now,
+            globalData: global,
+            favorites: favorites,
+            navCallbacks: navCallbacks,
+            pillCallbacks: PillCallbacks(
+                onTapRoutePill: tapRoutePill,
+                onClearFilter: { _ in
+                    if departureGroupingMode == .byTime {
+                        setTimeOrderedRouteFilter([])
+                    } else {
+                        setRouteStopFilter(nil)
                     }
-                    ErrorBanner(errorBannerVM, padding: [
-                        .init([.horizontal], 16),
-                        .init([.top], hasPillFilters ? 8 : 0),
-                        .init([.bottom], hasPillFilters ? 8 : 16),
-                    ])
-                    if hasPillFilters {
-                        StopOverviewFilterPills(
-                            servedRoutes: servedRoutes,
-                            tapRoutePill: tapRoutePill,
-                            filter: nil,
-                            setFilter: setRouteStopFilter
-                        ).padding(.bottom, 10)
-                    }
-                }
-                .border(Color.halo.opacity(0.15), width: 2)
-
-                ZStack {
-                    Color.fill1.ignoresSafeArea(.all)
-                    ScrollView {
-                        LazyVStack(spacing: 0) {
-                            if let stopLevelAlerts, !stopLevelAlerts.isEmpty {
-                                let displayAlerts: DisplayAlerts = .init(highPriority: stopLevelAlerts.map { alert in
-                                    DisplayAlert(alert: alert, isDownstream: false)
-                                },
-                                lowPriority: [])
-                                AlertListContainer(displayAlerts: displayAlerts,
-                                                   showNotAccessibleCard: false,
-                                                   now: now,
-                                                   isAllServiceDisrupted: false,
-                                                   routeIdMatcher: MatcherWildcard(),
-                                                   stopIdMatcher: MatcherData(value: stopId as NSString),
-                                                   directionIdMatcher: MatcherWildcard(),
-                                                   tripId: nil,
-                                                   routeAccents: .init(),
-                                                   onRowTap: { id, _ in
-                                                       navManager.pushNavEntry(.alertDetails(
-                                                           alertId: id,
-                                                           line: nil,
-                                                           routes: nil,
-                                                           stop: stop
-                                                       ))
-                                                       analytics.tappedAlertDetails(
-                                                           routeId: nil,
-                                                           stopId: stopId,
-                                                           alertId: id,
-                                                           elevator: true
-                                                       )
-                                                   })
-                                                   .padding(.horizontal, 16)
-                                                   .padding(.bottom, 16)
-
-                            } else if hasAccessibilityWarning {
-                                NotAccessibleCard()
-                                    .standaloneStyling()
-                                    .padding(.horizontal, 16)
-                                    .padding(.bottom, 16)
-                            }
-
-                            if let routeCardData, let global {
-                                ForEach(routeCardData, id: \.lineOrRoute.id) { routeCardData in
-                                    RouteCard(
-                                        cardData: routeCardData,
-                                        global: global,
-                                        now: now,
-                                        isFavorite: { favorites?.isFavorite($0) ?? false },
-                                        pushNavEntry: { entry in navManager.pushNavEntry(entry) },
-                                        showStopHeader: false
-                                    )
-                                    .padding(.top, 2)
-                                    .padding(.horizontal, 16)
-                                    .padding(.bottom, 14)
-                                }
-                            } else {
-                                loadingBody()
-                            }
-                        }
-                    }
-                    .padding(.top, 16)
-                }
-            }
-        }
+                },
+                multiSelection: departureGroupingMode == .byTime
+                    ? stopOverviewData?.timeOrdered.selectedRouteIds : nil
+            ),
+            navManager: navManager,
+            analytics: analytics
+        )
         .onReceive(inspection.notice) { inspection.visit(self, $0) }
         .enableInjection()
     }
 
-    @ViewBuilder private func loadingBody() -> some View {
-        let placeholderCards = LoadingPlaceholders.shared.stopOverviewRouteCards()
-        VStack(spacing: 0) {
-            ForEach(placeholderCards, id: \.id) { card in
-                RouteCard(
-                    cardData: card,
-                    global: global,
-                    now: now,
-                    isFavorite: { _ in false },
-                    pushNavEntry: { _ in },
-                    showStopHeader: false
-                )
-                .padding(.horizontal, 16)
-                .padding(.bottom, 16)
-            }
-        }.loadingPlaceholder()
-    }
-
-    func tapRoutePill(_ filterBy: StopOverviewFilterPills.FilterBy) {
-        let filterId = switch filterBy {
-        case let .line(line):
+    func tapRoutePill(_ filterBy: PillFilter) {
+        let filterId = switch onEnum(of: filterBy) {
+        case let .byLine(line):
             line.id
-        case let .route(route):
+        case let .byRoute(route):
             route.id
         }
 
         guard let routeCardData,
               let route = routeCardData.first(where: { $0.lineOrRoute.id == filterId }) else { return }
         analytics.tappedRouteFilter(routeId: route.lineOrRoute.id, stopId: stopId)
+        if departureGroupingMode == .byTime, let timeOrdered = stopOverviewData?.timeOrdered {
+            let pill = PillFilter.companion.from(lineOrRoute: route.lineOrRoute, global: global)
+            setTimeOrderedRouteFilter(TimeOrderedDepartures.companion.toggledRouteFilter(
+                departures: timeOrdered,
+                pillFilter: pill
+            ))
+            return
+        }
         let defaultDirectionId = route.stopData.flatMap { stopData in
             stopData.data.map(\.direction.id)
         }.min() ?? 0

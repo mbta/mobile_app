@@ -60,6 +60,9 @@ struct StopOverviewPage: View {
         StopOverviewView(
             filters: filters,
             routeData: vmState?.routeData,
+            departureGroupingMode: vmState?.departureGroupingMode ?? .byRoute,
+            setDepartureGroupingMode: { stopCentricVM.setDepartureGroupingMode(mode: $0) },
+            setTimeOrderedRouteFilter: { stopCentricVM.setTimeOrderedRouteFilter(routeIds: $0) },
             favorites: favorites,
             global: global,
             now: now.toEasternInstant(),
