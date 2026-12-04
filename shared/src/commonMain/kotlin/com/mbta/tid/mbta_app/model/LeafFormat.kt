@@ -10,6 +10,20 @@ public sealed class LeafFormat {
 
     public abstract fun noPredictionsStatus(): UpcomingFormat.NoTripsFormat?
 
+    /**
+     * The branches whose service has ended for the day, shown after the departure tiles on the
+     * subway route stop page.
+     */
+    internal fun serviceEndedBranches(): List<Branched.BranchRow> =
+        when (this) {
+            is Single -> emptyList()
+            is Branched ->
+                branchRows.filter {
+                    (it.format as? UpcomingFormat.NoTrips)?.noTripsFormat ==
+                        UpcomingFormat.NoTripsFormat.ServiceEndedToday
+                }
+        }
+
     public val isAllServiceDisrupted: Boolean
         get() {
             return when (this) {
@@ -57,7 +71,8 @@ public sealed class LeafFormat {
      *   These rows are not distinct by headsign, ex: "Ashmont" may be the headsign of multiple
      *   [branchRows] when it has upcoming service. When a branch has
      *   [UpcomingFormat.NoTripsFormat.PredictionsUnavailable] or [UpcomingFormat.Disruption], it
-     *   should only appear once in [branchRows].
+     *   should only appear once in [branchRows]. On the subway route stop page, branches with
+     *   [UpcomingFormat.NoTripsFormat.ServiceEndedToday] also appear once, after all other rows.
      * @param warningAlert The [UpcomingFormat.WarningAlert] affecting this stop to to display once
      *   for the entire direction. This may be a secondary alert at this stop, or a major alert
      *   affecting a stop downstream of this one on any of the route patterns it serves.

@@ -53,8 +53,27 @@ struct RouteStopDeparturesView: View {
     var tiles: [TileData] { leafFormat.tileData(directionDestination: selectedDirection.destination) }
     var noPredictionsStatus: UpcomingFormat.NoTripsFormat? { leafFormat.noPredictionsStatus() }
     var isAllServiceDisrupted: Bool { leafFormat.isAllServiceDisrupted }
-    var showPredictionsNotAvailableYet: Bool { leaf.hasLaterTripsWithoutPredictions(tiles: tiles) }
-    @State var predictionsNotAvailableYetSelected = false
+    var tileGroups: TileGroups {
+        leaf.groupTiles(leafFormat: leafFormat, directionDestination: selectedDirection.destination)
+    }
+
+    /// A selected tile that shows an informational card instead of trip details. At most one tile is selected at a
+    /// time, so selecting one of these clears the trip selection and vice versa.
+    enum InfoTileSelection: Equatable {
+        case predictionsNotAvailableYet
+        case serviceEnded(LeafFormat.Branched.BranchedBranchRow)
+    }
+
+    @State var tappedInfoTile: InfoTileSelection?
+    @State var serviceEndedNextScheduleResponse: NextScheduleResponse?
+    /// The ``tappedInfoTile`` stays selected until a trip is tapped or the tile is no longer shown
+    func selectedInfoTile(in tileGroups: TileGroups) -> InfoTileSelection? {
+        switch tappedInfoTile {
+        case .predictionsNotAvailableYet: tileGroups.showPredictionsNotYetAvailable ? tappedInfoTile : nil
+        case let .serviceEnded(branch): tileGroups.serviceEnded.contains(branch) ? tappedInfoTile : nil
+        case nil: nil
+        }
+    }
 
     var patternsHere: [RoutePattern] { leaf.routePatterns }
     var displayAlerts: Shared.DisplayAlerts {
@@ -116,10 +135,12 @@ struct RouteStopDeparturesView: View {
     }
 
     var body: some View {
+        let tileGroups = tileGroups
+        let selectedInfoTile = selectedInfoTile(in: tileGroups)
         VStack(spacing: 16) {
             ScrollViewReader { view in
                 if !isAllServiceDisrupted, !tiles.isEmpty {
-                    departureTiles(view)
+                    departureTiles(view, tileGroups, selectedInfoTile)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                         .onAppear { if let id = tiles.first(where: { $0.isSelected(tripFilter: tripFilter) })?.id {
                             view.scrollTo(id)
@@ -147,7 +168,23 @@ struct RouteStopDeparturesView: View {
                 )
                 .accessibilityHeading(.h3)
                 .accessibilityFocused($selectedDepartureFocus, equals: cardFocusId)
-            } else if predictionsNotAvailableYetSelected {
+            } else if case let .serviceEnded(branch) = selectedInfoTile {
+                RouteStopNoTripCard(
+                    status: UpcomingFormat.NoTripsFormatServiceEndedToday(),
+                    accentColor: routeAccents.color,
+                    directionLabel: branch.headsign,
+                    routeType: routeAccents.type,
+                    now: now,
+                    nextScheduleResponse: serviceEndedNextScheduleResponse
+                )
+                .accessibilityHeading(.h4)
+                .task(id: branch) {
+                    serviceEndedNextScheduleResponse = nil
+                    let route = branch.route.map { LineOrRoute.Route(route: $0) as LineOrRoute } ?? leaf.lineOrRoute
+                    let response = await fetchNextSchedule(route, selectedDirection)
+                    if !Task.isCancelled { serviceEndedNextScheduleResponse = response }
+                }
+            } else if selectedInfoTile == .predictionsNotAvailableYet {
                 RouteStopIconCard(
                     accentColor: routeAccents.color,
                     details: Text(
@@ -205,8 +242,7 @@ struct RouteStopDeparturesView: View {
             loadNextScheduleForStatus(keys.noPredictionStatus, keys.selectedDirection)
         }
         .onChange(of: selectedTripIsCancelled) { if $0 { setViewportToStop() } }
-        .onChange(of: routeStopFilter) { _ in predictionsNotAvailableYetSelected = false }
-        .onChange(of: showPredictionsNotAvailableYet) { _ in predictionsNotAvailableYetSelected = false }
+        .onChange(of: routeStopFilter) { _ in tappedInfoTile = nil }
         .onChange(of: tripFilter) { tripFilter in
             selectedDepartureFocus = tiles.first { $0.isSelected(tripFilter: tripFilter) }?.id ?? cardFocusId
         }
@@ -219,20 +255,21 @@ struct RouteStopDeparturesView: View {
         Task {
             switch onEnum(of: status) {
             case .serviceEndedToday, .noSchedulesToday:
-                let result = try? await schedulesRepository.getNextSchedule(
-                    route: leaf.lineOrRoute,
-                    stopId: stopId,
-                    directionId: selectedDirection.id,
-                    now: now,
-                )
-                switch onEnum(of: result) {
-                case let .ok(result): nextScheduleResponse = result.data
-                case .error, .none: nextScheduleResponse = nil
-                }
+                nextScheduleResponse = await fetchNextSchedule(leaf.lineOrRoute, selectedDirection)
             case .subwayEarlyMorning, .predictionsUnavailable, .none:
                 nextScheduleResponse = nil
             }
         }
+    }
+
+    func fetchNextSchedule(_ route: LineOrRoute, _ direction: Direction) async -> NextScheduleResponse? {
+        let result = try? await schedulesRepository.getNextSchedule(
+            route: route,
+            stopId: stopId,
+            directionId: direction.id,
+            now: now,
+        )
+        return if case let .ok(response) = onEnum(of: result) { response.data } else { nil }
     }
 
     func setViewportToStop() {
@@ -241,46 +278,70 @@ struct RouteStopDeparturesView: View {
     }
 
     @ViewBuilder
-    func departureTiles(_ view: ScrollViewProxy) -> some View {
+    func departureTile(
+        _ tileData: TileData,
+        _ view: ScrollViewProxy,
+        _ selectedInfoTile: InfoTileSelection?,
+        _ isLastTrip: Bool? = false
+    )
+        -> some View {
+        DepartureTile(
+            data: tileData,
+            onTap: {
+                tappedInfoTile = nil
+                navManager.navigationStack.lastTripDetailsFilter = .init(
+                    tripId: tileData.upcoming.trip.id,
+                    vehicleId: tileData.upcoming.prediction?.vehicleId,
+                    stopSequence: tileData.upcoming.stopSequence,
+                    selectionLock: false,
+                    isLastTrip: isLastTrip ?? false
+                )
+                analytics.tappedDeparture(
+                    routeId: leaf.lineOrRoute.id,
+                    stopId: leaf.stop.id,
+                    pinned: favorite,
+                    alert: displayAlerts.allAlerts.count > 0,
+                    routeType: routeAccents.type,
+                    noTrips: nil
+                )
+                view.scrollTo(tileData.id)
+            },
+            pillDecoration: pillDecoration(tileData: tileData),
+            isSelected: selectedInfoTile == nil && tileData.isSelected(tripFilter: tripFilter)
+        )
+        .accessibilityFocused($selectedDepartureFocus, equals: tileData.id)
+        .padding(.horizontal, 4)
+    }
+
+    @ViewBuilder
+    func departureTiles(_ view: ScrollViewProxy, _ tileGroups: TileGroups, _ selectedInfoTile: InfoTileSelection?)
+        -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: 0) {
-                ForEach(tiles, id: \.id) { tileData in
-                    DepartureTile(
-                        data: tileData,
-                        onTap: {
-                            predictionsNotAvailableYetSelected = false
-                            navManager.navigationStack.lastTripDetailsFilter = .init(
-                                tripId: tileData.upcoming.trip.id,
-                                vehicleId: tileData.upcoming.prediction?.vehicleId,
-                                stopSequence: tileData.upcoming.stopSequence,
-                                selectionLock: false
-                            )
-                            analytics.tappedDeparture(
-                                routeId: leaf.lineOrRoute.id,
-                                stopId: leaf.stop.id,
-                                pinned: favorite,
-                                alert: displayAlerts.allAlerts.count > 0,
-                                routeType: routeAccents.type,
-                                noTrips: nil
-                            )
-                            view.scrollTo(tileData.id)
-                        },
-                        pillDecoration: pillDecoration(tileData: tileData),
-                        isSelected: !predictionsNotAvailableYetSelected && tileData.isSelected(tripFilter: tripFilter)
-                    )
-                    .accessibilityFocused($selectedDepartureFocus, equals: tileData.id)
-                    .padding(.horizontal, 4)
+                ForEach(tileGroups.predicted, id: \.id) { tileData in
+                    departureTile(tileData, view, selectedInfoTile)
                 }
-                if showPredictionsNotAvailableYet {
+                if tileGroups.showPredictionsNotYetAvailable {
                     PredictionsNotAvailableYetTile(
                         onTap: {
-                            predictionsNotAvailableYetSelected = true
+                            tappedInfoTile = .predictionsNotAvailableYet
                             view.scrollTo(predictionsNotAvailableYetTileId)
                         },
-                        isSelected: predictionsNotAvailableYetSelected
+                        isSelected: selectedInfoTile == .predictionsNotAvailableYet
                     )
                     .id(predictionsNotAvailableYetTileId)
                     .accessibilityFocused($selectedDepartureFocus, equals: predictionsNotAvailableYetTileId)
+                    .padding(.horizontal, 4)
+                }
+                ForEach(tileGroups.trailing, id: \.id) { tileData in
+                    departureTile(tileData, view, selectedInfoTile, true)
+                }
+                ForEach(tileGroups.serviceEnded, id: \.self) { branch in
+                    ServiceEndedTile(
+                        branch: branch,
+                        onTap: { tappedInfoTile = .serviceEnded(branch) },
+                        isSelected: selectedInfoTile == .serviceEnded(branch)
+                    )
                     .padding(.horizontal, 4)
                 }
             }
