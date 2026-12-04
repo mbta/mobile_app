@@ -56,6 +56,22 @@ class StopOverviewTimeOrderedViewTest {
         stopSequence = 4
         departureTime = now.plus(3.minutes)
     }
+
+    val leafWithDepartures =
+        RouteCardData.Leaf(
+            lineOrRoute,
+            stop,
+            Direction(0, route),
+            emptyList(),
+            setOf(stop.id),
+            listOf(UpcomingTrip(departureTrip, prediction)),
+            alertsHere = emptyList(),
+            allDataLoaded = true,
+            hasSchedulesToday = true,
+            subwayServiceStartTime = null,
+            alertsDownstream = emptyList(),
+            context = RouteCardData.Context.StopOverview,
+        )
     val routeCards =
         listOf(
             RouteCardData(
@@ -64,22 +80,7 @@ class StopOverviewTimeOrderedViewTest {
                     RouteCardData.RouteStopData(
                         route,
                         stop,
-                        listOf(
-                            RouteCardData.Leaf(
-                                lineOrRoute,
-                                stop,
-                                Direction(0, route),
-                                emptyList(),
-                                setOf(stop.id),
-                                listOf(UpcomingTrip(departureTrip, prediction)),
-                                alertsHere = emptyList(),
-                                allDataLoaded = true,
-                                hasSchedulesToday = true,
-                                subwayServiceStartTime = null,
-                                alertsDownstream = emptyList(),
-                                context = RouteCardData.Context.StopOverview,
-                            ),
-                        ),
+                        listOf(leafWithDepartures),
                     ),
                 ),
                 now,
@@ -106,7 +107,6 @@ class StopOverviewTimeOrderedViewTest {
                 now = now,
                 isFavorite = { false },
                 navCallbacks = NavigationCallbacks.empty,
-                updateRouteStopFilter = {},
                 updatePageFilters = updatePageFilters,
                 openModal = {},
                 errorBannerViewModel = koinInject(),
@@ -123,6 +123,7 @@ class StopOverviewTimeOrderedViewTest {
                     StopCentricViewModel.RouteData.StopOverview(
                         StopOverviewPageFilters(stop.id),
                         routeCards,
+                        TimeOrderedDepartures.empty(),
                     ),
                 ),
             )
@@ -161,6 +162,7 @@ class StopOverviewTimeOrderedViewTest {
 
         composeTestRule.waitUntilExactlyOneExistsDefaultTimeout(hasText("Watertown Yard"))
         composeTestRule.onNodeWithText("3 min").assertExists()
+        composeTestRule.onNodeWithText("No upcoming departures").assertDoesNotExist()
 
         composeTestRule.onNodeWithText("Watertown Yard").performClick()
         composeTestRule.waitForIdle()
@@ -172,5 +174,62 @@ class StopOverviewTimeOrderedViewTest {
             ),
             openedFilters,
         )
+    }
+
+    @Test
+    fun testNoUpcomingDeparturesWithOtherDepartures() {
+        val routeCards =
+            listOf(
+                RouteCardData(
+                    lineOrRoute,
+                    listOf(
+                        RouteCardData.RouteStopData(
+                            route,
+                            stop,
+                            listOf(
+                                leafWithDepartures,
+                                RouteCardData.Leaf(
+                                    lineOrRoute,
+                                    stop,
+                                    Direction(1, route),
+                                    emptyList(),
+                                    setOf(stop.id),
+                                    emptyList(),
+                                    alertsHere = emptyList(),
+                                    allDataLoaded = true,
+                                    hasSchedulesToday = true,
+                                    subwayServiceStartTime = null,
+                                    alertsDownstream = emptyList(),
+                                    context = RouteCardData.Context.StopOverview,
+                                ),
+                            ),
+                        ),
+                    ),
+                    now,
+                ),
+            )
+
+        val vm =
+            MockStopCentricViewModel(
+                StopCentricViewModel.State(
+                    StopCentricViewModel.RouteData.StopOverview(
+                        StopOverviewPageFilters(stop.id),
+                        routeCards,
+                        TimeOrderedDepartures.build(
+                            routeCards,
+                            emptySet(),
+                            emptySet(),
+                            global,
+                            now,
+                        ),
+                    ),
+                    departureGroupingMode = DepartureGroupingMode.ByTime,
+                ),
+            )
+        setContent(vm)
+        composeTestRule.waitUntilExactlyOneExistsDefaultTimeout(hasText("Watertown Yard"))
+        composeTestRule.onNodeWithText("3 min").assertExists()
+        composeTestRule.onNodeWithText("No upcoming departures").assertExists()
+        composeTestRule.onNodeWithText("Service ended").assertExists()
     }
 }

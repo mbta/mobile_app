@@ -62,7 +62,8 @@ final class StopOverviewPageTests: XCTestCase {
                         )]
                     )],
                     at: .now(),
-                )]
+                )],
+                timeOrdered: TimeOrderedDepartures.companion.empty()
             ),
             awaitingPredictionsAfterBackground: false
         ))

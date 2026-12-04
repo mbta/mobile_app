@@ -50,18 +50,23 @@ import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.Prediction
 import com.mbta.tid.mbta_app.model.RouteCardData
 import com.mbta.tid.mbta_app.model.RouteStopDirection
-import com.mbta.tid.mbta_app.model.RouteStopFilter
+import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.RouteType
 import com.mbta.tid.mbta_app.model.Stop
+import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
 import com.mbta.tid.mbta_app.model.UpcomingTrip
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
 import com.mbta.tid.mbta_app.model.response.isStopBlocklisted
+import com.mbta.tid.mbta_app.model.stopOverviewPage.PillCallbacks
+import com.mbta.tid.mbta_app.model.stopOverviewPage.PillFilter
+import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
 import com.mbta.tid.mbta_app.repositories.MockSettingsRepository
 import com.mbta.tid.mbta_app.repositories.Settings
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.utils.NavigationCallbacks
 import com.mbta.tid.mbta_app.viewModel.IErrorBannerViewModel
 import com.mbta.tid.mbta_app.viewModel.MockErrorBannerViewModel
+import com.mbta.tid.mbta_app.viewModel.StopCentricViewModel
 import kotlin.time.Duration.Companion.minutes
 import org.koin.compose.KoinIsolatedContext
 import org.koin.dsl.koinApplication
@@ -70,20 +75,20 @@ import org.koin.dsl.module
 @Composable
 fun StopOverviewRoutesView(
     stop: Stop,
-    routeCardData: List<RouteCardData>,
+    timeOrderedEnabled: Boolean = false,
+    departureGroupingMode: DepartureGroupingMode,
+    data: StopCentricViewModel.RouteData.StopOverview,
+    setGroupingMode: (DepartureGroupingMode) -> Unit,
     servedRoutes: List<PillFilter>,
     errorBannerViewModel: IErrorBannerViewModel,
     now: EasternTimeInstant,
     globalData: GlobalResponse?,
     isFavorite: (RouteStopDirection) -> Boolean?,
     navCallbacks: NavigationCallbacks,
-    onTapRoutePill: (PillFilter) -> Unit,
-    updateRouteStopFilter: (RouteStopFilter?) -> Unit,
-    timeOrdered: TimeOrderedProps? = null,
+    pillCallbacks: PillCallbacks,
+    onTapRow: (RouteStopPageFilters) -> Unit,
     openModal: (ModalRoutes) -> Unit,
 ) {
-    val timeOrderedDepartures =
-        timeOrdered?.departures?.takeIf { timeOrdered.mode == DepartureGroupingMode.ByTime }
     val showStationAccessibility =
         SettingsCache.get(Settings.StationAccessibility) &&
             !globalData.isStopBlocklisted(stop.parentStationId ?: stop.id)
@@ -91,7 +96,7 @@ fun StopOverviewRoutesView(
         SettingsCache.get(Settings.ParkingAlerts) &&
             !globalData.isStopBlocklisted(stop.parentStationId ?: stop.id)
     val stopLevelAlerts =
-        routeCardData
+        data.routeCards
             .flatMap {
                 it.stopData.flatMap {
                     (if (showStationAccessibility) it.elevatorAlerts else emptyList()) +
@@ -114,34 +119,23 @@ fun StopOverviewRoutesView(
                 buttonColors = ButtonDefaults.contrastTranslucent(),
             )
             ChannelDebugView(content = { Text("stop id: ${stop.id}") })
-            if (timeOrdered != null) {
+            if (timeOrderedEnabled) {
                 DepartureGroupingToggle(
-                    timeOrdered.mode,
-                    timeOrdered.setMode,
+                    departureGroupingMode,
+                    setGroupingMode,
                     Modifier.padding(bottom = 8.dp),
                 )
             }
             if (multiRoute) {
-                Box(Modifier.height(56.dp).fillMaxWidth()) {
-                    if (timeOrderedDepartures != null) {
-                        StopOverviewFilterPills(
-                            servedRoutes =
-                                timeOrderedPillFilters(timeOrderedDepartures, globalData),
-                            onTapRoutePill = {
-                                timeOrdered.setRouteFilter(
-                                    toggledRouteFilter(timeOrderedDepartures, it),
-                                )
-                            },
-                            onClearFilter = { timeOrdered.setRouteFilter(emptySet()) },
-                            multiSelection = timeOrderedDepartures.selectedRouteIds,
-                        )
-                    } else {
-                        StopOverviewFilterPills(
-                            servedRoutes = servedRoutes,
-                            onTapRoutePill = onTapRoutePill,
-                            onClearFilter = { updateRouteStopFilter(null) },
-                        )
-                    }
+                Box(
+                    Modifier.height(56.dp).fillMaxWidth(),
+                ) {
+                    StopOverviewFilterPills(
+                        servedRoutes = servedRoutes,
+                        onTapRoutePill = pillCallbacks.onTapRoutePill,
+                        onClearFilter = pillCallbacks.onClearFilter,
+                        multiSelection = pillCallbacks.multiSelection,
+                    )
                 }
             }
         }
@@ -207,20 +201,25 @@ fun StopOverviewRoutesView(
                         }
                     }
                 }
-                if (timeOrderedDepartures != null) {
-                    timeOrderedDepartureItems(timeOrderedDepartures, timeOrdered.openRouteStop)
-                } else {
-                    items(routeCardData, key = { it.lineOrRoute.id.idText }) { routeCardData ->
-                        RouteCard(
-                            routeCardData,
-                            globalData,
-                            now,
-                            isFavorite = { rsd -> isFavorite(rsd) },
-                            showStopHeader = false,
-                            onOpenRouteStop = { _, routeStopFilter ->
-                                updateRouteStopFilter(routeStopFilter)
-                            },
-                        )
+
+                when (departureGroupingMode) {
+                    DepartureGroupingMode.ByRoute -> {
+                        items(data.routeCards, key = { it.lineOrRoute.id.idText }) { routeCardData
+                            ->
+                            RouteCard(
+                                routeCardData,
+                                globalData,
+                                now,
+                                isFavorite = { rsd -> isFavorite(rsd) },
+                                showStopHeader = false,
+                                onOpenRouteStop = { _, routeStopFilter ->
+                                    onTapRow(RouteStopPageFilters(stop.id, routeStopFilter, null))
+                                },
+                            )
+                        }
+                    }
+                    DepartureGroupingMode.ByTime -> {
+                        timeOrderedDepartureItems(data.timeOrdered, onTapRow)
                     }
                 }
             }
@@ -367,7 +366,14 @@ private fun StopOverviewRoutesViewPreview() {
         KoinIsolatedContext(koin) {
             StopOverviewRoutesView(
                 stop,
-                routeCardData,
+                false,
+                DepartureGroupingMode.ByRoute,
+                StopCentricViewModel.RouteData.StopOverview(
+                    StopOverviewPageFilters(stop.id),
+                    routeCardData,
+                    TimeOrderedDepartures.build(routeCardData, emptySet(), emptySet(), null, now),
+                ),
+                {},
                 listOf(PillFilter.ByRoute(route1, null), PillFilter.ByRoute(route2, null)),
                 errorBannerVM,
                 now = now,
@@ -380,8 +386,13 @@ private fun StopOverviewRoutesViewPreview() {
                         backButtonPresentation =
                             NavigationCallbacks.BackButtonPresentation.Floating,
                     ),
-                onTapRoutePill = {},
-                updateRouteStopFilter = {},
+                pillCallbacks =
+                    PillCallbacks(
+                        onTapRoutePill = {},
+                        onClearFilter = {},
+                        multiSelection = emptySet(),
+                    ),
+                onTapRow = {},
                 openModal = {},
             )
         }
