@@ -80,7 +80,7 @@ final class StopOverviewRoutesViewTests: XCTestCase {
         XCTAssertEqual(selectedMode, .byTime)
     }
 
-    @MainActor func testShowsAndOpensTimeOrderedDepartures() throws {
+    @MainActor func testShowsTimeOrderedDepartures() throws {
         let objects = ObjectCollectionBuilder()
         let now = EasternTimeInstant.now()
         let route = objects.route {
@@ -128,7 +128,9 @@ final class StopOverviewRoutesViewTests: XCTestCase {
             now: now
         )
         loadKoinMocks(objects: objects)
-        var opened: RouteStopPageFilters?
+
+        let navManager = NavigationManager(navigationStack: [.stopOverview(stopId: stop.id)])
+
         let sut = StopOverviewRoutesView(
             stop: stop,
             timeOrderedEnabled: true,
@@ -142,16 +144,10 @@ final class StopOverviewRoutesViewTests: XCTestCase {
             now: now,
             globalData: global,
             navCallbacks: .companion.empty,
-            onTapRow: { opened = $0 },
             navManager: .init(navigationStack: [.stopOverview(stopId: stop.id)])
         ).withFixedSettings([:])
 
         XCTAssertNotNil(try sut.inspect().find(text: "3 min"))
-        try sut.inspect().find(text: "Watertown Yard").find(ViewType.Button.self, relation: .parent).tap()
-        XCTAssertEqual(opened, RouteStopPageFilters(
-            stopId: stop.id,
-            routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: .init(tripId: trip.id, vehicleId: nil, stopSequence: 4, selectionLock: false)
-        ))
+        XCTAssertNotNil(try sut.inspect().find(text: "Watertown Yard"))
     }
 }

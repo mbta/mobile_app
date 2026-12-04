@@ -40,7 +40,6 @@ struct StopOverviewRoutesView: View {
     var favorites: Favorites?
     var navCallbacks: NavigationCallbacks
     var pillCallbacks: PillCallbacks
-    var onTapRow: (RouteStopPageFilters) -> Void
     var navManager: NavigationManager
     var analytics: Analytics
 
@@ -67,6 +66,8 @@ struct StopOverviewRoutesView: View {
 
     var hasPillFilters: Bool { servedRoutes.count > 1 }
 
+    let inspection = Inspection<Self>()
+
     init(
         stop: Stop?,
         timeOrderedEnabled: Bool = false,
@@ -80,7 +81,6 @@ struct StopOverviewRoutesView: View {
         favorites: Favorites? = nil,
         navCallbacks: NavigationCallbacks,
         pillCallbacks: PillCallbacks = .init(),
-        onTapRow: @escaping (RouteStopPageFilters) -> Void = { _ in },
         navManager: NavigationManager,
         analytics: Analytics = AnalyticsProvider.shared
     ) {
@@ -96,7 +96,6 @@ struct StopOverviewRoutesView: View {
         self.favorites = favorites
         self.navCallbacks = navCallbacks
         self.pillCallbacks = pillCallbacks
-        self.onTapRow = onTapRow
         self.navManager = navManager
         self.analytics = analytics
     }
@@ -193,7 +192,10 @@ struct StopOverviewRoutesView: View {
 
                             if let data, let globalData {
                                 if departureGroupingMode == .byTime {
-                                    timeOrderedBody(data.timeOrdered)
+                                    TimeOrderedDeparturesView(
+                                        data: data.timeOrdered,
+                                        onTapRow: { entry in navManager.pushNavEntry(entry) }
+                                    ).background(Color.fill3)
                                 } else {
                                     ForEach(data.routeCards, id: \.lineOrRoute.id) { routeCardData in
                                         RouteCard(
@@ -218,86 +220,8 @@ struct StopOverviewRoutesView: View {
                 }
             }
         }
+        .onReceive(inspection.notice) { inspection.visit(self, $0) }
         .enableInjection()
-    }
-
-    @ViewBuilder private func timeOrderedBody(_ data: TimeOrderedDepartures) -> some View {
-        ForEach(data.departures, id: \.id) { departure in
-            let filters = departure.routeStopPageFilters
-            timeOrderedRow(
-                headsign: departure.headsign,
-                predictions: .Some(trip: departure.formatted, warningAlert: nil),
-                route: departure.route,
-                filters: filters
-            )
-        }
-
-        if data.laterPredictionsUnavailable {
-            Text("Later predictions not available yet")
-                .font(Typography.footnote)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
-        }
-
-        if !data.noDepartures.isEmpty {
-            Text("No upcoming departures")
-                .font(Typography.headlineBold)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
-            ForEach(data.noDepartures, id: \.id) { item in
-                let filters = RouteStopPageFilters(
-                    stopId: item.stop.id,
-                    routeStopFilter: .init(routeId: item.lineOrRoute.id, directionId: item.direction.id),
-                    tripFilter: nil
-                )
-                switch onEnum(of: item.format) {
-                case let .single(single):
-                    timeOrderedRow(
-                        headsign: single.headsign ?? item.direction.destination ?? "",
-                        predictions: single.format,
-                        route: single.route ?? item.lineOrRoute.sortRoute,
-                        filters: filters
-                    )
-                case let .branched(branched):
-                    ForEach(branched.branchRows) { branch in
-                        timeOrderedRow(
-                            headsign: branch.headsign,
-                            predictions: branch.format,
-                            route: branch.route ?? item.lineOrRoute.sortRoute,
-                            filters: filters
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    private func timeOrderedRow(
-        headsign: String,
-        predictions: UpcomingFormat,
-        route: Route,
-        filters: RouteStopPageFilters
-    ) -> some View {
-        SheetNavigationLink(
-            value: .routeStop(
-                stopId: filters.stopId,
-                routeStopFilter: filters.routeStopFilter,
-                tripFilter: filters.tripFilter
-            ),
-            action: { entry in
-                navManager.pushNavEntry(entry)
-                onTapRow(filters)
-            },
-            showChevron: true
-        ) {
-            HeadsignRowView(headsign: headsign, predictions: predictions, pillDecoration: .onRow(route: route))
-        }
-        .tint(.fill3)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 14)
-        .accessibilityHint(Text("Open for more arrivals"))
     }
 
     @ViewBuilder private func loadingBody() -> some View {

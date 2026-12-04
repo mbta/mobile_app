@@ -140,9 +140,6 @@ struct StopOverviewView: View {
                 multiSelection: departureGroupingMode == .byTime
                     ? stopOverviewData?.timeOrdered.selectedRouteIds : nil
             ),
-            onTapRow: { filters in
-                setRouteStopFilter(filters.routeStopFilter)
-            },
             navManager: navManager,
             analytics: analytics
         )
