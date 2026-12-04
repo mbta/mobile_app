@@ -205,6 +205,15 @@ targets:
               export JAVA_HOME
           fi
           ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+
+
+          # https://slack-chats.kotlinlang.org/t/16647904/hello-we-re-facing-an-issue-where-code-completion-and-symbol?_gl=1*1pyukh3*_gcl_au*MTIwNzAxNDA0NS4xNzk1NTU1MzY2*FPAU*MjEyNzU5MDExMS4xNzkyNDQyODU5*_ga*MTgxNzM1NjQyMy4xNzc2OTg4MTkx*_ga_9J976DJZ68*czE3OTYzOTMxNTkkbzM5JGcxJHQxNzk2MzkzNTI3JGo2MCRsMCRoMA..
+            DERIVED_DATA_DIR=$(echo "${TARGET_BUILD_DIR}" | awk -F'/Build/' '{print $1}')
+
+            INDEXER_DATA_DIR=${DERIVED_DATA_DIR}/Index.noindex/Build/Products/Debug-$PLATFORM_NAME
+            mkdir -p $INDEXER_DATA_DIR
+            cp -R "shared/build/xcode-frameworks/$CONFIGURATION/$SDK_NAME/"* "${INDEXER_DATA_DIR}"
+
         basedOnDependencyAnalysis: false
       - name: Automatic Injection Code
         script: |
