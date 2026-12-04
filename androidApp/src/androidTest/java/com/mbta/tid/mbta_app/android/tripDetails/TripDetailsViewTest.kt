@@ -98,6 +98,7 @@ class TripDetailsViewTest {
                 vehicle,
                 alertData,
                 globalResponse,
+                false,
             )
         }
 
@@ -165,6 +166,7 @@ class TripDetailsViewTest {
                 vehicle,
                 alerts,
                 globalResponse,
+                false,
             )
         }
 

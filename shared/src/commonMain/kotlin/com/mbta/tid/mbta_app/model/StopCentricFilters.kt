@@ -33,7 +33,9 @@ constructor(
 }
 
 @Serializable
-public data class TripDetailsFilter(
+public data class TripDetailsFilter
+@DefaultArgumentInterop.Enabled
+constructor(
     val tripId: String,
     val vehicleId: String?,
     val stopSequence: Int?,
@@ -68,7 +70,9 @@ public data class RouteStopPageFilters(
 }
 
 @Serializable
-public data class TripDetailsPageFilter(
+public data class TripDetailsPageFilter
+@DefaultArgumentInterop.Enabled
+constructor(
     val tripId: String,
     val vehicleId: String?,
     val routeId: LineOrRoute.Id,
