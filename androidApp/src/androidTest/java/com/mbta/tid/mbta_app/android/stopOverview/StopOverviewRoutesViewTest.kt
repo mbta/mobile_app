@@ -456,15 +456,23 @@ class StopOverviewRoutesViewTest {
 
             StopOverviewRoutesView(
                 stop = stop,
-                routeCardData = routeCardData,
+                timeOrderedEnabled = false,
+                departureGroupingMode = DepartureGroupingMode.ByRoute,
+                setGroupingMode = {},
+                data =
+                    StopCentricViewModel.RouteData.StopOverview(
+                        filteredWith = StopOverviewPageFilters(stop.id),
+                        routeCards = routeCardData,
+                        timeOrdered = TimeOrderedDepartures.empty(),
+                    ),
                 servedRoutes = emptyList(),
                 errorBannerViewModel = koinInject(),
                 now = now,
                 globalData = globalResponse,
                 isFavorite = { false },
                 navCallbacks = NavigationCallbacks.empty,
-                onTapRoutePill = {},
-                updateRouteStopFilter = filterState::value::set,
+                pillCallbacks = PillCallbacks(),
+                onTapRow = { rspFilters -> filterState.value = rspFilters.routeStopFilter },
             ) {}
         }
 
