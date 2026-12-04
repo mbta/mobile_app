@@ -38,7 +38,8 @@ public data class DisplayAlerts(
         public fun forAlertsAtStop(
             alertsHere: List<Alert>,
             alertsDownstream: List<Alert>,
-            includeElevatorAlerts: Boolean = false,
+            includeElevatorAlerts: Boolean,
+            includeParkingAlerts: Boolean,
             now: EasternTimeInstant,
         ): DisplayAlerts {
             val idsHere = alertsHere.map { it.id }.toSet()
@@ -47,6 +48,8 @@ public data class DisplayAlerts(
                 allAlerts
                     .filter {
                         (includeElevatorAlerts || it.effect != Effect.ElevatorClosure) &&
+                            (includeParkingAlerts ||
+                                it.intrinsicSignificance != AlertSignificance.Parking) &&
                             it.effect != Effect.TrackChange
                     }
                     .sortedWith(

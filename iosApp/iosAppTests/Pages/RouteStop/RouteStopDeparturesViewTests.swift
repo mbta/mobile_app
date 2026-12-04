@@ -602,6 +602,67 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         )
     }
 
+    func testShowsParkingAlertOnlyOnce() throws {
+        let objects = ObjectCollectionBuilder()
+        let now = EasternTimeInstant.now()
+        let stop = objects.stop { _ in }
+        let route = objects.route { _ in }
+        let alert = objects.alert { alert in
+            alert.effect = .parkingClosure
+            alert.header = "Parking unavailable at stop"
+            alert.informedEntity(
+                activities: [.parkCar],
+                directionId: nil,
+                facility: nil,
+                route: nil,
+                routeType: nil,
+                stop: stop.id,
+                trip: nil
+            )
+        }
+        let trip = objects.upcomingTrip(prediction: objects.prediction { prediction in
+            prediction.trip = objects.trip { $0.headsign = "A" }
+            prediction.departureTime = now.plus(seconds: 15)
+        })
+
+        let navManager = NavigationManager()
+
+        let leaf = makeLeaf(
+            route: route,
+            stop: stop,
+            patterns: [],
+            upcomingTrips: [trip],
+            alerts: [alert],
+            objects: objects
+        )
+
+        let sut = RouteStopDeparturesView(
+            stopId: stop.id,
+            routeStopFilter: .init(routeId: route.id, directionId: 0),
+            tripFilter: nil,
+            setRouteStopFilter: { _ in },
+            setTripFilter: { _ in },
+            leaf: leaf,
+            selectedDirection: .init(name: nil, destination: nil, id: 0),
+            favorite: false,
+            now: now,
+            errorBannerVM: MockErrorBannerViewModel(),
+            mapVM: MockMapViewModel(),
+            stopCentricVM: MockStopCentricViewModel(),
+            navManager: navManager,
+        ).environmentObject(ViewportProvider()).withFixedSettings([.parkingAlerts: true])
+
+        XCTAssertNotNil(try sut.inspect().find(DepartureTile.self))
+        XCTAssertNotNil(try sut.inspect().find(AlertCard.self))
+        XCTAssertNil(try? sut.inspect().find(text: "Parking Closure"))
+        XCTAssertNotNil(try sut.inspect().find(text: XCTUnwrap(alert.header)))
+        try sut.inspect().find(AlertCard.self).find(ViewType.Button.self).tap()
+        XCTAssertEqual(
+            navManager.navigationStack.last,
+            .alertDetails(alertId: alert.id, line: nil, routes: nil, stop: stop)
+        )
+    }
+
     func testShowsInaccessible() throws {
         let objects = ObjectCollectionBuilder()
         let now = EasternTimeInstant.now()

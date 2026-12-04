@@ -61,6 +61,7 @@ struct RouteStopDeparturesView: View {
         DisplayAlerts.companion.forAlertsAtStop(alertsHere: leaf.alertsHere(tripId: tripFilter?.tripId),
                                                 alertsDownstream: leaf.alertsDownstream(tripId: tripFilter?.tripId),
                                                 includeElevatorAlerts: settingsCache.get(.stationAccessibility),
+                                                includeParkingAlerts: settingsCache.get(.parkingAlerts),
                                                 now: now)
     }
 
@@ -309,8 +310,8 @@ struct RouteStopDeparturesView: View {
         }
         navManager.pushNavEntry(.alertDetails(
             alertId: alertId,
-            line: spec == .elevator ? nil : line,
-            routes: spec == .elevator ? nil : routes,
+            line: spec == .elevator || spec == .parking ? nil : line,
+            routes: spec == .elevator || spec == .parking ? nil : routes,
             stop: leaf.stop
         ))
         analytics.tappedAlertDetails(

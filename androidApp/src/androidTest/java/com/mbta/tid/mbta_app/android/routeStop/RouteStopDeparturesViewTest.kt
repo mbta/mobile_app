@@ -711,6 +711,54 @@ class RouteStopDeparturesViewTest {
     }
 
     @Test
+    fun testShowsParkingAlertOnlyOnce(): Unit = runBlocking {
+        settings[Settings.ParkingAlerts] = true
+        builder.alert {
+            effect = Alert.Effect.ParkingClosure
+            header = "Parking Alert Header"
+            informedEntity(listOf(Alert.InformedEntity.Activity.ParkCar), stop = stop.id)
+        }
+
+        val filterState = RouteStopFilter(routeId = route.id, directionId = 0)
+
+        val routeCardData =
+            checkNotNull(
+                RouteCardData.routeCardsForStopList(
+                    listOf(stop.id),
+                    globalResponse,
+                    null,
+                    null,
+                    PredictionsStreamDataResponse(builder),
+                    AlertsStreamDataResponse(builder),
+                    now,
+                    context = RouteCardData.Context.RouteStop,
+                ),
+            )
+        val routeStopData = routeCardData.single().stopData.single()
+        val leaf = routeStopData.data.first { it.direction.id == 0 }
+
+        composeTestRule.setContent {
+            RouteStopDeparturesView(
+                stopId = stop.id,
+                routeStopFilter = filterState,
+                tripFilter = null,
+                leaf = leaf,
+                selectedDirection = routeStopData.data.first().direction,
+                allAlerts = null,
+                now = now,
+                updateTripFilter = {},
+                tileScrollState = rememberScrollState(),
+                isFavorite = false,
+                openModal = {},
+                openSheetRoute = {},
+            )
+        }
+
+        composeTestRule.onNodeWithText("Parking Closure").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Parking Alert Header").assertCanBeDisplayed()
+    }
+
+    @Test
     fun testShowsSubwayDelayAlert(): Unit = runBlocking {
         val now = EasternTimeInstant.now()
         val alert = builder.alert {

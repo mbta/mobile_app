@@ -15503,6 +15503,9 @@
         }
       }
     },
+    "Parking Alerts" : {
+      "comment" : "A setting on the More page to toggle displaying parking alerts"
+    },
     "Parking closed" : {
       "comment" : "Possible alert effect",
       "localizations" : {
@@ -15596,6 +15599,9 @@
           }
         }
       }
+    },
+    "Parking closure (%1$@)" : {
+      "comment" : "Alert header for parking closure alerts, the interpolated value is the short name field of the parking facility, ex \"Parking closure (Garage)\""
     },
     "Parking issue" : {
       "comment" : "Possible alert effect",

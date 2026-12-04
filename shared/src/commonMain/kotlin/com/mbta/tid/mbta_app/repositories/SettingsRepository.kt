@@ -44,6 +44,7 @@ public enum class Settings(
     SearchRouteResults(booleanPreferencesKey("searchRouteResults_featureFlag")),
     StationAccessibility(booleanPreferencesKey("elevator_accessibility")),
     TimeOrderedDepartures(booleanPreferencesKey("timeOrderedDepartures_featureFlag")),
+    ParkingAlerts(booleanPreferencesKey("parking_alerts")),
 }
 
 public class MockSettingsRepository

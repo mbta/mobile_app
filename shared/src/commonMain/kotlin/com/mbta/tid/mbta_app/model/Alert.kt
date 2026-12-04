@@ -94,6 +94,7 @@ internal constructor(
             // service changes are always secondary
             Effect.ServiceChange -> AlertSignificance.Secondary
             Effect.ElevatorClosure -> AlertSignificance.Accessibility
+            in setOf(Effect.ParkingClosure, Effect.ParkingIssue) -> AlertSignificance.Parking
             Effect.TrackChange -> AlertSignificance.Minor
             // cancellation is major for the specific trip but minor for the
             // route/stop/direction
@@ -483,6 +484,26 @@ internal constructor(
                     it.effect == Effect.ElevatorClosure &&
                         it.anyInformedEntityMatches(
                             activity = Matcher.Data(InformedEntity.Activity.UsingWheelchair),
+                            stopId = Matcher.AnyOf(stopIds),
+                        )
+                }
+                .distinct()
+        }
+
+        /**
+         * Returns parking alerts that are applicable to the passed in stops
+         *
+         * Criteria:
+         * - Alert effect is [Alert.Effect.ParkingClosure] or [Alert.Effect.ParkingIssue]
+         * - Stop ID matches an alert [Alert.InformedEntity]
+         * - Alert's informed entity activities contains [Alert.InformedEntity.Activity.ParkCar]
+         */
+        fun parkingAlerts(alerts: Collection<Alert>, stopIds: Set<String>): List<Alert> {
+            return alerts
+                .filter {
+                    it.effect in setOf(Effect.ParkingClosure, Effect.ParkingIssue) &&
+                        it.anyInformedEntityMatches(
+                            activity = Matcher.Data(InformedEntity.Activity.ParkCar),
                             stopId = Matcher.AnyOf(stopIds),
                         )
                 }

@@ -2,6 +2,7 @@ package com.mbta.tid.mbta_app.repositories
 
 import com.mbta.tid.mbta_app.model.SubscriptionRequest
 import com.mbta.tid.mbta_app.model.UpdateAccessibilityRequest
+import com.mbta.tid.mbta_app.model.UpdateParkingRequest
 import com.mbta.tid.mbta_app.model.WriteSubscriptionsRequest
 import com.mbta.tid.mbta_app.model.response.ApiResult
 import com.mbta.tid.mbta_app.network.MobileBackendClient
@@ -24,6 +25,12 @@ public interface ISubscriptionsRepository {
     public suspend fun updateAccessibility(
         fcmInstallationId: String,
         includeAccessibility: Boolean,
+        locale: String?,
+    )
+
+    public suspend fun updateParking(
+        fcmInstallationId: String,
+        includeParking: Boolean,
         locale: String?,
     )
 }
@@ -66,6 +73,23 @@ internal class SubscriptionsRepository : ISubscriptionsRepository, KoinComponent
                 .body()
         }
     }
+
+    override suspend fun updateParking(
+        fcmInstallationId: String,
+        includeParking: Boolean,
+        locale: String?,
+    ) {
+        val requestBody = UpdateParkingRequest(fcmInstallationId, includeParking, locale)
+        ApiResult.runCatching {
+            mobileBackendClient
+                .post {
+                    url { path("api/notifications/subscriptions/parking") }
+                    contentType(ContentType.Application.Json)
+                    setBody(requestBody)
+                }
+                .body()
+        }
+    }
 }
 
 public class MockSubscriptionsRepository(
@@ -73,6 +97,7 @@ public class MockSubscriptionsRepository(
         { _, _, _ ->
         },
     public val onUpdateAccessibility: (String, Boolean, String?) -> Unit = { _, _, _ -> },
+    public val onUpdateParking: (String, Boolean, String?) -> Unit = { _, _, _ -> },
 ) : ISubscriptionsRepository {
     override suspend fun updateSubscriptions(
         fcmInstallationId: String,
@@ -89,6 +114,14 @@ public class MockSubscriptionsRepository(
     ) {
         onUpdateAccessibility(fcmInstallationId, includeAccessibility, locale)
     }
+
+    override suspend fun updateParking(
+        fcmInstallationId: String,
+        includeParking: Boolean,
+        locale: String?,
+    ) {
+        onUpdateParking(fcmInstallationId, includeParking, locale)
+    }
 }
 
 public class RecordedMockSubscriptionsRepository() : ISubscriptionsRepository {
@@ -98,6 +131,7 @@ public class RecordedMockSubscriptionsRepository() : ISubscriptionsRepository {
         mutableListOf()
     public val updateAccessibilityHistory: MutableList<Triple<String, Boolean, String?>> =
         mutableListOf()
+    public val updateParkingHistory: MutableList<Triple<String, Boolean, String?>> = mutableListOf()
 
     override suspend fun updateSubscriptions(
         fcmInstallationId: String,
@@ -113,5 +147,13 @@ public class RecordedMockSubscriptionsRepository() : ISubscriptionsRepository {
         locale: String?,
     ) {
         updateAccessibilityHistory += Triple(fcmInstallationId, includeAccessibility, locale)
+    }
+
+    override suspend fun updateParking(
+        fcmInstallationId: String,
+        includeParking: Boolean,
+        locale: String?,
+    ) {
+        updateParkingHistory += Triple(fcmInstallationId, includeParking, locale)
     }
 }

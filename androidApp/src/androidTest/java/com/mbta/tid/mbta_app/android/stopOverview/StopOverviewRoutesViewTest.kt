@@ -423,4 +423,59 @@ class StopOverviewRoutesViewTest {
 
         composeTestRule.onNodeWithText("Elevator alert").assertCanBeDisplayed()
     }
+
+    @Test
+    fun testShowsParkingAlertsWhenGroupedByDirection(): Unit = runBlocking {
+        val alert = Single.alert {
+            header = "Parking alert"
+            effect = Alert.Effect.ParkingClosure
+            informedEntity(
+                listOf(Alert.InformedEntity.Activity.ParkCar),
+                stop = stop.id,
+            )
+        }
+        val routeCardData =
+            checkNotNull(
+                RouteCardData.routeCardsForStopList(
+                    listOf(stop.id) + stop.childStopIds,
+                    globalResponse,
+                    null,
+                    null,
+                    PredictionsStreamDataResponse(builder),
+                    AlertsStreamDataResponse(mapOf(alert.id to alert)),
+                    now,
+                    RouteCardData.Context.StopOverview,
+                ),
+            )
+
+        loadKoinMocks {
+            settings = MockSettingsRepository(mapOf(Settings.ParkingAlerts to true))
+        }
+        composeTestRule.setContent {
+            val filterState = remember { mutableStateOf<RouteStopFilter?>(null) }
+
+            StopOverviewRoutesView(
+                stop = stop,
+                timeOrderedEnabled = false,
+                departureGroupingMode = DepartureGroupingMode.ByRoute,
+                setGroupingMode = {},
+                data =
+                    StopCentricViewModel.RouteData.StopOverview(
+                        filteredWith = StopOverviewPageFilters(stop.id),
+                        routeCards = routeCardData,
+                        timeOrdered = TimeOrderedDepartures.empty(),
+                    ),
+                servedRoutes = emptyList(),
+                errorBannerViewModel = koinInject(),
+                now = now,
+                globalData = globalResponse,
+                isFavorite = { false },
+                navCallbacks = NavigationCallbacks.empty,
+                pillCallbacks = PillCallbacks(),
+                onTapRow = { rspFilters -> filterState.value = rspFilters.routeStopFilter },
+            ) {}
+        }
+
+        composeTestRule.onNodeWithText("Parking alert").assertCanBeDisplayed()
+    }
 }
