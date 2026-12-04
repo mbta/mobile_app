@@ -513,40 +513,6 @@ class StopCentricViewModelTest : KoinTest {
     }
 
     @Test
-    fun testTimeOrderedDeparturesOnlyInByTimeMode() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        setUpKoin(objects, dispatcher)
-
-        val viewModel: StopCentricViewModel = get()
-        viewModel.setFilters(StopOverviewPageFilters("place-gover"))
-        viewModel.setAlerts(AlertsStreamDataResponse(emptyMap()))
-        viewModel.setNow(EasternTimeInstant.now())
-
-        testViewModelFlow(viewModel).test {
-            val byRoute = awaitItemSatisfying {
-                it.routeData is StopCentricViewModel.RouteData.StopOverview
-            }
-            assertEquals(DepartureGroupingMode.ByRoute, byRoute.departureGroupingMode)
-            assertNull(
-                (byRoute.routeData as StopCentricViewModel.RouteData.StopOverview)
-                    .timeOrderedDepartures,
-            )
-
-            viewModel.setDepartureGroupingMode(DepartureGroupingMode.ByTime)
-            val byTime = awaitItemSatisfying {
-                (it.routeData as? StopCentricViewModel.RouteData.StopOverview)
-                    ?.timeOrderedDepartures != null
-            }
-            assertEquals(DepartureGroupingMode.ByTime, byTime.departureGroupingMode)
-            val routeData = byTime.routeData as StopCentricViewModel.RouteData.StopOverview
-            assertEquals(
-                routeData.routeCards.map { it.lineOrRoute },
-                routeData.timeOrderedDepartures?.filterOptions?.map { it.lineOrRoute },
-            )
-        }
-    }
-
-    @Test
     fun testLoadsSavedDepartureGroupingMode() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         setUpKoin(objects, dispatcher) {
@@ -562,8 +528,8 @@ class StopCentricViewModelTest : KoinTest {
         testViewModelFlow(viewModel).test {
             awaitItemSatisfying {
                 it.departureGroupingMode == DepartureGroupingMode.ByTime &&
-                    (it.routeData as? StopCentricViewModel.RouteData.StopOverview)
-                        ?.timeOrderedDepartures != null
+                    (it.routeData as? StopCentricViewModel.RouteData.StopOverview)?.timeOrdered !=
+                        null
             }
         }
     }
@@ -602,7 +568,7 @@ class StopCentricViewModelTest : KoinTest {
         viewModel.setTimeOrderedRouteFilter(setOf(greenLine))
 
         fun StopCentricViewModel.State.timeOrdered() =
-            (routeData as? StopCentricViewModel.RouteData.StopOverview)?.timeOrderedDepartures
+            (routeData as? StopCentricViewModel.RouteData.StopOverview)?.timeOrdered
 
         testViewModelFlow(viewModel).test {
             awaitItemSatisfying { it.timeOrdered()?.selectedRouteIds == setOf(greenLine) }

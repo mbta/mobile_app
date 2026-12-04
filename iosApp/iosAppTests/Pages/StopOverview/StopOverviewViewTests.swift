@@ -140,7 +140,8 @@ final class StopOverviewViewTests: XCTestCase {
                         stopData: [],
                         at: EasternTimeInstant.now()
                     ),
-                ]
+                ],
+                timeOrdered: TimeOrderedDepartures.companion.empty()
             ),
             favorites: .init(routeStopDirection: [:]),
             global: .init(objects: objects),
@@ -180,7 +181,8 @@ final class StopOverviewViewTests: XCTestCase {
                         data: []
                     )],
                     at: EasternTimeInstant.now()
-                )]
+                )],
+                timeOrdered: TimeOrderedDepartures.companion.empty()
             ),
             favorites: .init(routeStopDirection: [:]),
             global: .init(objects: objects),
@@ -234,7 +236,8 @@ final class StopOverviewViewTests: XCTestCase {
                         )]
                     )],
                     at: EasternTimeInstant.now()
-                )]
+                )],
+                timeOrdered: TimeOrderedDepartures.companion.empty()
             ),
             favorites: .init(routeStopDirection: [:]),
             global: .init(objects: objects),
@@ -350,7 +353,8 @@ final class StopOverviewViewTests: XCTestCase {
             filters: .init(stopId: XCTUnwrap(stop?.id)),
             routeData: StopCentricViewModel.RouteDataStopOverview(
                 filteredWith: .init(stopId: XCTUnwrap(stop?.id)),
-                routeCards: routeCardData
+                routeCards: routeCardData,
+                timeOrdered: TimeOrderedDepartures.companion.empty()
             ),
             favorites: .init(routeStopDirection: [:]),
             global: .init(objects: XCTUnwrap(builder)),
@@ -389,7 +393,8 @@ final class StopOverviewViewTests: XCTestCase {
             filters: .init(stopId: XCTUnwrap(inaccessibleStop?.id)),
             routeData: StopCentricViewModel.RouteDataStopOverview(
                 filteredWith: .init(stopId: XCTUnwrap(inaccessibleStop?.id)),
-                routeCards: routeCardData
+                routeCards: routeCardData,
+                timeOrdered: TimeOrderedDepartures.companion.empty()
             ),
             favorites: .init(routeStopDirection: [:]),
             global: .init(objects: XCTUnwrap(builder)),
@@ -438,7 +443,8 @@ final class StopOverviewViewTests: XCTestCase {
             filters: .init(stopId: XCTUnwrap(stop?.id)),
             routeData: StopCentricViewModel.RouteDataStopOverview(
                 filteredWith: .init(stopId: XCTUnwrap(stop?.id)),
-                routeCards: routeCardData
+                routeCards: routeCardData,
+                timeOrdered: TimeOrderedDepartures.companion.empty()
             ),
             favorites: .init(routeStopDirection: [:]),
             global: .init(objects: XCTUnwrap(builder)),

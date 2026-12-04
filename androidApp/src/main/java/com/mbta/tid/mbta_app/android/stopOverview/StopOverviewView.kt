@@ -13,13 +13,19 @@ import com.mbta.tid.mbta_app.android.state.getGlobalData
 import com.mbta.tid.mbta_app.android.util.IsLoadingSheetContents
 import com.mbta.tid.mbta_app.android.util.SettingsCache
 import com.mbta.tid.mbta_app.android.util.modifiers.loading
+import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.LoadingPlaceholders
 import com.mbta.tid.mbta_app.model.RouteCardData
 import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.Stop
+import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
+import com.mbta.tid.mbta_app.model.stopOverviewPage.PillCallbacks
+import com.mbta.tid.mbta_app.model.stopOverviewPage.PillFilter
+import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
+import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures.Companion.toggledRouteFilter
 import com.mbta.tid.mbta_app.repositories.ErrorKey
 import com.mbta.tid.mbta_app.repositories.Settings
 import com.mbta.tid.mbta_app.routes.SheetRoutes
@@ -27,7 +33,7 @@ import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.utils.NavigationCallbacks
 import com.mbta.tid.mbta_app.viewModel.IErrorBannerViewModel
 import com.mbta.tid.mbta_app.viewModel.IStopCentricViewModel
-import com.mbta.tid.mbta_app.viewModel.StopCentricViewModel
+import com.mbta.tid.mbta_app.viewModel.StopCentricViewModel.RouteData
 import org.koin.compose.koinInject
 
 @Composable
@@ -37,7 +43,6 @@ fun StopOverviewView(
     now: EasternTimeInstant,
     isFavorite: (RouteStopDirection) -> Boolean?,
     navCallbacks: NavigationCallbacks,
-    updateRouteStopFilter: (RouteStopFilter?) -> Unit,
     updatePageFilters: (RouteStopPageFilters) -> Unit,
     openModal: (ModalRoutes) -> Unit,
     errorBannerViewModel: IErrorBannerViewModel,
@@ -51,35 +56,14 @@ fun StopOverviewView(
 
     val state by stopCentricViewModel.models.collectAsState()
     val stopOverviewData =
-        (state.routeData as? StopCentricViewModel.RouteData.StopOverview)?.takeIf {
+        (state.routeData as? RouteData.StopOverview)?.takeIf {
             it.filteredWith.stopId == stopId
         }
-    val routeCardData = stopOverviewData?.routeCards
 
     val timeOrderedEnabled = SettingsCache.get(Settings.TimeOrderedDepartures)
-    val timeOrdered =
-        if (timeOrderedEnabled)
-            TimeOrderedProps(
-                mode = state.departureGroupingMode,
-                departures = stopOverviewData?.timeOrderedDepartures,
-                setMode = stopCentricViewModel::setDepartureGroupingMode,
-                setRouteFilter = stopCentricViewModel::setTimeOrderedRouteFilter,
-                openRouteStop = updatePageFilters,
-            )
-        else null
 
-    val onTapRoutePill = { pillFilter: PillFilter ->
-        analytics.tappedRouteFilter(pillFilter.id, stopId)
-        val filterId = pillFilter.id
-        val routeData = routeCardData?.find { it.lineOrRoute.id == filterId }
-        if (routeData != null) {
-            val defaultDirectionId =
-                routeData.stopData
-                    .flatMap { it.data }
-                    .flatMap { it.routePatterns }
-                    .minOfOrNull { it.directionId } ?: 0
-            updateRouteStopFilter(RouteStopFilter(filterId, defaultDirectionId))
-        }
+    fun updateRouteStopFilter(routeStopFilter: RouteStopFilter) {
+        updatePageFilters(RouteStopPageFilters(stopId, routeStopFilter, tripFilter = null))
     }
 
     fun getFilterPillRoutes(
@@ -87,24 +71,76 @@ fun StopOverviewView(
         global: GlobalResponse,
     ): List<PillFilter> = routeCardData.map { PillFilter.from(it.lineOrRoute, global) }
 
-    if (routeCardData != null) {
+    if (stopOverviewData != null) {
+
+        val onTapRoutePill = { pillFilter: PillFilter ->
+            when (state.departureGroupingMode) {
+                DepartureGroupingMode.ByRoute -> {
+                    val filterId = pillFilter.id
+                    val routeData =
+                        stopOverviewData.routeCards.find { it.lineOrRoute.id == filterId }
+                    if (routeData != null) {
+                        val defaultDirectionId =
+                            routeData.stopData
+                                .flatMap { it.data }
+                                .flatMap { it.routePatterns }
+                                .minOfOrNull { it.directionId } ?: 0
+                        updateRouteStopFilter(
+                            RouteStopFilter(routeData.lineOrRoute.id, defaultDirectionId),
+                        )
+                    }
+                }
+                DepartureGroupingMode.ByTime -> {
+                    val timeOrdered = stopOverviewData.timeOrdered
+
+                    stopCentricViewModel.setTimeOrderedRouteFilter(
+                        toggledRouteFilter(timeOrdered, pillFilter),
+                    )
+                }
+            }
+
+            analytics.tappedRouteFilter(pillFilter.id, stopId)
+        }
+
+        val pillCallbacks =
+            PillCallbacks(
+                onTapRoutePill = onTapRoutePill,
+                onClearFilter = {
+                    when (state.departureGroupingMode) {
+                        DepartureGroupingMode.ByRoute -> null
+                        DepartureGroupingMode.ByTime -> {
+                            stopCentricViewModel.setTimeOrderedRouteFilter(emptySet())
+                        }
+                    }
+                },
+                multiSelection =
+                    when (state.departureGroupingMode) {
+                        DepartureGroupingMode.ByRoute -> null
+                        DepartureGroupingMode.ByTime ->
+                            stopOverviewData.timeOrdered.selectedRouteIds
+                    },
+            )
+
         stop?.let {
             val servedRoutes =
-                remember(routeCardData, globalResponse) {
-                    getFilterPillRoutes(routeCardData, globalResponse)
+                remember(stopOverviewData, globalResponse) {
+                    getFilterPillRoutes(stopOverviewData.routeCards, globalResponse)
                 }
+
             StopOverviewRoutesView(
                 stop,
-                routeCardData,
+                timeOrderedEnabled,
+                state.departureGroupingMode,
+                stopOverviewData,
+                { stopCentricViewModel.setDepartureGroupingMode(it) },
                 servedRoutes,
                 errorBannerViewModel,
                 now,
                 globalResponse,
                 isFavorite,
                 navCallbacks,
-                onTapRoutePill,
-                updateRouteStopFilter,
-                timeOrdered,
+                pillCallbacks,
+                updatePageFilters,
                 openModal,
             )
         }
@@ -121,17 +157,34 @@ fun StopOverviewView(
 
                 StopOverviewRoutesView(
                     placeholderData.first().stopData.first().stop,
-                    placeholderData,
+                    false,
+                    DepartureGroupingMode.ByRoute,
+                    RouteData.StopOverview(
+                        StopOverviewPageFilters("fake"),
+                        placeholderData,
+                        TimeOrderedDepartures.build(
+                            placeholderData,
+                            emptySet(),
+                            emptySet(),
+                            null,
+                            now,
+                        ),
+                    ),
+                    {},
                     filterRoutes,
                     errorBannerViewModel,
                     now,
                     globalResponse,
                     isFavorite = { false },
-                    navCallbacks,
-                    onTapRoutePill = {},
-                    updateRouteStopFilter = {},
+                    navCallbacks = navCallbacks,
+                    pillCallbacks =
+                        PillCallbacks(
+                            onTapRoutePill = {},
+                            onClearFilter = null,
+                            multiSelection = null,
+                        ),
+                    onTapRow = {},
                     openModal = {},
-                    timeOrdered = timeOrdered?.copy(departures = null),
                 )
             }
         }

@@ -645,7 +645,6 @@ fun MapAndSheetPage(
                 filters = filters,
                 allAlerts = nearbyTransit.alertData,
                 navCallbacks = navCallbacks,
-                updateRouteStopFilter = { updateRouteStopFilter(navRoute.stopId, it) },
                 updatePageFilters = ::updateStopPageFilters,
                 openModal = ::openModal,
                 errorBannerViewModel = errorBannerViewModel,
