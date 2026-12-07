@@ -76,43 +76,22 @@ struct StopOverviewView: View {
         settingsCache.get(.stationAccessibility) && !global.isStopBlocklisted(stop?.parentStationId ?? stopId)
     }
 
-<<<<<<< HEAD
-    var parking: Bool {
-        settingsCache.get(.parkingAlerts) && !global.isStopBlocklisted(stop?.parentStationId ?? stopId)
-    }
-
-    var routeCardData: [RouteCardData]? {
-=======
     var stopOverviewData: StopCentricViewModel.RouteDataStopOverview? {
->>>>>>> 6c8afc73f (feat(ios.StopOverviewPage): By time basic UX)
         if case let .stopOverview(data) = onEnum(of: routeData),
            data.filteredWith.stopId == stopId {
             data
         } else { nil }
     }
 
-    var routeCardData: [RouteCardData]? { stopOverviewData?.routeCards }
-
-<<<<<<< HEAD
-    var stopLevelAlerts: [Shared.Alert]? {
-        if let routeCardData {
-            routeCardData.flatMap { routeCardData in routeCardData.stopData.flatMap { stopData in
-                (stationAccessibility ? stopData.elevatorAlerts : []) + (parking ? stopData.parkingAlerts : [])
-            } }.removingDuplicates()
-        } else {
-            nil
-        }
-    }
-
     var hasAccessibilityWarning: Bool {
         stationAccessibility && stop?.isWheelchairAccessible == false
-=======
-    var servedRoutes: [PillFilter] { if let routeCardData, let global {
-        PillFilter.companion.fromRouteCards(routeCardData: routeCardData, global: global)
+    }
+
+    var servedRoutes: [PillFilter] { if let stopOverviewData, let global {
+        PillFilter.companion.fromRouteCards(routeCardData: stopOverviewData.routeCards, global: global)
     } else {
         []
     }
->>>>>>> 6c8afc73f (feat(ios.StopOverviewPage): By time basic UX)
     }
 
     var body: some View {
@@ -155,7 +134,7 @@ struct StopOverviewView: View {
             route.id
         }
 
-        guard let routeCardData,
+        guard let routeCardData = stopOverviewData?.routeCards,
               let route = routeCardData.first(where: { $0.lineOrRoute.id == filterId }) else { return }
         analytics.tappedRouteFilter(routeId: route.lineOrRoute.id, stopId: stopId)
         if departureGroupingMode == .byTime, let timeOrdered = stopOverviewData?.timeOrdered {
