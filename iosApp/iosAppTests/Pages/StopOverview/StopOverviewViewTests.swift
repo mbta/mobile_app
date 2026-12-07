@@ -503,6 +503,7 @@ final class StopOverviewViewTests: XCTestCase {
 
         let sut = overviewView.withFixedSettings([.parkingAlerts: true])
         XCTAssertNotNil(try sut.inspect().find(text: "Parking alert"))
+    }
 
     @MainActor func testDepartureGroupingToggleVisibilityAndCallback() throws {
         let objects = ObjectCollectionBuilder()
@@ -682,6 +683,5 @@ final class StopOverviewViewTests: XCTestCase {
         XCTAssertNotNil(try mixed.inspect().find(text: "3 min"))
         XCTAssertNotNil(try mixed.inspect().find(text: "No upcoming departures"))
         XCTAssertNotNil(try mixed.inspect().find(text: "Service ended"))
->>>>>>> 3ad39a8 (test(ios.StopOverviewPage): Copy over tests)
     }
 }
