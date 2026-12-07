@@ -99,7 +99,7 @@ fun StopOverviewView(
                 }
             }
 
-            analytics.tappedRouteFilter(pillFilter.id, stopId)
+            analytics.tappedRouteFilter(pillFilter.id, stopId, state.departureGroupingMode)
         }
 
         val pillCallbacks =

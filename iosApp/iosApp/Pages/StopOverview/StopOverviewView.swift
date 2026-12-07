@@ -136,7 +136,7 @@ struct StopOverviewView: View {
 
         guard let routeCardData = stopOverviewData?.routeCards,
               let route = routeCardData.first(where: { $0.lineOrRoute.id == filterId }) else { return }
-        analytics.tappedRouteFilter(routeId: route.lineOrRoute.id, stopId: stopId)
+        analytics.tappedRouteFilter(routeId: route.lineOrRoute.id, stopId: stopId, groupingMode: departureGroupingMode)
         if departureGroupingMode == .byTime, let timeOrdered = stopOverviewData?.timeOrdered {
             let pill = PillFilter.companion.from(lineOrRoute: route.lineOrRoute, global: global)
             setTimeOrderedRouteFilter(TimeOrderedDepartures.companion.toggledRouteFilter(
