@@ -14840,6 +14840,9 @@
         }
       }
     },
+    "Not accepting passengers" : {
+      "comment" : "Text for no crowding level because the car is not accepting passengers"
+    },
     "Not accessible" : {
       "comment" : "Header displayed when station is not wheelchair accessible",
       "localizations" : {
