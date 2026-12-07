@@ -20,6 +20,7 @@
     <string name="alert_details">警報詳情</string>
     <string name="alert_elevator_header">電梯關閉（%1$s）</string>
     <string name="alert_ended">警示已解除</string>
+    <string name="alert_parking_header">停車場關閉（%1$s）</string>
     <string name="alert_summary">&lt;b&gt;%1$s&lt;/b&gt;%2$s%3$s%4$s</string>
     <string name="alert_summary_location_successive">"從 &lt;b&gt;%1$s&lt;/b&gt; 至 &lt;b&gt;%2$s&lt;/b&gt;"</string>
     <string name="alert_summary_timeframe_this_week">"直至%1$s"</string>
@@ -296,6 +297,7 @@
     <string name="outbound">往市郊</string>
     <string name="parade">遊行活動</string>
     <string name="parade_lowercase">遊行活動</string>
+    <string name="parking_alerts">停車場警示</string>
     <string name="parking_closed">停車場已關閉</string>
     <string name="parking_closure">停車場關閉</string>
     <string name="parking_issue">停車問題</string>

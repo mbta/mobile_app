@@ -15504,7 +15504,51 @@
       }
     },
     "Parking Alerts" : {
-      "comment" : "A setting on the More page to toggle displaying parking alerts"
+      "comment" : "A setting on the More page to toggle displaying parking alerts",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de estacionamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertes de stationnement"
+          }
+        },
+        "ht" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avètisman sou pakin"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de estacionamento"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cảnh báo về bãi đậu xe"
+          }
+        },
+        "zh-Hans-CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停车警报"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停車場警示"
+          }
+        }
+      }
     },
     "Parking closed" : {
       "comment" : "Possible alert effect",
@@ -15601,7 +15645,51 @@
       }
     },
     "Parking closure (%1$@)" : {
-      "comment" : "Alert header for parking closure alerts, the interpolated value is the short name field of the parking facility, ex \"Parking closure (Garage)\""
+      "comment" : "Alert header for parking closure alerts, the interpolated value is the short name field of the parking facility, ex \"Parking closure (Garage)\"",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cierre de estacionamiento (%1$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermeture du parking (%1$@)"
+          }
+        },
+        "ht" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fèmti Pakin (%1$@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interdição de estacionamento (%1$@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bãi đậu xe đóng cửa (%1$@)"
+          }
+        },
+        "zh-Hans-CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停车场关闭 (%1$@)"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停車場關閉（%1$@）"
+          }
+        }
+      }
     },
     "Parking issue" : {
       "comment" : "Possible alert effect",

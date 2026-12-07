@@ -21,6 +21,7 @@
     <string name="alert_details">Detay Avètisman</string>
     <string name="alert_elevator_header">Fèmti asansè (%1$s)</string>
     <string name="alert_ended">Avètisman an pa aplikab ankò</string>
+    <string name="alert_parking_header">Fèmti Pakin (%1$s)</string>
     <string name="alert_summary">&lt;b&gt;%1$s&lt;/b&gt;%2$s%3$s%4$s</string>
     <string name="alert_summary_location_successive">" soti nan &lt;b&gt;%1$s&lt;/b&gt; rive nan &lt;b&gt;%2$s&lt;/b&gt;"</string>
     <string name="alert_summary_timeframe_this_week">" jiska %1$s"</string>
@@ -299,6 +300,7 @@
     <string name="outbound">Derape</string>
     <string name="parade">Parad</string>
     <string name="parade_lowercase">parad</string>
+    <string name="parking_alerts">Avètisman sou pakin</string>
     <string name="parking_closed">Pakin fèmen</string>
     <string name="parking_closure">Fèmti Pakin</string>
     <string name="parking_issue">Pwoblèm Pakin</string>
