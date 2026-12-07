@@ -21,6 +21,7 @@
     <string name="alert_details">Détails de l’alerte</string>
     <string name="alert_elevator_header">Fermeture de l’ascenseur (%1$s)</string>
     <string name="alert_ended">L’alerte n’est plus en vigueur</string>
+    <string name="alert_parking_header">Fermeture du parking (%1$s)</string>
     <string name="alert_summary">&lt;b&gt;%1$s&lt;/b&gt;%2$s%3$s%4$s</string>
     <string name="alert_summary_location_successive">" de &lt;b&gt;%1$s&lt;/b&gt; à &lt;b&gt;%2$s&lt;/b&gt;"</string>
     <string name="alert_summary_timeframe_this_week">" via %1$s"</string>
@@ -299,6 +300,7 @@
     <string name="outbound">En partance</string>
     <string name="parade">Défilé</string>
     <string name="parade_lowercase">défilé</string>
+    <string name="parking_alerts">Alertes de stationnement</string>
     <string name="parking_closed">Parking fermé</string>
     <string name="parking_closure">Fermeture du parking</string>
     <string name="parking_issue">Problème de stationnement</string>
