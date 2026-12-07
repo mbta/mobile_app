@@ -15520,8 +15520,8 @@
         },
         "ht" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avètisman sou pakin"
+            "state" : "needs_review",
+            "value" : "Parking Alerts"
           }
         },
         "pt-BR" : {
@@ -15661,8 +15661,8 @@
         },
         "ht" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fèmti Pakin (%1$@)"
+            "state" : "needs_review",
+            "value" : "Parking closure (%1$@)"
           }
         },
         "pt-BR" : {
