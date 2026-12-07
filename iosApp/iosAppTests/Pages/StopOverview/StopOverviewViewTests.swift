@@ -504,4 +504,184 @@ final class StopOverviewViewTests: XCTestCase {
         let sut = overviewView.withFixedSettings([.parkingAlerts: true])
         XCTAssertNotNil(try sut.inspect().find(text: "Parking alert"))
     }
+
+    @MainActor func testDepartureGroupingToggleVisibilityAndCallback() throws {
+        let objects = ObjectCollectionBuilder()
+        let stop = objects.stop { _ in }
+        loadKoinMocks(objects: objects)
+        let filters = StopOverviewPageFilters(stopId: stop.id)
+        var selectedMode: DepartureGroupingMode?
+        let sut = StopOverviewView(
+            filters: filters,
+            routeData: StopCentricViewModel.RouteDataStopOverview(
+                filteredWith: filters,
+                routeCards: [],
+                timeOrdered: TimeOrderedDepartures.companion.empty()
+            ),
+            setDepartureGroupingMode: { selectedMode = $0 },
+            favorites: nil,
+            global: .init(objects: objects),
+            now: .now(),
+            setRouteStopFilter: { _ in },
+            navCallbacks: .companion.empty,
+            errorBannerVM: errorBannerViewModel,
+            navManager: .init()
+        )
+
+        let enabled = sut.withFixedSettings([.timeOrderedDepartures: true])
+        XCTAssertNotNil(try enabled.inspect().find(text: "By route"))
+        XCTAssertNotNil(try enabled.inspect().find(text: "By time"))
+        try enabled.inspect().find(ViewType.Picker.self).select(value: DepartureGroupingMode.byTime)
+        XCTAssertEqual(selectedMode, .byTime)
+        XCTAssertThrowsError(try sut.withFixedSettings([:]).inspect().find(text: "By time"))
+    }
+
+    @MainActor func testTimeOrderedRoutePillsToggleAndClear() throws {
+        let objects = ObjectCollectionBuilder()
+        let route1 = objects.route { $0.shortName = "57" }
+        let route2 = objects.route { $0.shortName = "66" }
+        let stop = objects.stop { _ in }
+        let now = EasternTimeInstant.now()
+        let global = GlobalResponse(objects: objects)
+        let cards = [route1, route2].map {
+            RouteCardData(lineOrRoute: .route($0), stopData: [], at: now)
+        }
+        let filters = StopOverviewPageFilters(stopId: stop.id)
+        loadKoinMocks(objects: objects)
+        var selected: Set<LineOrRoute.Id>?
+
+        func makeView(_ selection: Set<LineOrRoute.Id>) -> StopOverviewView {
+            StopOverviewView(
+                filters: filters,
+                routeData: StopCentricViewModel.RouteDataStopOverview(
+                    filteredWith: filters,
+                    routeCards: cards,
+                    timeOrdered: TimeOrderedDepartures.companion.build(
+                        routeCards: cards,
+                        selectedRouteIds: selection,
+                        favoriteRouteIds: [],
+                        globalData: global,
+                        now: now
+                    )
+                ),
+                departureGroupingMode: .byTime,
+                setTimeOrderedRouteFilter: { selected = $0 },
+                favorites: nil,
+                global: global,
+                now: now,
+                setRouteStopFilter: { _ in XCTFail("Time filters should not navigate") },
+                navCallbacks: .companion.empty,
+                errorBannerVM: errorBannerViewModel,
+                navManager: .init()
+            )
+        }
+
+        let initial = makeView([])
+        let initialPills = try initial.withFixedSettings([:]).inspect()
+            .find(StopOverviewFilterPills.self).findAll(RoutePill.self)
+        try initialPills[0].callOnTapGesture()
+        XCTAssertEqual(selected, [route1.id])
+
+        let filtered = makeView([route1.id])
+        let filteredPills = try filtered.withFixedSettings([:]).inspect()
+            .find(StopOverviewFilterPills.self).findAll(RoutePill.self)
+        try filteredPills[1].callOnTapGesture()
+        XCTAssertEqual(selected, [route1.id, route2.id])
+        try filteredPills[0].callOnTapGesture()
+        XCTAssertEqual(selected, [])
+
+        try filtered.withFixedSettings([:]).inspect().find(button: "All").tap()
+        XCTAssertEqual(selected, [])
+    }
+
+    @MainActor func testShowsNoUpcomingDepartures() throws {
+        let objects = ObjectCollectionBuilder()
+        let now = EasternTimeInstant.now()
+        let route = objects.route {
+            $0.type = .bus
+            $0.shortName = "57"
+            $0.directionNames = ["Outbound", "Inbound"]
+            $0.directionDestinations = ["Watertown", "Kenmore"]
+        }
+        let stop = objects.stop { $0.name = "Sample Stop" }
+        let trip = objects.trip {
+            $0.routeId = route.id.idText
+            $0.headsign = "Watertown Yard"
+        }
+        let prediction = objects.prediction {
+            $0.trip = trip
+            $0.stopId = stop.id
+            $0.stopSequence = 4
+            $0.departureTime = now.plus(minutes: 3)
+        }
+        let leaf = RouteCardData.Leaf(
+            lineOrRoute: .route(route),
+            stop: stop,
+            direction: .init(directionId: 0, route: route),
+            routePatterns: [],
+            stopIds: [stop.id],
+            upcomingTrips: [.init(trip: trip, prediction: prediction)],
+            alertsHere: [],
+            allDataLoaded: true,
+            hasSchedulesToday: true,
+            subwayServiceStartTime: nil,
+            alertsDownstream: [],
+            context: .stopOverview
+        )
+        let emptyLeaf = RouteCardData.Leaf(
+            lineOrRoute: .route(route),
+            stop: stop,
+            direction: .init(directionId: 1, route: route),
+            routePatterns: [],
+            stopIds: [stop.id],
+            upcomingTrips: [],
+            alertsHere: [],
+            allDataLoaded: true,
+            hasSchedulesToday: true,
+            subwayServiceStartTime: nil,
+            alertsDownstream: [],
+            context: .stopOverview
+        )
+        let global = GlobalResponse(objects: objects)
+        let filters = StopOverviewPageFilters(stopId: stop.id)
+        loadKoinMocks(objects: objects)
+
+        func makeView(_ leaves: [RouteCardData.Leaf], navManager: NavigationManager) -> StopOverviewView {
+            let cards = [RouteCardData(
+                lineOrRoute: .route(route),
+                stopData: [.init(route: route, stop: stop, data: leaves)],
+                at: now
+            )]
+            return StopOverviewView(
+                filters: filters,
+                routeData: StopCentricViewModel.RouteDataStopOverview(
+                    filteredWith: filters,
+                    routeCards: cards,
+                    timeOrdered: TimeOrderedDepartures.companion.build(
+                        routeCards: cards,
+                        selectedRouteIds: [],
+                        favoriteRouteIds: [],
+                        globalData: global,
+                        now: now
+                    )
+                ),
+                departureGroupingMode: .byTime,
+                favorites: nil,
+                global: global,
+                now: now,
+                setRouteStopFilter: { _ in },
+                navCallbacks: .companion.empty,
+                errorBannerVM: errorBannerViewModel,
+                navManager: navManager
+            )
+        }
+
+        let navManager = NavigationManager(navigationStack: [.stopOverview(stopId: stop.id)])
+
+        let mixed = makeView([leaf, emptyLeaf], navManager: .init()).withFixedSettings([.timeOrderedDepartures: true])
+        XCTAssertNotNil(try mixed.inspect().find(text: "Watertown Yard"))
+        XCTAssertNotNil(try mixed.inspect().find(text: "3 min"))
+        XCTAssertNotNil(try mixed.inspect().find(text: "No upcoming departures"))
+        XCTAssertNotNil(try mixed.inspect().find(text: "Service ended"))
+    }
 }

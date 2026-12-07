@@ -1,6 +1,7 @@
 package com.mbta.tid.mbta_app.analytics
 
 import co.touchlab.skie.configuration.annotations.DefaultArgumentInterop
+import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.FavoriteSettings
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.Route
@@ -221,8 +222,17 @@ public abstract class Analytics {
         logEvent("tapped_on_stop", "stop_id" to stopId)
     }
 
-    public fun tappedRouteFilter(routeId: LineOrRoute.Id, stopId: String) {
-        logEvent("tapped_route_filter", "route_id" to routeId.idText, "stop_id" to stopId)
+    public fun tappedRouteFilter(
+        routeId: LineOrRoute.Id,
+        stopId: String,
+        groupingMode: DepartureGroupingMode,
+    ) {
+        logEvent(
+            "tapped_route_filter",
+            "route_id" to routeId.idText,
+            "stop_id" to stopId,
+            "grouping_mode" to groupingMode.name,
+        )
     }
 
     public fun tappedRouteFilterLegacy(routeId: String, stopId: String) {

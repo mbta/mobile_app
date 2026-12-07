@@ -11,51 +11,49 @@ import SwiftUI
 
 struct StopOverviewFilterPills: View {
     @ObserveInjection var inject
-    enum FilterBy {
-        var id: LineOrRoute.Id {
-            switch self {
-            case let .route(route): route.id
-            case let .line(line): line.id
-            }
-        }
 
-        case route(Route)
-        case line(Line)
-    }
-
-    let servedRoutes: [FilterBy]
-    let tapRoutePill: (FilterBy) -> Void
+    let servedRoutes: [PillFilter]
+    let tapRoutePill: (PillFilter) -> Void
     var filter: RouteStopFilter?
     var setFilter: (RouteStopFilter?) -> Void
+    var multiSelection: Set<LineOrRoute.Id>?
+
+    private var selectedIds: Set<LineOrRoute.Id> {
+        multiSelection ?? Set([filter?.routeId].compactMap { $0 })
+    }
 
     var body: some View {
-        let routePillHint = "Applies a filter so that only arrivals from this route are displayed"
         HStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
                         ForEach(servedRoutes, id: \.id) { filterBy in
-                            switch filterBy {
-                            case let .route(route):
+                            let isSelected = selectedIds.contains(filterBy.id)
+                            let isActive = selectedIds.isEmpty || isSelected
+                            let routePillHint = isSelected
+                                ? "Removes the filter for this route"
+                                : "Applies a filter so that only arrivals from this route are displayed"
+                            switch onEnum(of: filterBy) {
+                            case let .byRoute(route):
                                 RoutePill(
-                                    route: route,
+                                    route: route.route,
                                     line: nil,
                                     type: .flex,
-                                    isActive: filter == nil || filter?.routeId == route.id
+                                    isActive: isActive
                                 )
-                                .accessibilityAddTraits(filter?.routeId == route.id ? [.isSelected] : [])
+                                .accessibilityAddTraits(isSelected ? [.isSelected] : [])
                                 .accessibilityAddTraits(.isButton)
                                 .accessibilityHint(routePillHint)
                                 .frame(minWidth: 44, minHeight: 44, alignment: .center)
                                 .onTapGesture { tapRoutePill(filterBy) }
-                            case let .line(line):
+                            case let .byLine(line):
                                 RoutePill(
                                     route: nil,
-                                    line: line,
+                                    line: line.line,
                                     type: .flex,
-                                    isActive: filter == nil || filter?.routeId == line.id
+                                    isActive: isActive
                                 )
-                                .accessibilityAddTraits(filter?.routeId == line.id ? [.isSelected] : [])
+                                .accessibilityAddTraits(isSelected ? [.isSelected] : [])
                                 .accessibilityAddTraits(.isButton)
                                 .accessibilityHint(routePillHint)
                                 .frame(minWidth: 44, minHeight: 44, alignment: .center)
@@ -78,7 +76,7 @@ struct StopOverviewFilterPills: View {
                     }
                 }
             }
-            if filter != nil {
+            if !selectedIds.isEmpty {
                 Button(action: { setFilter(nil) }) {
                     Text("All", comment: "Button label for clearing selected route to display all routes at a station")
                         .foregroundStyle(Color.fill1)
