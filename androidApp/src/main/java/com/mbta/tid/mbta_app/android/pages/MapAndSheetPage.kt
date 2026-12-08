@@ -86,9 +86,10 @@ import com.mbta.tid.mbta_app.android.util.rememberPrevious
 import com.mbta.tid.mbta_app.android.util.selectedStopId
 import com.mbta.tid.mbta_app.android.util.stateJsonSaver
 import com.mbta.tid.mbta_app.android.util.timer
-import com.mbta.tid.mbta_app.history.Visit
+import com.mbta.tid.mbta_app.history.VisitHistory
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.Route
+import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
@@ -102,6 +103,7 @@ import com.mbta.tid.mbta_app.repositories.ErrorKey
 import com.mbta.tid.mbta_app.repositories.Settings
 import com.mbta.tid.mbta_app.routes.DeepLinkState
 import com.mbta.tid.mbta_app.routes.SheetRoutes
+import com.mbta.tid.mbta_app.usecases.EditFavoritesContext
 import com.mbta.tid.mbta_app.usecases.VisitHistoryUsecase
 import com.mbta.tid.mbta_app.utils.NavigationCallbacks
 import com.mbta.tid.mbta_app.viewModel.IErrorBannerViewModel
@@ -110,7 +112,9 @@ import com.mbta.tid.mbta_app.viewModel.IMapViewModel
 import com.mbta.tid.mbta_app.viewModel.INearbyViewModel
 import com.mbta.tid.mbta_app.viewModel.IRouteCardDataViewModel
 import com.mbta.tid.mbta_app.viewModel.IStopCentricViewModel
+import com.mbta.tid.mbta_app.viewModel.IToastViewModel
 import com.mbta.tid.mbta_app.viewModel.ITripDetailsViewModel
+import com.mbta.tid.mbta_app.viewModel.ToastViewModel
 import com.mbta.tid.mbta_app.viewModel.TripDetailsViewModel
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
@@ -157,6 +161,7 @@ fun MapAndSheetPage(
     nearbyViewModel: INearbyViewModel = koinInject(),
     routeCardDataViewModel: IRouteCardDataViewModel = koinInject(),
     stopCentricViewModel: IStopCentricViewModel = koinInject(),
+    toastViewModel: IToastViewModel = koinInject(),
     tripDetailsViewModel: ITripDetailsViewModel = koinInject(),
     mapboxConfigManager: IMapboxConfigManager = koinInject(),
 ) {
@@ -382,9 +387,73 @@ fun MapAndSheetPage(
                 else NavigationCallbacks.BackButtonPresentation.Floating,
         )
 
-    fun updateVisitHistory(stopId: String) {
+    fun recordVisitToStopOverview(stopId: String) {
         CoroutineScope(Dispatchers.Default).launch {
-            visitHistoryUsecase.addVisit(Visit.StopVisit(stopId))
+            visitHistoryUsecase.visitStopOverview(stopId)
+        }
+    }
+
+    val favoritesSuggestionText = stringResource(R.string.add_this_stop_to_favorites)
+
+    fun showFavoritesSuggestionToast(rsd: RouteStopDirection) {
+        analytics.suggestFavoriteShown()
+        toastViewModel.showToast(
+            ToastViewModel.Toast(
+                favoritesSuggestionText,
+                duration = ToastViewModel.Duration.Indefinite,
+                action =
+                    ToastViewModel.ToastAction.ButtonWithClose(
+                        button = ToastViewModel.ToastAction.ButtonWithClose.Button.FavoriteStar,
+                        onAction = {
+                            analytics.suggestFavoriteConfirmed()
+                            toastViewModel.hideToast()
+                            openModal(
+                                ModalRoutes.SaveFavorite(
+                                    rsd.route,
+                                    rsd.stop,
+                                    rsd.direction,
+                                    EditFavoritesContext.RouteStop,
+                                ),
+                            )
+                        },
+                        onClose = {
+                            analytics.suggestFavoriteDismissed()
+                            toastViewModel.hideToast()
+                            CoroutineScope(Dispatchers.Default).launch {
+                                visitHistoryUsecase.dismissFavoriteSuggestion(rsd.route, rsd.stop)
+                            }
+                        },
+                    ),
+            ),
+        )
+    }
+
+    fun recordVisitToRouteStop(routeId: LineOrRoute.Id, stopId: String, currentDirectionId: Int) {
+        CoroutineScope(Dispatchers.Default).launch {
+            val action = visitHistoryUsecase.visitRouteStop(routeId, stopId)
+            when (action) {
+                null -> {}
+                VisitHistory.AfterAddAction.SuggestFavoriteIfNotAlready -> {
+                    val favorites = favoritesViewModel.models.value.favorites
+                    val rsd = RouteStopDirection(routeId, stopId, currentDirectionId)
+                    if (favorites?.containsKey(rsd) == false) {
+                        showFavoritesSuggestionToast(rsd)
+                    }
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(currentNavEntry) {
+        when (currentNavEntry) {
+            is SheetRoutes.StopOverview -> recordVisitToStopOverview(currentNavEntry.stopId)
+            is SheetRoutes.RouteStop ->
+                recordVisitToRouteStop(
+                    currentNavEntry.routeStopFilter.routeId,
+                    currentNavEntry.stopId,
+                    currentNavEntry.routeStopFilter.directionId,
+                )
+            else -> {}
         }
     }
 
@@ -418,7 +487,6 @@ fun MapAndSheetPage(
     fun handleStopNavigation(stopId: String) {
         if (navController.selectedStopId == stopId) return
 
-        updateVisitHistory(stopId)
         navController.navigate(SheetRoutes.StopOverview(stopId)) {
             popUpTo(SheetRoutes.NearbyTransit)
         }
@@ -774,7 +842,6 @@ fun MapAndSheetPage(
             NearbyTransitPage(
                 nearbyTransit,
                 onOpenRouteStop = { stopId, filter ->
-                    updateVisitHistory(stopId)
                     navController.navigate(SheetRoutes.RouteStop(stopId, filter, null))
                 },
                 openSearch = ::openSearch,
@@ -884,7 +951,9 @@ fun MapAndSheetPage(
                 nearbyTransit.locationDataManager.currentLocation.collectAsStateWithLifecycle()
             LaunchedEffect(location) { nearbyTransit.viewportProvider.updateCameraState(location) }
 
-            Box(Modifier.fillMaxSize().background(colorResource(R.color.sheet_background))) {
+            Box(
+                Modifier.fillMaxSize().background(colorResource(R.color.sheet_background)),
+            ) {
                 SearchBarOverlay(
                     searchExpanded,
                     showSearchBar,

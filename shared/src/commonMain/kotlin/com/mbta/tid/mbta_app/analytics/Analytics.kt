@@ -133,6 +133,18 @@ public abstract class Analytics {
         logEvent("refetched_nearby_transit")
     }
 
+    public fun suggestFavoriteShown() {
+        logEvent("suggest_favorite_shown")
+    }
+
+    public fun suggestFavoriteConfirmed() {
+        logEvent("suggest_favorite_confirmed")
+    }
+
+    public fun suggestFavoriteDismissed() {
+        logEvent("suggest_favorite_dismissed")
+    }
+
     public fun tappedAffectedStops(routeId: LineOrRoute.Id?, stopId: String, alertId: String) {
         logEvent(
             "tapped_affected_stops",

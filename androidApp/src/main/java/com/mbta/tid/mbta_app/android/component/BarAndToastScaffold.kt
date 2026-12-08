@@ -53,11 +53,13 @@ fun BarAndToastScaffold(
             actionLabel =
                 when (val buttonSpec = toast.action) {
                     is ToastViewModel.ToastAction.Custom -> buttonSpec.actionLabel
+                    is ToastViewModel.ToastAction.ButtonWithClose -> "uuuuuhhhhhhhhhhhh"
                     else -> null
                 },
             withDismissAction =
                 when (toast.action) {
                     is ToastViewModel.ToastAction.BodyWithClose,
+                    is ToastViewModel.ToastAction.ButtonWithClose,
                     is ToastViewModel.ToastAction.Close -> true
                     else -> false
                 },
@@ -112,6 +114,11 @@ fun BarAndToastScaffold(
                 when (val buttonSpec = state.toast.action) {
                     is ToastViewModel.ToastAction.Body,
                     is ToastViewModel.ToastAction.BodyWithClose -> state.toast.message
+                    is ToastViewModel.ToastAction.ButtonWithClose ->
+                        when (buttonSpec.button) {
+                            ToastViewModel.ToastAction.ButtonWithClose.Button.FavoriteStar ->
+                                stringResource(R.string.add_to_favorites)
+                        }
                     is ToastViewModel.ToastAction.Custom -> buttonSpec.actionLabel
                     else -> ""
                 }
@@ -123,6 +130,7 @@ fun BarAndToastScaffold(
                 when (val buttonSpec = state.toast.action) {
                     is ToastViewModel.ToastAction.Body -> buttonSpec.onAction
                     is ToastViewModel.ToastAction.BodyWithClose -> buttonSpec.onAction
+                    is ToastViewModel.ToastAction.ButtonWithClose -> buttonSpec.onAction
                     is ToastViewModel.ToastAction.Custom -> buttonSpec.onAction
                     else -> null
                 }
@@ -135,6 +143,7 @@ fun BarAndToastScaffold(
                 when (val buttonSpec = state.toast.action) {
                     is ToastViewModel.ToastAction.BodyWithClose -> buttonSpec.onClose
                     is ToastViewModel.ToastAction.Close -> buttonSpec.onClose
+                    is ToastViewModel.ToastAction.ButtonWithClose -> buttonSpec.onClose
                     else -> null
                 }
         }
@@ -169,7 +178,7 @@ fun BarAndToastScaffold(
                                     )
                                 }
                             },
-                    action = { ToastActionButton(it, toastState) },
+                    action = { ToastActionButton(toastState) },
                     dismissAction = { ToastCloseButton(it, toastState) },
                     shape = RoundedCornerShape(8.dp),
                     containerColor = colorResource(R.color.contrast),
@@ -179,7 +188,7 @@ fun BarAndToastScaffold(
                 ) {
                     Text(
                         AnnotatedString.fromHtml(it.visuals.message),
-                        Modifier.padding(vertical = 8.dp),
+                        Modifier.padding(vertical = 8.dp).padding(end = 8.dp),
                         colorResource(R.color.fill3),
                     )
                 }
@@ -191,30 +200,38 @@ fun BarAndToastScaffold(
 }
 
 @Composable
-private fun ToastActionButton(snackbarData: SnackbarData, toastState: ToastViewModel.State) {
-    snackbarData.visuals.actionLabel?.let { label ->
-        NavTextButton(
-            label,
-            modifier =
-                Modifier.padding(
-                    start = 8.dp,
-                    end = if (snackbarData.visuals.withDismissAction) 0.dp else 8.dp,
-                ),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = colorResource(R.color.halo_inverse),
-                    contentColor = colorResource(R.color.fill3),
-                ),
-        ) {
-            when (toastState) {
-                is ToastViewModel.State.Hidden -> {}
-                is ToastViewModel.State.Visible ->
-                    when (val buttonSpec = toastState.toast.action) {
-                        is ToastViewModel.ToastAction.Custom -> buttonSpec.onAction()
-                        else -> {}
-                    }
+private fun buttonColors() =
+    ButtonDefaults.buttonColors(
+        containerColor = colorResource(R.color.halo_inverse),
+        contentColor = colorResource(R.color.fill3),
+    )
+
+@Composable
+private fun ToastActionButton(toastState: ToastViewModel.State) {
+    when (val buttonSpec = (toastState as? ToastViewModel.State.Visible)?.toast?.action) {
+        is ToastViewModel.ToastAction.Custom -> {
+            NavTextButton(
+                buttonSpec.actionLabel,
+                modifier = Modifier.padding(end = 8.dp),
+                colors = buttonColors(),
+            ) {
+                buttonSpec.onAction()
             }
         }
+        is ToastViewModel.ToastAction.ButtonWithClose -> {
+            val actionButtonKind =
+                when (buttonSpec.button) {
+                    ToastViewModel.ToastAction.ButtonWithClose.Button.FavoriteStar ->
+                        ActionButtonKind.Favorite
+                }
+            ActionButton(
+                actionButtonKind,
+                colors = buttonColors(),
+            ) {
+                buttonSpec.onAction()
+            }
+        }
+        else -> {}
     }
 }
 
@@ -223,12 +240,8 @@ private fun ToastCloseButton(snackbarData: SnackbarData, toastState: ToastViewMo
     if (snackbarData.visuals.withDismissAction)
         ActionButton(
             ActionButtonKind.Dismiss,
-            modifier = Modifier.padding(horizontal = 8.dp),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = colorResource(R.color.halo_inverse),
-                    contentColor = colorResource(R.color.fill3),
-                ),
+            modifier = Modifier.padding(end = 8.dp),
+            colors = buttonColors(),
         ) {
             when (toastState) {
                 is ToastViewModel.State.Hidden -> {}
@@ -236,6 +249,7 @@ private fun ToastCloseButton(snackbarData: SnackbarData, toastState: ToastViewMo
                     when (val buttonSpec = toastState.toast.action) {
                         is ToastViewModel.ToastAction.BodyWithClose -> buttonSpec.onClose()
                         is ToastViewModel.ToastAction.Close -> buttonSpec.onClose()
+                        is ToastViewModel.ToastAction.ButtonWithClose -> buttonSpec.onClose()
                         else -> {}
                     }
             }
