@@ -77,7 +77,7 @@ import org.koin.compose.koinInject
 private sealed interface InfoTileSelection {
     data object PredictionsNotYetAvailable : InfoTileSelection
 
-    data class ServiceEnded(val branch: LeafFormat.Branched.BranchRow) : InfoTileSelection
+    data class ServiceGap(val branch: LeafFormat.Branched.BranchRow) : InfoTileSelection
 }
 
 @Composable
@@ -114,9 +114,9 @@ fun RouteStopDeparturesView(
         when (val selection = tappedInfoTile) {
             InfoTileSelection.PredictionsNotYetAvailable ->
                 selection.takeIf { tileGroups.showPredictionsNotYetAvailable }
-            is InfoTileSelection.ServiceEnded ->
-                selection.takeIf { it.branch in tileGroups.serviceEnded }
-            null -> null
+            is InfoTileSelection.ServiceGap ->
+                selection.takeIf { it.branch in tileGroups.serviceGaps }
+            null -> tileGroups.initialServiceGap?.let { InfoTileSelection.ServiceGap(it) }
         }
 
     val lineOrRoute = leaf.lineOrRoute
@@ -266,7 +266,9 @@ fun RouteStopDeparturesView(
     }
 
     Column(Modifier.navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (!isAllServiceDisrupted && tileData.isNotEmpty()) {
+        if (
+            !isAllServiceDisrupted && (tileData.isNotEmpty() || tileGroups.serviceGaps.isNotEmpty())
+        ) {
             DepartureTiles(
                 tripFilter = tripFilter,
                 lineOrRoute = lineOrRoute,
@@ -319,18 +321,19 @@ fun RouteStopDeparturesView(
                 displayAlerts.hasTakeover(now, isAllServiceDisrupted, tripFilter?.tripId)
         ) {
             Box {}
+        } else if (selectedInfoTile is InfoTileSelection.ServiceGap) {
+            val branch = selectedInfoTile.branch
+            NoTripCard(
+                (branch.format as? UpcomingFormat.NoTrips)?.noTripsFormat
+                    ?: UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                directionLabel = branch.headsign,
+                branch.route?.let { LineOrRoute.Route(it) } ?: lineOrRoute,
+            )
         } else if (noPredictionsStatus != null) {
             NoTripCard(
                 noPredictionsStatus,
                 directionLabel = selectedDirection.destination ?: selectedDirection.name ?: "",
                 lineOrRoute,
-            )
-        } else if (selectedInfoTile is InfoTileSelection.ServiceEnded) {
-            val branch = selectedInfoTile.branch
-            NoTripCard(
-                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
-                directionLabel = branch.headsign,
-                branch.route?.let { LineOrRoute.Route(it) } ?: lineOrRoute,
             )
         } else if (selectedInfoTile == InfoTileSelection.PredictionsNotYetAvailable) {
             InfoCard(
@@ -430,9 +433,9 @@ private fun DepartureTiles(
             )
         }
         for (tileData in tileGroups.trailing) Tile(tileData, isLastTrip = true)
-        for (branch in tileGroups.serviceEnded) {
-            val selection = InfoTileSelection.ServiceEnded(branch)
-            ServiceEndedTile(
+        for (branch in tileGroups.serviceGaps) {
+            val selection = InfoTileSelection.ServiceGap(branch)
+            ServiceGapTile(
                 branch,
                 onTap = { selectInfoTile(selection) },
                 isSelected = selectedInfoTile == selection,

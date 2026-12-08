@@ -2572,12 +2572,22 @@ class RouteCardDataLeafTest {
         parametricTest {
             val objects = RedLine.objects()
             val now = EasternTimeInstant.now()
+            val context = anyEnumValue<RouteCardData.Context>()
+            val serviceEnded =
+                UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.ServiceEndedToday)
 
             assertEquals(
                 LeafFormat.Single(
                     route = null,
                     headsign = null,
-                    UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.ServiceEndedToday),
+                    serviceEnded,
+                    // The route stop page also shows a service ended tile for each branch
+                    if (context == RouteCardData.Context.RouteStop)
+                        listOf(
+                            LeafFormat.Branched.BranchRow(null, "Braintree", serviceEnded),
+                            LeafFormat.Branched.BranchRow(null, "Ashmont", serviceEnded),
+                        )
+                    else emptyList(),
                 ),
                 RouteCardData.Leaf(
                         RedLine.lineOrRoute,
@@ -2591,7 +2601,7 @@ class RouteCardDataLeafTest {
                         true,
                         null,
                         emptyList(),
-                        anyEnumValue(),
+                        context,
                     )
                     .format(now, RedLine.global),
             )
@@ -2712,12 +2722,27 @@ class RouteCardDataLeafTest {
                 departureTime = now + 15.minutes
                 trip = objects.trip(GreenLine.cWestbound)
             }
+            val context = anyEnumValue<RouteCardData.Context>()
+            val serviceEnded =
+                UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.ServiceEndedToday)
 
             assertEquals(
                 LeafFormat.Single(
                     route = null,
                     headsign = null,
                     UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.PredictionsUnavailable),
+                    // The route stop page also shows a service ended tile for the D and E branches,
+                    // which have no trips left
+                    if (context == RouteCardData.Context.RouteStop)
+                        listOf(
+                            LeafFormat.Branched.BranchRow(GreenLine.d, "Riverside", serviceEnded),
+                            LeafFormat.Branched.BranchRow(
+                                GreenLine.e,
+                                "Heath Street",
+                                serviceEnded,
+                            ),
+                        )
+                    else emptyList(),
                 ),
                 RouteCardData.Leaf(
                         GreenLine.lineOrRoute,
@@ -2736,7 +2761,7 @@ class RouteCardDataLeafTest {
                         true,
                         null,
                         emptyList(),
-                        anyEnumValue(),
+                        context,
                     )
                     .format(now, GreenLine.global),
             )
@@ -3248,9 +3273,8 @@ class RouteCardDataLeafTest {
     /**
      * Like Park Street eastbound, where the B and C branches share the Government Center headsign.
      */
-    private class GreenLineBranchesFixture {
+    private class GreenLineBranchesFixture(val now: EasternTimeInstant = EasternTimeInstant.now()) {
         val objects = ObjectCollectionBuilder()
-        val now = EasternTimeInstant.now()
         val line = objects.line { id = "line-Green" }
         val b = objects.route {
             id = "Green-B"
@@ -3307,6 +3331,7 @@ class RouteCardDataLeafTest {
         fun leaf(
             vararg upcomingTrips: UpcomingTrip,
             context: RouteCardData.Context = RouteCardData.Context.RouteStop,
+            subwayServiceStartTime: EasternTimeInstant? = null,
         ) =
             RouteCardData.Leaf(
                 LineOrRoute.Line(line, setOf(b, c)),
@@ -3318,18 +3343,45 @@ class RouteCardDataLeafTest {
                 emptyList(),
                 allDataLoaded = true,
                 hasSchedulesToday = true,
-                subwayServiceStartTime = null,
+                subwayServiceStartTime = subwayServiceStartTime,
                 emptyList(),
                 context,
             )
 
+        fun format(
+            vararg upcomingTrips: UpcomingTrip,
+            subwayServiceStartTime: EasternTimeInstant? = null,
+        ): LeafFormat =
+            leaf(*upcomingTrips, subwayServiceStartTime = subwayServiceStartTime)
+                .format(now, GlobalResponse(objects))
+
         fun tileGroups(
             vararg upcomingTrips: UpcomingTrip,
             context: RouteCardData.Context = RouteCardData.Context.RouteStop,
+            subwayServiceStartTime: EasternTimeInstant? = null,
         ): TileGroups {
-            val leaf = leaf(*upcomingTrips, context = context)
+            val leaf =
+                leaf(
+                    *upcomingTrips,
+                    context = context,
+                    subwayServiceStartTime = subwayServiceStartTime,
+                )
             return leaf.groupTiles(leaf.format(now, GlobalResponse(objects)), null)
         }
+
+        fun serviceEndedRow(route: Route) =
+            LeafFormat.Branched.BranchRow(
+                route,
+                "Government Center",
+                UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.ServiceEndedToday),
+            )
+
+        fun earlyMorningRow(route: Route, firstTrip: EasternTimeInstant) =
+            LeafFormat.Branched.BranchRow(
+                route,
+                "Government Center",
+                UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.SubwayEarlyMorning(firstTrip)),
+            )
     }
 
     @Test
@@ -3344,13 +3396,13 @@ class RouteCardDataLeafTest {
                     UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.ServiceEndedToday),
                 ),
             ),
-            fixture.tileGroups(cPredicted).serviceEnded,
+            fixture.tileGroups(cPredicted).serviceGaps,
         )
         assertEquals(
             emptyList(),
             fixture
                 .tileGroups(cPredicted, context = RouteCardData.Context.NearbyTransit)
-                .serviceEnded,
+                .serviceGaps,
         )
     }
 
@@ -3363,7 +3415,7 @@ class RouteCardDataLeafTest {
                 fixture.predicted(fixture.cTypical, 5),
             )
         assertEquals(listOf(fixture.b, fixture.c), tileGroups.predicted.map { it.route })
-        assertEquals(emptyList(), tileGroups.serviceEnded)
+        assertEquals(emptyList(), tileGroups.serviceGaps)
     }
 
     @Test
@@ -3374,7 +3426,7 @@ class RouteCardDataLeafTest {
                 fixture.predicted(fixture.cTypical, 5),
                 fixture.scheduled(fixture.bDeviation, 40),
             )
-        assertEquals(emptyList(), tileGroups.serviceEnded)
+        assertEquals(emptyList(), tileGroups.serviceGaps)
     }
 
     @Test
@@ -3385,7 +3437,7 @@ class RouteCardDataLeafTest {
                 fixture.predicted(fixture.cTypical, 5),
                 fixture.scheduled(fixture.bTypical, 40, stopHeadsign = "Park Street"),
             )
-        assertEquals(emptyList(), tileGroups.serviceEnded)
+        assertEquals(emptyList(), tileGroups.serviceGaps)
     }
 
     @Test
@@ -3416,7 +3468,7 @@ class RouteCardDataLeafTest {
                 lastTrip,
             )
         assertEquals(listOf(lastTrip), tileGroups.trailing.map { it.upcoming })
-        assertEquals(emptyList(), tileGroups.serviceEnded)
+        assertEquals(emptyList(), tileGroups.serviceGaps)
     }
 
     @Test
@@ -3431,7 +3483,7 @@ class RouteCardDataLeafTest {
             )
         assertEquals(listOf(bLast), tileGroups.trailing.map { it.upcoming })
         assertTrue(tileGroups.showPredictionsNotYetAvailable)
-        assertEquals(emptyList(), tileGroups.serviceEnded)
+        assertEquals(emptyList(), tileGroups.serviceGaps)
     }
 
     @Test
@@ -3468,6 +3520,156 @@ class RouteCardDataLeafTest {
                 context = RouteCardData.Context.NearbyTransit,
             )
         assertEquals(emptyList(), tileGroups.trailing)
+    }
+
+    @Test
+    fun `route stop shows service ended tiles when every branch has ended`() {
+        val fixture = GreenLineBranchesFixture()
+        assertEquals(
+            UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+            fixture.format().noPredictionsStatus(),
+        )
+        assertEquals(
+            listOf(fixture.serviceEndedRow(fixture.b), fixture.serviceEndedRow(fixture.c)),
+            fixture.tileGroups().serviceGaps,
+        )
+    }
+
+    @Test
+    fun `route stop shows a service ended tile when the other branch has no predictions`() {
+        val fixture = GreenLineBranchesFixture()
+        val cScheduled = fixture.scheduled(fixture.cTypical, 10)
+        assertEquals(
+            UpcomingFormat.NoTripsFormat.PredictionsUnavailable,
+            fixture.format(cScheduled).noPredictionsStatus(),
+        )
+        assertEquals(
+            listOf(fixture.serviceEndedRow(fixture.b)),
+            fixture.tileGroups(cScheduled).serviceGaps,
+        )
+    }
+
+    @Test
+    fun `route stop shows the first trip of each branch before service starts`() {
+        val fixture = GreenLineBranchesFixture(EasternTimeInstant(2026, Month.JUNE, 18, 4, 0))
+        val serviceStart = fixture.now + 60.minutes
+        val trips =
+            arrayOf(
+                // Like a first trip that starts at the carhouse
+                fixture.scheduled(fixture.bDeviation, 60),
+                fixture.scheduled(fixture.bTypical, 80),
+                fixture.scheduled(fixture.cTypical, 70),
+            )
+        assertEquals(
+            UpcomingFormat.NoTripsFormat.SubwayEarlyMorning(serviceStart),
+            fixture.format(*trips, subwayServiceStartTime = serviceStart).noPredictionsStatus(),
+        )
+        assertEquals(
+            listOf(
+                fixture.earlyMorningRow(fixture.b, serviceStart),
+                fixture.earlyMorningRow(fixture.c, fixture.now + 70.minutes),
+            ),
+            fixture.tileGroups(*trips, subwayServiceStartTime = serviceStart).serviceGaps,
+        )
+    }
+
+    @Test
+    fun `route stop orders first trip tiles by time`() {
+        val fixture = GreenLineBranchesFixture(EasternTimeInstant(2026, Month.JUNE, 18, 4, 0))
+        val serviceStart = fixture.now + 50.minutes
+        val trips =
+            arrayOf(
+                fixture.scheduled(fixture.bTypical, 60),
+                fixture.scheduled(fixture.cTypical, 50),
+            )
+        assertEquals(
+            listOf(
+                fixture.earlyMorningRow(fixture.c, serviceStart),
+                fixture.earlyMorningRow(fixture.b, fixture.now + 60.minutes),
+            ),
+            fixture.tileGroups(*trips, subwayServiceStartTime = serviceStart).serviceGaps,
+        )
+    }
+
+    @Test
+    fun `route stop doesn't show first trip tiles before 3 30`() {
+        val fixture = GreenLineBranchesFixture(EasternTimeInstant(2026, Month.JUNE, 18, 3, 15))
+        val serviceStart = fixture.now + 60.minutes
+        val trips =
+            arrayOf(
+                fixture.scheduled(fixture.bTypical, 60),
+                fixture.scheduled(fixture.cTypical, 70),
+            )
+        assertEquals(
+            UpcomingFormat.NoTripsFormat.PredictionsUnavailable,
+            fixture.format(*trips, subwayServiceStartTime = serviceStart).noPredictionsStatus(),
+        )
+        assertEquals(
+            emptyList(),
+            fixture.tileGroups(*trips, subwayServiceStartTime = serviceStart).serviceGaps,
+        )
+    }
+
+    @Test
+    fun `route stop doesn't show first trip tiles after service at the stop starts`() {
+        // Trips that already left aren't loaded, so a branch's next trip may not be its first
+        val fixture = GreenLineBranchesFixture(EasternTimeInstant(2026, Month.JUNE, 18, 12, 0))
+        val trips =
+            arrayOf(
+                fixture.scheduled(fixture.bTypical, 10),
+                fixture.scheduled(fixture.cTypical, 15),
+            )
+        val tileGroups = fixture.tileGroups(*trips, subwayServiceStartTime = fixture.now - 7.hours)
+        assertEquals(emptyList(), tileGroups.serviceGaps)
+    }
+
+    /** Red Line northbound, where the Ashmont and Braintree patterns are one branch to Alewife */
+    private fun redLineNorthboundLeaf(
+        upcomingTrips: List<UpcomingTrip>,
+        subwayServiceStartTime: EasternTimeInstant?,
+    ) =
+        RouteCardData.Leaf(
+            RedLine.lineOrRoute,
+            RedLine.jfkUmass.itself,
+            Direction(1, RedLine.route),
+            listOf(RedLine.ashmontNorth, RedLine.braintreeNorth),
+            setOf(RedLine.jfkUmass.itself.id),
+            upcomingTrips,
+            emptyList(),
+            allDataLoaded = true,
+            hasSchedulesToday = true,
+            subwayServiceStartTime = subwayServiceStartTime,
+            emptyList(),
+            RouteCardData.Context.RouteStop,
+        )
+
+    @Test
+    fun `route stop doesn't show service ended tiles without branches`() {
+        val leaf = redLineNorthboundLeaf(emptyList(), null)
+        val format = leaf.format(EasternTimeInstant.now(), RedLine.global)
+        assertEquals(UpcomingFormat.NoTripsFormat.ServiceEndedToday, format.noPredictionsStatus())
+        assertEquals(emptyList(), leaf.groupTiles(format, null).serviceGaps)
+    }
+
+    @Test
+    fun `route stop doesn't show first trip tiles without branches`() {
+        val objects = RedLine.objects()
+        val now = EasternTimeInstant(2026, Month.JUNE, 18, 4, 0)
+        val firstTrip =
+            objects.upcomingTrip(
+                objects.schedule {
+                    trip = objects.trip(RedLine.ashmontNorth)
+                    stopId = RedLine.jfkUmass.north1.id
+                    departureTime = now + 60.minutes
+                },
+            )
+        val leaf = redLineNorthboundLeaf(listOf(firstTrip), now + 60.minutes)
+        val format = leaf.format(now, RedLine.global)
+        assertEquals(
+            UpcomingFormat.NoTripsFormat.SubwayEarlyMorning(now + 60.minutes),
+            format.noPredictionsStatus(),
+        )
+        assertEquals(emptyList(), leaf.groupTiles(format, null).serviceGaps)
     }
 
     private class LaterTripsFixture(

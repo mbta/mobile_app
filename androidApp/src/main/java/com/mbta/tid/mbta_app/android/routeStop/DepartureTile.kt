@@ -174,11 +174,11 @@ fun PredictionsNotYetAvailableTile(
 }
 
 /**
- * Shown after the last trip tiles for a branch whose service has ended for the day. Tapping it
- * shows the service ended card for that branch.
+ * Shown after the last trip tiles for a branch whose service has ended for the day or hasn't
+ * started yet. Tapping it shows the service ended or good morning card for that branch.
  */
 @Composable
-fun ServiceEndedTile(
+fun ServiceGapTile(
     branch: LeafFormat.Branched.BranchRow,
     onTap: () -> Unit,
     isSelected: Boolean,
@@ -195,7 +195,7 @@ fun ServiceEndedTile(
             branch.route?.let {
                 Box(Modifier.padding(end = 8.dp)) { RoutePill(it, type = RoutePillType.Flex) }
             }
-            Text(stringResource(R.string.service_ended), style = Typography.footnote)
+            TripStatus(predictions = branch.format)
         }
     }
 }

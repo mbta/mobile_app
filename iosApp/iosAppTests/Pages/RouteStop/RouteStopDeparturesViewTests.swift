@@ -1063,6 +1063,128 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         XCTAssertNotNil(try sut.inspect().find(text: "Good morning!"))
     }
 
+    /// Green Line B (Boston College) and C (Cleveland Circle) branches, with only scheduled trips
+    private func makeBranchesSut(
+        now: EasternTimeInstant,
+        bMinutes: [Int32],
+        cMinutes: [Int32],
+        subwayServiceStartTime: EasternTimeInstant?
+    ) -> RouteStopDeparturesView {
+        let objects = ObjectCollectionBuilder()
+        let stop = objects.stop { _ in }
+        let line = objects.line { line in line.id = "line-Green" }
+        func route(_ id: String) -> Route {
+            objects.route { route in
+                route.id = id
+                route.type = .lightRail
+                route.lineId = line.id.idText
+            }
+        }
+        func pattern(_ route: Route, _ headsign: String) -> RoutePattern {
+            objects.routePattern(route: route) { pattern in
+                pattern.typicality = .typical
+                pattern.representativeTrip { $0.headsign = headsign }
+            }
+        }
+        func scheduled(_ pattern: RoutePattern, _ minutes: [Int32]) -> [UpcomingTrip] {
+            minutes.map { minutes in
+                objects.upcomingTrip(schedule: objects.schedule { schedule in
+                    schedule.trip = objects.trip(routePattern: pattern)
+                    schedule.stopId = stop.id
+                    schedule.departureTime = now.plus(minutes: minutes)
+                })
+            }
+        }
+        let routeB = route("Green-B")
+        let routeC = route("Green-C")
+        let patternB = pattern(routeB, "Boston College")
+        let patternC = pattern(routeC, "Cleveland Circle")
+
+        loadKoinMocks(objects: objects)
+
+        let leaf = makeLeaf(
+            line: line,
+            routes: [routeB, routeC],
+            stop: stop,
+            patterns: [patternB, patternC],
+            upcomingTrips: scheduled(patternB, bMinutes) + scheduled(patternC, cMinutes),
+            objects: objects,
+            subwayServiceStartTime: subwayServiceStartTime
+        )
+        return RouteStopDeparturesView(
+            stopId: stop.id,
+            routeStopFilter: .init(routeId: line.id, directionId: 0),
+            tripFilter: nil,
+            setRouteStopFilter: { _ in },
+            setTripFilter: { _ in },
+            leaf: leaf,
+            selectedDirection: .init(name: "West", destination: "Kenmore & West", id: 0),
+            favorite: false,
+            now: now,
+            errorBannerVM: MockErrorBannerViewModel(),
+            mapVM: MockMapViewModel(),
+            stopCentricVM: MockStopCentricViewModel(),
+            navManager: .init(),
+        )
+    }
+
+    @MainActor
+    func testShowsFirstTripTileForEachBranchBeforeServiceStarts() {
+        let now = EasternTimeInstant(year: 2025, month: .november, day: 17, hour: 4, minute: 0, second: 0)
+        let sut = makeBranchesSut(
+            now: now,
+            bMinutes: [70],
+            cMinutes: [60],
+            subwayServiceStartTime: now.plus(minutes: 60)
+        )
+        func matching(_ pattern: String) -> (String, ViewType.Text.Attributes) throws -> Bool {
+            { value, _ in try value.firstMatch(of: Regex(pattern)) != nil }
+        }
+        func firstTrain(_ headsign: String, _ time: String) -> (String, ViewType.Text.Attributes) throws -> Bool {
+            matching("^The first \(headsign) train is scheduled to arrive at \(time)\\sAM\\.")
+        }
+
+        let tilesExp = sut.inspection.inspect(after: 0.5) { view in
+            XCTAssertNotNil(try view.find(textWhere: matching("^First 5:00\\sAM$")))
+            XCTAssertNotNil(try view.find(textWhere: matching("^First 5:10\\sAM$")))
+            XCTAssertNotNil(try view.find(text: "Good morning!"))
+            // The tiles are in time order, and the first one starts selected
+            XCTAssertNotNil(try view.find(textWhere: firstTrain("Cleveland Circle", "5:00")))
+            try view.find(text: "Boston College").find(ViewType.Button.self, relation: .parent).tap()
+        }
+        let cardExp = sut.inspection.inspect(after: 1) { view in
+            XCTAssertNotNil(try view.find(textWhere: firstTrain("Boston College", "5:10")))
+            XCTAssertThrowsError(try view.find(textWhere: firstTrain("Cleveland Circle", "5:00")))
+        }
+
+        ViewHosting.host(view: sut.environmentObject(ViewportProvider()).withFixedSettings([:]))
+        defer { ViewHosting.expel() }
+        wait(for: [tilesExp, cardExp], timeout: 3)
+    }
+
+    @MainActor
+    func testShowsServiceEndedTileForEachBranchWithoutPredictions() {
+        let sut = makeBranchesSut(now: .now(), bMinutes: [], cMinutes: [10], subwayServiceStartTime: nil)
+
+        let tileExp = sut.inspection.inspect(after: 0.5) { view in
+            XCTAssertNotNil(try view.find(ServiceGapTile.self).find(text: "Boston College"))
+            XCTAssertNotNil(try view.find(ServiceGapTile.self).find(text: "Service ended"))
+            XCTAssertThrowsError(try view.find(text: "Cleveland Circle"))
+            // The card for the whole stop says something else, so the tile doesn't start selected
+            XCTAssertNotNil(try view.find(RouteStopNoTripCard.self).find(text: "Predictions unavailable"))
+            try view.find(ServiceGapTile.self).find(ViewType.Button.self).tap()
+        }
+        // Tapping the tile shows its card in place of the card for the whole stop
+        let cardExp = sut.inspection.inspect(after: 1) { view in
+            XCTAssertThrowsError(try view.find(text: "Predictions unavailable"))
+            XCTAssertNotNil(try view.find(RouteStopNoTripCard.self).find(text: "Service ended"))
+        }
+
+        ViewHosting.host(view: sut.environmentObject(ViewportProvider()).withFixedSettings([:]))
+        defer { ViewHosting.expel() }
+        wait(for: [tileExp, cardExp], timeout: 3)
+    }
+
     private func makePredictionsNotAvailableYetSut(
         includeLaterSchedule: Bool
     ) -> RouteStopDeparturesView {

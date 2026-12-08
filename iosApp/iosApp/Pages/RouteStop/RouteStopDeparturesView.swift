@@ -61,7 +61,7 @@ struct RouteStopDeparturesView: View {
     /// time, so selecting one of these clears the trip selection and vice versa.
     enum InfoTileSelection: Equatable {
         case predictionsNotAvailableYet
-        case serviceEnded(LeafFormat.Branched.BranchedBranchRow)
+        case serviceGap(LeafFormat.Branched.BranchedBranchRow)
     }
 
     @State var tappedInfoTile: InfoTileSelection?
@@ -70,8 +70,8 @@ struct RouteStopDeparturesView: View {
     func selectedInfoTile(in tileGroups: TileGroups) -> InfoTileSelection? {
         switch tappedInfoTile {
         case .predictionsNotAvailableYet: tileGroups.showPredictionsNotYetAvailable ? tappedInfoTile : nil
-        case let .serviceEnded(branch): tileGroups.serviceEnded.contains(branch) ? tappedInfoTile : nil
-        case nil: nil
+        case let .serviceGap(branch): tileGroups.serviceGaps.contains(branch) ? tappedInfoTile : nil
+        case nil: tileGroups.initialServiceGap.map { .serviceGap($0) }
         }
     }
 
@@ -139,7 +139,7 @@ struct RouteStopDeparturesView: View {
         let selectedInfoTile = selectedInfoTile(in: tileGroups)
         VStack(spacing: 16) {
             ScrollViewReader { view in
-                if !isAllServiceDisrupted, !tiles.isEmpty {
+                if !isAllServiceDisrupted, !tiles.isEmpty || !tileGroups.serviceGaps.isEmpty {
                     departureTiles(view, tileGroups, selectedInfoTile)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                         .onAppear { if let id = tiles.first(where: { $0.isSelected(tripFilter: tripFilter) })?.id {
@@ -157,6 +157,26 @@ struct RouteStopDeparturesView: View {
                                                                   isAllServiceDisrupted: isAllServiceDisrupted,
                                                                   tripId: tripFilter?.tripId) {
                 EmptyView()
+            } else if case let .serviceGap(branch) = selectedInfoTile {
+                let status = (branch.format as? UpcomingFormat.NoTrips)?.noTripsFormat
+                    ?? UpcomingFormat.NoTripsFormatServiceEndedToday()
+                RouteStopNoTripCard(
+                    status: status,
+                    accentColor: routeAccents.color,
+                    directionLabel: branch.headsign,
+                    routeType: routeAccents.type,
+                    now: now,
+                    nextScheduleResponse: serviceEndedNextScheduleResponse
+                )
+                .accessibilityHeading(noPredictionsStatus != nil ? .h3 : .h4)
+                .accessibilityFocused($selectedDepartureFocus, equals: cardFocusId)
+                .task(id: branch) {
+                    serviceEndedNextScheduleResponse = nil
+                    guard status is UpcomingFormat.NoTripsFormatServiceEndedToday else { return }
+                    let route = branch.route.map { LineOrRoute.Route(route: $0) as LineOrRoute } ?? leaf.lineOrRoute
+                    let response = await fetchNextSchedule(route, selectedDirection)
+                    if !Task.isCancelled { serviceEndedNextScheduleResponse = response }
+                }
             } else if let noPredictionsStatus {
                 RouteStopNoTripCard(
                     status: noPredictionsStatus,
@@ -168,22 +188,6 @@ struct RouteStopDeparturesView: View {
                 )
                 .accessibilityHeading(.h3)
                 .accessibilityFocused($selectedDepartureFocus, equals: cardFocusId)
-            } else if case let .serviceEnded(branch) = selectedInfoTile {
-                RouteStopNoTripCard(
-                    status: UpcomingFormat.NoTripsFormatServiceEndedToday(),
-                    accentColor: routeAccents.color,
-                    directionLabel: branch.headsign,
-                    routeType: routeAccents.type,
-                    now: now,
-                    nextScheduleResponse: serviceEndedNextScheduleResponse
-                )
-                .accessibilityHeading(.h4)
-                .task(id: branch) {
-                    serviceEndedNextScheduleResponse = nil
-                    let route = branch.route.map { LineOrRoute.Route(route: $0) as LineOrRoute } ?? leaf.lineOrRoute
-                    let response = await fetchNextSchedule(route, selectedDirection)
-                    if !Task.isCancelled { serviceEndedNextScheduleResponse = response }
-                }
             } else if selectedInfoTile == .predictionsNotAvailableYet {
                 RouteStopIconCard(
                     accentColor: routeAccents.color,
@@ -336,11 +340,11 @@ struct RouteStopDeparturesView: View {
                 ForEach(tileGroups.trailing, id: \.id) { tileData in
                     departureTile(tileData, view, selectedInfoTile, true)
                 }
-                ForEach(tileGroups.serviceEnded, id: \.self) { branch in
-                    ServiceEndedTile(
+                ForEach(tileGroups.serviceGaps, id: \.self) { branch in
+                    ServiceGapTile(
                         branch: branch,
-                        onTap: { tappedInfoTile = .serviceEnded(branch) },
-                        isSelected: selectedInfoTile == .serviceEnded(branch)
+                        onTap: { tappedInfoTile = .serviceGap(branch) },
+                        isSelected: selectedInfoTile == .serviceGap(branch)
                     )
                     .padding(.horizontal, 4)
                 }

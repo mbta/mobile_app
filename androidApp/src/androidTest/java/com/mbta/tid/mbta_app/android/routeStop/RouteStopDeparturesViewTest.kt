@@ -5,10 +5,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -25,6 +27,7 @@ import com.mbta.tid.mbta_app.model.LocationType
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.Prediction
 import com.mbta.tid.mbta_app.model.RouteCardData
+import com.mbta.tid.mbta_app.model.RoutePattern
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteType
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
@@ -1047,6 +1050,172 @@ class RouteStopDeparturesViewTest {
 
         composeTestRule.onNodeWithTag("sunrise").assertCanBeDisplayed()
         composeTestRule.onNodeWithText("Good morning!").assertCanBeDisplayed()
+    }
+
+    @Test
+    fun testShowsFirstTripTileForEachBranchBeforeServiceStarts() {
+        val objects = ObjectCollectionBuilder()
+        val now = EasternTimeInstant(2025, Month.NOVEMBER, 17, 4, 0)
+        val line = objects.line { id = "line-Green" }
+        val b = objects.route {
+            id = "Green-B"
+            type = RouteType.LIGHT_RAIL
+            lineId = line.id.idText
+        }
+        val c = objects.route {
+            id = "Green-C"
+            type = RouteType.LIGHT_RAIL
+            lineId = line.id.idText
+        }
+        val bPattern =
+            objects.routePattern(b) {
+                typicality = RoutePattern.Typicality.Typical
+                representativeTrip { headsign = "Boston College" }
+            }
+        val cPattern =
+            objects.routePattern(c) {
+                typicality = RoutePattern.Typicality.Typical
+                representativeTrip { headsign = "Cleveland Circle" }
+            }
+        val stop = objects.stop {}
+        fun scheduled(pattern: RoutePattern, minutes: Int) =
+            objects.upcomingTrip(
+                objects.schedule {
+                    trip = objects.trip(pattern)
+                    stopId = stop.id
+                    departureTime = now + minutes.minutes
+                },
+            )
+
+        val leaf =
+            RouteCardData.Leaf(
+                LineOrRoute.Line(line, setOf(b, c)),
+                stop,
+                Direction(0, b),
+                listOf(bPattern, cPattern),
+                setOf(stop.id),
+                listOf(scheduled(bPattern, 70), scheduled(cPattern, 60)),
+                alertsHere = emptyList(),
+                allDataLoaded = true,
+                hasSchedulesToday = true,
+                subwayServiceStartTime = now + 60.minutes,
+                alertsDownstream = emptyList(),
+                RouteCardData.Context.RouteStop,
+            )
+
+        loadKoinMocks(objects) { settings = settingsRepository }
+        composeTestRule.setContent {
+            RouteStopDeparturesView(
+                stopId = stop.id,
+                routeStopFilter = RouteStopFilter(line.id, 0),
+                tripFilter = null,
+                leaf = leaf,
+                selectedDirection = Direction("West", "Kenmore & West", 0),
+                allAlerts = null,
+                now = now,
+                updateTripFilter = {},
+                tileScrollState = rememberScrollState(),
+                isFavorite = false,
+                openModal = {},
+                openSheetRoute = {},
+            )
+        }
+
+        fun firstTrainText(headsign: String, time: String) =
+            hasTextMatching(
+                Regex("^The first $headsign train is scheduled to arrive at $time\\sAM.*"),
+            )
+
+        composeTestRule.onNode(hasTextMatching(Regex("^First 5:00\\sAM$"))).assertCanBeDisplayed()
+        composeTestRule.onNode(hasTextMatching(Regex("^First 5:10\\sAM$"))).assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Good morning!").assertCanBeDisplayed()
+        // The tiles are in time order, and the first one starts selected
+        composeTestRule.onNode(firstTrainText("Cleveland Circle", "5:00")).assertCanBeDisplayed()
+
+        composeTestRule.onNodeWithText("Boston College").performClick()
+        composeTestRule.onNode(firstTrainText("Boston College", "5:10")).assertCanBeDisplayed()
+        composeTestRule.onNode(firstTrainText("Cleveland Circle", "5:00")).assertDoesNotExist()
+    }
+
+    @Test
+    fun testShowsServiceEndedTileForEachBranchWithoutPredictions() {
+        val objects = ObjectCollectionBuilder()
+        val line = objects.line { id = "line-Green" }
+        val b = objects.route {
+            id = "Green-B"
+            type = RouteType.LIGHT_RAIL
+            lineId = line.id.idText
+        }
+        val c = objects.route {
+            id = "Green-C"
+            type = RouteType.LIGHT_RAIL
+            lineId = line.id.idText
+        }
+        val bPattern =
+            objects.routePattern(b) {
+                typicality = RoutePattern.Typicality.Typical
+                representativeTrip { headsign = "Boston College" }
+            }
+        val cPattern =
+            objects.routePattern(c) {
+                typicality = RoutePattern.Typicality.Typical
+                representativeTrip { headsign = "Cleveland Circle" }
+            }
+        val stop = objects.stop {}
+        val cScheduled =
+            objects.upcomingTrip(
+                objects.schedule {
+                    trip = objects.trip(cPattern)
+                    stopId = stop.id
+                    departureTime = now + 10.minutes
+                },
+            )
+
+        val leaf =
+            RouteCardData.Leaf(
+                LineOrRoute.Line(line, setOf(b, c)),
+                stop,
+                Direction(0, b),
+                listOf(bPattern, cPattern),
+                setOf(stop.id),
+                listOf(cScheduled),
+                alertsHere = emptyList(),
+                allDataLoaded = true,
+                hasSchedulesToday = true,
+                subwayServiceStartTime = null,
+                alertsDownstream = emptyList(),
+                RouteCardData.Context.RouteStop,
+            )
+
+        loadKoinMocks(objects) { settings = settingsRepository }
+        composeTestRule.setContent {
+            RouteStopDeparturesView(
+                stopId = stop.id,
+                routeStopFilter = RouteStopFilter(line.id, 0),
+                tripFilter = null,
+                leaf = leaf,
+                selectedDirection = Direction("West", "Kenmore & West", 0),
+                allAlerts = null,
+                now = now,
+                updateTripFilter = {},
+                tileScrollState = rememberScrollState(),
+                isFavorite = false,
+                openModal = {},
+                openSheetRoute = {},
+            )
+        }
+
+        composeTestRule.onNodeWithText("Boston College").assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Cleveland Circle").assertDoesNotExist()
+
+        // The card for the whole stop says something else, so the tile doesn't start selected
+        composeTestRule.onAllNodesWithText("Service ended").assertCountEquals(1)
+        composeTestRule.onNodeWithText("Predictions unavailable").assertCanBeDisplayed()
+
+        // Tapping the tile shows its card in place of the card for the whole stop
+        composeTestRule.onNodeWithText("Boston College").performClick()
+        composeTestRule.onAllNodesWithText("Service ended").assertCountEquals(2)
+        composeTestRule.onNodeWithText("Predictions unavailable").assertDoesNotExist()
     }
 
     @Test

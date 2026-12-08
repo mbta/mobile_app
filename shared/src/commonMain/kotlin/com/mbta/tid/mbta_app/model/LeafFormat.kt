@@ -11,16 +11,15 @@ public sealed class LeafFormat {
     public abstract fun noPredictionsStatus(): UpcomingFormat.NoTripsFormat?
 
     /**
-     * The branches whose service has ended for the day, shown after the departure tiles on the
-     * subway route stop page.
+     * The branches whose service has ended for the day or hasn't started yet, shown after the
+     * departure tiles on the subway route stop page.
      */
-    internal fun serviceEndedBranches(): List<Branched.BranchRow> =
+    internal fun serviceGapBranches(): List<Branched.BranchRow> =
         when (this) {
-            is Single -> emptyList()
+            is Single -> serviceGapRows
             is Branched ->
                 branchRows.filter {
-                    (it.format as? UpcomingFormat.NoTrips)?.noTripsFormat ==
-                        UpcomingFormat.NoTripsFormat.ServiceEndedToday
+                    (it.format as? UpcomingFormat.NoTrips)?.noTripsFormat?.isServiceGap ?: false
                 }
         }
 
@@ -44,6 +43,12 @@ public sealed class LeafFormat {
         /** The headsign to show next to [format]. Overrides [Direction.destination] if set. */
         val headsign: String?,
         val format: UpcomingFormat,
+        /**
+         * On the subway route stop page when nothing at the stop has a tile, a row for each branch
+         * whose service has ended for the day or hasn't started yet, shown as tiles above the
+         * [UpcomingFormat.NoTrips] card for the whole stop.
+         */
+        internal val serviceGapRows: List<Branched.BranchRow> = emptyList(),
     ) : LeafFormat() {
         override fun tileData(directionDestination: String?): List<TileData> {
             return if (format is UpcomingFormat.Some) {
@@ -72,7 +77,8 @@ public sealed class LeafFormat {
      *   [branchRows] when it has upcoming service. When a branch has
      *   [UpcomingFormat.NoTripsFormat.PredictionsUnavailable] or [UpcomingFormat.Disruption], it
      *   should only appear once in [branchRows]. On the subway route stop page, branches with
-     *   [UpcomingFormat.NoTripsFormat.ServiceEndedToday] also appear once, after all other rows.
+     *   [UpcomingFormat.NoTripsFormat.ServiceEndedToday] or
+     *   [UpcomingFormat.NoTripsFormat.SubwayEarlyMorning] also appear once, after all other rows.
      * @param warningAlert The [UpcomingFormat.WarningAlert] affecting this stop to to display once
      *   for the entire direction. This may be a secondary alert at this stop, or a major alert
      *   affecting a stop downstream of this one on any of the route patterns it serves.
