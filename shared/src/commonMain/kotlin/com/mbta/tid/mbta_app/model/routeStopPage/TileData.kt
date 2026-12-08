@@ -47,11 +47,13 @@ public data class TileData(
  * The departure tiles on the route stop page, in the order they're shown: [predicted] tiles come
  * before the predictions not yet available tile (shown if [showPredictionsNotYetAvailable]), then
  * [trailing] tiles (the scheduled-only last trip of a subway branch), then a tile for each
- * [serviceEnded] branch.
+ * [serviceGaps] branch, whose service has ended for the day or hasn't started yet. The
+ * [initialServiceGap] is selected until another tile is tapped.
  */
 public data class TileGroups(
     val predicted: List<TileData>,
     val showPredictionsNotYetAvailable: Boolean,
     val trailing: List<TileData>,
-    val serviceEnded: List<LeafFormat.Branched.BranchRow>,
+    val serviceGaps: List<LeafFormat.Branched.BranchRow>,
+    val initialServiceGap: LeafFormat.Branched.BranchRow?,
 )

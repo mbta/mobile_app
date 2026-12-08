@@ -161,9 +161,9 @@ struct PredictionsNotAvailableYetTile: View {
     }
 }
 
-/// Shown after the last ``DepartureTile`` for a branch whose service has ended for the day. Tapping it shows the
-/// service ended card for that branch.
-struct ServiceEndedTile: View {
+/// Shown after the last ``DepartureTile`` for a branch whose service has ended for the day or hasn't started yet.
+/// Tapping it shows the service ended or good morning card for that branch.
+struct ServiceGapTile: View {
     @ObserveInjection var inject
     var branch: LeafFormat.Branched.BranchedBranchRow
     var onTap: () -> Void
@@ -189,8 +189,7 @@ struct ServiceEndedTile: View {
                         RoutePill(route: route, type: .flex)
                         Spacer(minLength: 8)
                     }
-                    Text("Service ended")
-                        .font(Typography.footnote)
+                    TripStatus(predictions: branch.format)
                 }
             }
         }

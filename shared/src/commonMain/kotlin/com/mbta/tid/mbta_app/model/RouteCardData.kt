@@ -339,11 +339,11 @@ public data class RouteCardData(
          * In all other cases, there will be up to 3 branches, prioritizing showing disruption
          * branches, then upcoming trips, then [NoTripsFormat.PredictionsUnavailable]
          *
-         * The [serviceEndedRows] are added last, except for headsigns that already have a row.
+         * The [serviceGapRows] are added last, except for headsigns that already have a row.
          */
         private fun formatForBranchedService(
             potentialService: Set<PotentialService>,
-            serviceEndedRows: List<LeafFormat.Branched.BranchRow>,
+            serviceGapRows: List<LeafFormat.Branched.BranchRow>,
             formattedTrips: List<UpcomingFormat.Some.FormattedTrip>,
             mapStopRoute: MapStopRoute?,
             warningAlert: UpcomingFormat.WarningAlert?,
@@ -375,7 +375,7 @@ public data class RouteCardData(
                             trip.headsign,
                             UpcomingFormat.Some(format, null),
                         )
-                    } + serviceEndedRows,
+                    } + serviceGapRows,
                     warningAlert,
                 )
             }
@@ -490,7 +490,7 @@ public data class RouteCardData(
                 upcomingTripBranches +
                     predictionsUnavailableBranches +
                     disruptedHeadsignBranches +
-                    serviceEndedRows.filter { it.headsign !in noTripsHeadsigns },
+                    serviceGapRows.filter { it.headsign !in noTripsHeadsigns },
                 warningAlert,
             )
         }
@@ -521,6 +521,23 @@ public data class RouteCardData(
                     it.prediction?.lastTrip == true || it.trip.id == lastTrip.trip.id
                 }
                 return lastTrip.takeUnless { coveredByPrediction }
+            }
+
+            /**
+             * When the first trip of this branch's service day is scheduled at this stop, or null
+             * once service at the stop has started ([stopServiceStartTime] has passed): trips that
+             * already left aren't loaded, so after that the earliest trip may not be the first.
+             * Cancelled and arrival-only trips are skipped.
+             */
+            fun firstScheduledTime(
+                now: EasternTimeInstant,
+                stopServiceStartTime: EasternTimeInstant?,
+            ): EasternTimeInstant? {
+                if (stopServiceStartTime == null || now > stopServiceStartTime) return null
+                return trips
+                    .filter { !it.isCancelled && it.isArrivalOnly() != true }
+                    .mapNotNull { it.schedule?.stopTime }
+                    .minOrNull()
             }
         }
 
@@ -557,36 +574,55 @@ public data class RouteCardData(
         }
 
         /**
-         * A [NoTripsFormat.ServiceEndedToday] row for each of the [branches] whose service has
-         * ended for the day: none of its trips is shown as a tile or still upcoming, and it had
-         * service today on its typical patterns.
+         * A row for each of the [branches] with none of its trips shown as a tile, when its service
+         * has ended for the day ([NoTripsFormat.ServiceEndedToday]: no trip is still upcoming, and
+         * it had service today) or hasn't started yet ([NoTripsFormat.SubwayEarlyMorning] with the
+         * branch's own first trip). Without more than one branch, there are no rows, since the card
+         * for the whole stop already says the same.
+         *
+         * A branch had service today if one of its typical patterns did, or another branch on its
+         * route did: schedules leave out trips that left more than about an hour ago, so late at
+         * night a branch that ended earlier (like Red Line Ashmont) can have none left.
          */
-        private fun serviceEndedRows(
+        private fun serviceGapRows(
             branches: List<Branch>,
             tripsWithFormat: List<UpcomingTrip.WithFormat>,
             globalData: GlobalResponse?,
             now: EasternTimeInstant,
         ): List<LeafFormat.Branched.BranchRow> {
+            if (branches.size < 2) return emptyList()
             val shownTripIds =
                 tripsWithFormat.filter { it.format != null }.mapTo(mutableSetOf()) { it.trip.id }
-            return branches.mapNotNull { branch ->
-                if (branch.trips.any { it.id in shownTripIds }) return@mapNotNull null
-                val noTripsFormat =
-                    NoTripsFormat.fromUpcomingTrips(
-                        branch.trips,
-                        branch.patternIds.any { hasSchedulesTodayByPattern[it] == true },
-                        now,
-                        subwayServiceStartTime,
+            val routesScheduledToday =
+                routePatterns
+                    .filter { hasSchedulesTodayByPattern[it.id] == true }
+                    .mapTo(mutableSetOf()) { it.routeId }
+            return branches
+                .filter { branch -> branch.trips.none { it.id in shownTripIds } }
+                .map { branch ->
+                    branch to
+                        NoTripsFormat.fromUpcomingTrips(
+                            branch.trips,
+                            branch.patternIds.any { hasSchedulesTodayByPattern[it] == true } ||
+                                branch.routeId in routesScheduledToday,
+                            now,
+                            branch.firstScheduledTime(now, subwayServiceStartTime),
+                        )
+                }
+                .filter { (_, noTripsFormat) -> noTripsFormat.isServiceGap }
+                // First trips in time order; service ended rows have no time and keep branch order
+                .sortedBy { (_, noTripsFormat) ->
+                    (noTripsFormat as? NoTripsFormat.SubwayEarlyMorning)?.scheduledTime
+                }
+                .map { (branch, noTripsFormat) ->
+                    LeafFormat.Branched.BranchRow(
+                        globalData?.getRoute(branch.routeId)?.takeIf {
+                            lineOrRoute is LineOrRoute.Line
+                        },
+                        branch.headsign,
+                        UpcomingFormat.NoTrips(noTripsFormat, null),
                     )
-                if (noTripsFormat != NoTripsFormat.ServiceEndedToday) return@mapNotNull null
-                LeafFormat.Branched.BranchRow(
-                    globalData?.getRoute(branch.routeId)?.takeIf {
-                        lineOrRoute is LineOrRoute.Line
-                    },
-                    branch.headsign,
-                    UpcomingFormat.NoTrips(noTripsFormat, null),
-                )
-            }
+                }
         }
 
         /**
@@ -625,6 +661,7 @@ public data class RouteCardData(
 
             // Branches are only used on the subway route stop page, to show the last trip of each
             // branch after the predictions not yet available tile, and when its service has ended
+            // or hasn't started yet
             val branches =
                 if (context == Context.RouteStop && routeType.isSubway()) branches(globalData)
                 else emptyList()
@@ -684,6 +721,7 @@ public data class RouteCardData(
                                 ),
                                 warningAlert,
                             ),
+                            serviceGapRows(branches, allTripsWithFormat, globalData, now),
                         )
                 }
             }
@@ -691,7 +729,7 @@ public data class RouteCardData(
             return if (isBranching) {
                 formatForBranchedService(
                     potentialService,
-                    serviceEndedRows(branches, allTripsWithFormat, globalData, now),
+                    serviceGapRows(branches, allTripsWithFormat, globalData, now),
                     tripsToShow,
                     mapStopRoute,
                     warningAlert,
@@ -754,11 +792,19 @@ public data class RouteCardData(
                 if (lineOrRoute.sortRoute.type.isSubway())
                     tiles.partition { it.upcoming.prediction != null }
                 else tiles to emptyList()
+            val serviceGaps = leafFormat.serviceGapBranches()
+            // Without trip tiles, the first gap tile starts selected in place of the card for the
+            // whole stop, unless that card says something else, like predictions being unavailable
+            val initialServiceGap =
+                serviceGaps.firstOrNull()?.takeIf {
+                    tiles.isEmpty() && leafFormat.noPredictionsStatus()?.isServiceGap == true
+                }
             return TileGroups(
                 predicted,
                 hasLaterTripsWithoutPredictions(predicted),
                 trailing,
-                leafFormat.serviceEndedBranches(),
+                serviceGaps,
+                initialServiceGap,
             )
         }
     }
