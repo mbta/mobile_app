@@ -15,8 +15,152 @@ import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.datetime.Month
 
 class UpcomingTripTest {
+    class NoTripsFormatTest {
+        private val objects = ObjectCollectionBuilder()
+
+        @Test
+        fun `subway early morning`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 4, 0)
+            val serviceStart = now + 30.minutes
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.SubwayEarlyMorning(serviceStart),
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    emptyList(),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = serviceStart,
+                ),
+            )
+        }
+
+        @Test
+        fun `no subway early morning before 3 30`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 3, 29)
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    emptyList(),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = now + 30.minutes,
+                ),
+            )
+        }
+
+        @Test
+        fun `no subway early morning after service starts`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 4, 0)
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    emptyList(),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = now - 30.minutes,
+                ),
+            )
+        }
+
+        @Test
+        fun `future trip means predictions unavailable even without schedules today`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 12, 0)
+            val futureTrip =
+                UpcomingTrip(
+                    objects.trip {},
+                    schedule { departureTime = now + 10.minutes },
+                )
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.PredictionsUnavailable,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    listOf(futureTrip),
+                    hasSchedulesToday = false,
+                    now = now,
+                    subwayServiceStartTime = null,
+                ),
+            )
+        }
+
+        @Test
+        fun `cancelled future trip is not a future trip`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 12, 0)
+            val cancelledTrip =
+                UpcomingTrip(
+                    objects.trip {},
+                    schedule { departureTime = now + 10.minutes },
+                    prediction {
+                        scheduleRelationship = Prediction.ScheduleRelationship.Cancelled
+                    },
+                )
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    listOf(cancelledTrip),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = null,
+                ),
+            )
+        }
+
+        @Test
+        fun `past trip is not a future trip`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 12, 0)
+            val pastTrip =
+                UpcomingTrip(
+                    objects.trip {},
+                    schedule { departureTime = now - 10.minutes },
+                )
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    listOf(pastTrip),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = null,
+                ),
+            )
+        }
+
+        @Test
+        fun `no schedules today`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 12, 0)
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.NoSchedulesToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    emptyList(),
+                    hasSchedulesToday = false,
+                    now = now,
+                    subwayServiceStartTime = null,
+                ),
+            )
+        }
+
+        @Test
+        fun `service ended today`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 23, 0)
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    emptyList(),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = null,
+                ),
+            )
+        }
+    }
+
     class DisplayTest {
         // trip details doesn't use UpcomingTrip
         private fun ParametricTest.anyContext() =
