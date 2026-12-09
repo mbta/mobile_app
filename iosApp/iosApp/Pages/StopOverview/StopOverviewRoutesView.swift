@@ -119,16 +119,8 @@ struct StopOverviewRoutesView: View {
                         Text(verbatim: "stop id: \(stopId)")
                     }
                     if timeOrderedEnabled, data != nil {
-                        Picker("Departure grouping", selection: Binding(
-                            get: { departureGroupingMode },
-                            set: setGroupingMode
-                        )) {
-                            Text("By route").tag(DepartureGroupingMode.byRoute)
-                            Text("By time").tag(DepartureGroupingMode.byTime)
-                        }
-                        .pickerStyle(.segmented)
-                        .padding(.horizontal, 15)
-                        .padding(.bottom, 8)
+                        DepartureGroupingToggle(mode: departureGroupingMode, setMode: setGroupingMode)
+                            .padding(.bottom, 8)
                     }
                     ErrorBanner(errorBannerVM, padding: [
                         .init([.horizontal], 16),
@@ -194,7 +186,7 @@ struct StopOverviewRoutesView: View {
                                     TimeOrderedDeparturesView(
                                         data: data.timeOrdered,
                                         onTapRow: { entry in navManager.pushNavEntry(entry) }
-                                    ).background(Color.fill3)
+                                    )
                                 } else {
                                     ForEach(data.routeCards, id: \.lineOrRoute.id) { routeCardData in
                                         RouteCard(

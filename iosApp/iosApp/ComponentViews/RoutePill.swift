@@ -142,13 +142,9 @@ struct RoutePill: View {
                     .foregroundColor(pill.textColor)
                     .background(pill.routeColor)
             } else if pill.spec.shape == .rectangle {
-                content.overlay(
-                    RoundedRectangle(cornerRadius: 4).stroke(pill.routeColor, lineWidth: 1).padding(1)
-                )
+                content.overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(pill.routeColor, lineWidth: 2))
             } else {
-                content.overlay(
-                    Capsule().stroke(pill.routeColor, lineWidth: 1).padding(1)
-                )
+                content.overlay(Capsule().strokeBorder(pill.routeColor, lineWidth: 2))
             }
         }
     }

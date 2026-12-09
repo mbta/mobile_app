@@ -138,7 +138,11 @@ public data class TimeOrderedDepartures(
         ): Set<LineOrRoute.Id> =
             if (pillFilter.id in departures.selectedRouteIds)
                 departures.selectedRouteIds - pillFilter.id
-            else departures.selectedRouteIds + pillFilter.id
+            // Remove all route IDs if all are selected
+            else
+                (departures.selectedRouteIds + pillFilter.id).takeUnless { selected ->
+                    selected.containsAll(departures.filterOptions.map { it.lineOrRoute.id })
+                } ?: emptySet()
 
         /**
          * Some trips (mostly commuter rail) are scheduled under multiple routes, so they appear in

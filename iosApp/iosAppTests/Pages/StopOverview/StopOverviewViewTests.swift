@@ -586,7 +586,7 @@ final class StopOverviewViewTests: XCTestCase {
         let filteredPills = try filtered.withFixedSettings([:]).inspect()
             .find(StopOverviewFilterPills.self).findAll(RoutePill.self)
         try filteredPills[1].callOnTapGesture()
-        XCTAssertEqual(selected, [route1.id, route2.id])
+        XCTAssertEqual(selected, [])
         try filteredPills[0].callOnTapGesture()
         XCTAssertEqual(selected, [])
 

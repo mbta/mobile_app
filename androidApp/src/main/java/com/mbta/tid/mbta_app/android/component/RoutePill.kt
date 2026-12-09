@@ -126,7 +126,11 @@ fun RoutePill(
                 .background(routeColor, shape)
                 .clip(shape)
         } else {
-            border(1.dp, routeColor, shape).padding(1.dp)
+            (if (border != null) this.padding(border.width) else this).border(
+                2.dp,
+                routeColor,
+                borderShape,
+            )
         }
 
     val contentDescription =

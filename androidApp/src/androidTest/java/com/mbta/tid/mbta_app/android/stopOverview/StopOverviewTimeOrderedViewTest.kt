@@ -1,6 +1,10 @@
 package com.mbta.tid.mbta_app.android.stopOverview
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -164,6 +168,14 @@ class StopOverviewTimeOrderedViewTest {
         composeTestRule.onNodeWithText("3 min").assertExists()
         composeTestRule.onNodeWithText("No upcoming departures").assertDoesNotExist()
 
+        composeTestRule
+            .onNodeWithText("Watertown Yard")
+            .assert(
+                SemanticsMatcher("has open for trip details click label") { node ->
+                    node.config.getOrNull(SemanticsActions.OnClick)?.label ==
+                        "Open for trip details"
+                },
+            )
         composeTestRule.onNodeWithText("Watertown Yard").performClick()
         composeTestRule.waitForIdle()
         assertEquals(
