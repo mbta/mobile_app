@@ -78,6 +78,7 @@
     <string name="crowding_car_description">Voiture %1$s sur %2$s, %3$s</string>
     <string name="crowding_crowded">Forte affluence</string>
     <string name="crowding_diagram">Diagramme d’affluence du train</string>
+    <string name="crowding_not_accepting_passengers">N\'accepte pas de passagers</string>
     <string name="crowding_not_crowded">Faible affluence</string>
     <string name="crowding_some_crowding">Affluence modérée</string>
     <string name="crowding_unknown">Affluence inconnue</string>

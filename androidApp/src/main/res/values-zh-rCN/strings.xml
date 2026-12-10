@@ -77,6 +77,7 @@
     <string name="crowding_car_description">第 %1$s 节，共 %2$s 节，%3$s</string>
     <string name="crowding_crowded">拥挤</string>
     <string name="crowding_diagram">列车拥挤度示意图</string>
+    <string name="crowding_not_accepting_passengers">不接载乘客</string>
     <string name="crowding_not_crowded">不拥挤</string>
     <string name="crowding_some_crowding">略有拥挤</string>
     <string name="crowding_unknown">拥挤度未知</string>

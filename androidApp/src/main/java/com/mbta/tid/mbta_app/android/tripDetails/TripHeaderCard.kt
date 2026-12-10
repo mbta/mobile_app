@@ -229,6 +229,13 @@ fun TripHeaderCard(
 
 @Composable
 private fun CarLevelCrowding(carriages: List<Vehicle.Carriage>, routeAccents: TripRouteAccents) {
+    val onlyHasNotAcceptingPassengers = carriages.all {
+        it.occupancyStatus in
+            setOf(
+                Vehicle.OccupancyStatus.NoDataAvailable,
+                Vehicle.OccupancyStatus.NotAcceptingPassengers,
+            )
+    }
     val heading = stringResource(R.string.crowding_diagram)
     ReverseRow(
         Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {
@@ -246,14 +253,18 @@ private fun CarLevelCrowding(carriages: List<Vehicle.Carriage>, routeAccents: Tr
         )
         for ((index, carriage) in carriages.withIndex()) {
             val weebleIcon =
-                painterResource(
-                    when (carriage.occupancyStatus.crowdingLevel) {
-                        Vehicle.CrowdingLevel.NotCrowded -> R.drawable.crowding_car_not_crowded
-                        Vehicle.CrowdingLevel.SomeCrowding -> R.drawable.crowding_car_some_crowding
-                        Vehicle.CrowdingLevel.Crowded -> R.drawable.crowding_car_crowded
-                        null -> R.drawable.crowding_car_unknown
-                    },
-                )
+                when (carriage.occupancyStatus.crowdingLevel) {
+                    Vehicle.CrowdingLevel.NotCrowded ->
+                        painterResource(R.drawable.crowding_car_not_crowded)
+                    Vehicle.CrowdingLevel.SomeCrowding ->
+                        painterResource(R.drawable.crowding_car_some_crowding)
+                    Vehicle.CrowdingLevel.Crowded ->
+                        painterResource(R.drawable.crowding_car_crowded)
+                    Vehicle.CrowdingLevel.NotAcceptingPassengers ->
+                        painterResource(R.drawable.crowding_car_not_accepting_passengers)
+                    null if onlyHasNotAcceptingPassengers -> null
+                    null -> painterResource(R.drawable.crowding_car_unknown)
+                }
             val color =
                 when (carriage.occupancyStatus.crowdingLevel) {
                     Vehicle.CrowdingLevel.NotCrowded -> lerp(routeAccents.color, Color.White, 0.5f)
@@ -263,29 +274,41 @@ private fun CarLevelCrowding(carriages: List<Vehicle.Carriage>, routeAccents: Tr
                         routeAccents.color.run {
                             copy(red = red * red, green = green * green, blue = blue * blue)
                         }
+                    Vehicle.CrowdingLevel.NotAcceptingPassengers ->
+                        colorResource(R.color.deemphasized)
                 }
             val contentDescription =
-                stringResource(
-                    R.string.crowding_car_description,
-                    index + 1,
-                    carriages.size,
-                    crowdingText(carriage.occupancyStatus.crowdingLevel),
+                if (
+                    onlyHasNotAcceptingPassengers &&
+                        carriage.occupancyStatus == Vehicle.OccupancyStatus.NoDataAvailable
                 )
+                    null
+                else
+                    stringResource(
+                        R.string.crowding_car_description,
+                        index + 1,
+                        carriages.size,
+                        crowdingText(carriage.occupancyStatus.crowdingLevel),
+                    )
             Box(
                 Modifier.weight(1f)
                     .height(18.dp)
                     .background(color, RoundedCornerShape(2.dp))
                     .semantics(mergeDescendants = true) {
-                        this.contentDescription = contentDescription
-                        traversalIndex = index.toFloat()
+                        if (contentDescription != null) {
+                            this.contentDescription = contentDescription
+                            traversalIndex = index.toFloat()
+                        }
                     },
                 Alignment.Center,
             ) {
-                Image(
-                    weebleIcon,
-                    contentDescription = null,
-                    colorFilter = ColorFilter.tint(routeAccents.textColor),
-                )
+                if (weebleIcon != null) {
+                    Image(
+                        weebleIcon,
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(routeAccents.textColor),
+                    )
+                }
             }
         }
     }
@@ -299,6 +322,7 @@ private fun VehicleCrowding(crowding: Vehicle.CrowdingLevel, modifier: Modifier 
                 Vehicle.CrowdingLevel.Crowded -> R.drawable.crowding_bus_crowded
                 Vehicle.CrowdingLevel.NotCrowded -> R.drawable.crowding_bus_not_crowded
                 Vehicle.CrowdingLevel.SomeCrowding -> R.drawable.crowding_bus_some_crowding
+                Vehicle.CrowdingLevel.NotAcceptingPassengers -> return
             },
         )
 
@@ -323,6 +347,8 @@ private fun crowdingText(crowding: Vehicle.CrowdingLevel?) =
             Vehicle.CrowdingLevel.Crowded -> R.string.crowding_crowded
             Vehicle.CrowdingLevel.NotCrowded -> R.string.crowding_not_crowded
             Vehicle.CrowdingLevel.SomeCrowding -> R.string.crowding_some_crowding
+            Vehicle.CrowdingLevel.NotAcceptingPassengers ->
+                R.string.crowding_not_accepting_passengers
             null -> R.string.crowding_unknown
         },
     )
@@ -856,10 +882,16 @@ private fun CarLevelCrowdingPreview() {
     val objects = TestData.clone("CarLevelCrowdingPreview")
     val ol = objects.getRoute("Orange")
     val rl = objects.getRoute("Red")
+    val bl = objects.route {
+        color = "003DA5"
+        textColor = "FFFFFF"
+    }
     val olTrip = objects.trip { routeId = ol.id.idText }
     val rlTrip = objects.trip { routeId = rl.id.idText }
+    val blTrip = objects.trip { routeId = bl.id.idText }
     val backBay = objects.getStop("place-bbsta")
     val kendallMIT = objects.getStop("place-knncl")
+    val orientHeights = objects.stop { name = "Orient Heights" }
     val olVehicle = objects.vehicle {
         carriage { occupancyStatus = Vehicle.OccupancyStatus.ManySeatsAvailable }
         carriage { occupancyStatus = Vehicle.OccupancyStatus.FewSeatsAvailable }
@@ -880,6 +912,28 @@ private fun CarLevelCrowdingPreview() {
         currentStatus = Vehicle.CurrentStatus.IncomingAt
         stopId = kendallMIT.id
         tripId = rlTrip.id
+    }
+    val rlVehicleNoPassengers = objects.vehicle {
+        carriage { occupancyStatus = Vehicle.OccupancyStatus.ManySeatsAvailable }
+        carriage { occupancyStatus = Vehicle.OccupancyStatus.FewSeatsAvailable }
+        carriage { occupancyStatus = Vehicle.OccupancyStatus.StandingRoomOnly }
+        carriage { occupancyStatus = Vehicle.OccupancyStatus.FewSeatsAvailable }
+        carriage { occupancyStatus = Vehicle.OccupancyStatus.NotAcceptingPassengers }
+        carriage { occupancyStatus = Vehicle.OccupancyStatus.FewSeatsAvailable }
+        currentStatus = Vehicle.CurrentStatus.IncomingAt
+        stopId = kendallMIT.id
+        tripId = rlTrip.id
+    }
+    val blVehicle = objects.vehicle {
+        carriage {}
+        carriage {}
+        carriage {}
+        carriage {}
+        carriage { occupancyStatus = Vehicle.OccupancyStatus.NotAcceptingPassengers }
+        carriage {}
+        currentStatus = Vehicle.CurrentStatus.IncomingAt
+        stopId = orientHeights.id
+        tripId = blTrip.id
     }
 
     val olEntry =
@@ -902,6 +956,16 @@ private fun CarLevelCrowdingPreview() {
             vehicle = rlVehicle,
             routes = listOf(rl),
         )
+    val blEntry =
+        TripDetailsStopList.Entry(
+            orientHeights,
+            0,
+            null,
+            null,
+            objects.prediction { departureTime = EasternTimeInstant.now().plus(3.minutes) },
+            vehicle = blVehicle,
+            routes = listOf(bl),
+        )
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         MyApplicationTheme {
@@ -921,6 +985,27 @@ private fun CarLevelCrowdingPreview() {
                 targeted = false,
                 route = rl,
                 routeAccents = TripRouteAccents(rl),
+                now = EasternTimeInstant.now(),
+                onFollowTrip = {},
+            )
+
+            TripHeaderCard(
+                trip = rlTrip,
+                spec =
+                    TripHeaderSpec.VehicleOnTrip(rlVehicleNoPassengers, kendallMIT, rlEntry, false),
+                targeted = false,
+                route = rl,
+                routeAccents = TripRouteAccents(rl),
+                now = EasternTimeInstant.now(),
+                onFollowTrip = {},
+            )
+
+            TripHeaderCard(
+                trip = blTrip,
+                spec = TripHeaderSpec.VehicleOnTrip(blVehicle, orientHeights, blEntry, false),
+                targeted = false,
+                route = bl,
+                routeAccents = TripRouteAccents(bl),
                 now = EasternTimeInstant.now(),
                 onFollowTrip = {},
             )

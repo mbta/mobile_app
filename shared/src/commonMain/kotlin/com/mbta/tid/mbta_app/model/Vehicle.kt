@@ -56,11 +56,11 @@ public data class Vehicle(
                 when (this) {
                     CrushedStandingRoomOnly,
                     Full,
-                    NotAcceptingPassengers,
                     StandingRoomOnly -> CrowdingLevel.Crowded
                     FewSeatsAvailable -> CrowdingLevel.SomeCrowding
                     ManySeatsAvailable -> CrowdingLevel.NotCrowded
-                    else -> null
+                    NotAcceptingPassengers -> CrowdingLevel.NotAcceptingPassengers
+                    NoDataAvailable -> null
                 }
     }
 
@@ -72,6 +72,7 @@ public data class Vehicle(
         Crowded,
         NotCrowded,
         SomeCrowding,
+        NotAcceptingPassengers,
     }
 
     @Serializable

@@ -731,6 +731,7 @@ class TripHeaderCardTest {
             carriage { occupancyStatus = Vehicle.OccupancyStatus.StandingRoomOnly }
             carriage { occupancyStatus = Vehicle.OccupancyStatus.NoDataAvailable }
             carriage { occupancyStatus = Vehicle.OccupancyStatus.ManySeatsAvailable }
+            carriage { occupancyStatus = Vehicle.OccupancyStatus.NotAcceptingPassengers }
             currentStatus = Vehicle.CurrentStatus.IncomingAt
             stopId = kendallMIT.id
             tripId = rlTrip.id
@@ -763,17 +764,20 @@ class TripHeaderCardTest {
             .onNodeWithContentDescription("Train crowding diagram")
             .assertCanBeDisplayed()
         composeTestRule
-            .onNodeWithContentDescription("Car 1 of 5, Not crowded")
+            .onNodeWithContentDescription("Car 1 of 6, Not crowded")
             .assertCanBeDisplayed()
         composeTestRule
-            .onNodeWithContentDescription("Car 2 of 5, Some crowding")
+            .onNodeWithContentDescription("Car 2 of 6, Some crowding")
             .assertCanBeDisplayed()
-        composeTestRule.onNodeWithContentDescription("Car 3 of 5, Crowded").assertCanBeDisplayed()
+        composeTestRule.onNodeWithContentDescription("Car 3 of 6, Crowded").assertCanBeDisplayed()
         composeTestRule
-            .onNodeWithContentDescription("Car 4 of 5, Crowding unknown")
+            .onNodeWithContentDescription("Car 4 of 6, Crowding unknown")
             .assertCanBeDisplayed()
         composeTestRule
-            .onNodeWithContentDescription("Car 5 of 5, Not crowded")
+            .onNodeWithContentDescription("Car 5 of 6, Not crowded")
+            .assertCanBeDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription("Car 6 of 6, Not accepting passengers")
             .assertCanBeDisplayed()
     }
 
