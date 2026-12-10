@@ -78,6 +78,7 @@
     <string name="crowding_car_description">Vagão %1$s de %2$s, %3$s</string>
     <string name="crowding_crowded">Lotado</string>
     <string name="crowding_diagram">Diagrama de ocupação do trem</string>
+    <string name="crowding_not_accepting_passengers">Não está aceitando passageiros</string>
     <string name="crowding_not_crowded">Pouca lotação</string>
     <string name="crowding_some_crowding">Lotação moderada</string>
     <string name="crowding_unknown">Lotação desconhecida</string>
