@@ -14841,7 +14841,51 @@
       }
     },
     "Not accepting passengers" : {
-      "comment" : "Text for no crowding level because the car is not accepting passengers"
+      "comment" : "Text for no crowding level because the car is not accepting passengers",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No acepta pasajeros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N'accepte pas de passagers"
+          }
+        },
+        "ht" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pa pran pasaje"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aceitando passageiros"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đón khách"
+          }
+        },
+        "zh-Hans-CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不接载乘客"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不載客"
+          }
+        }
+      }
     },
     "Not accessible" : {
       "comment" : "Header displayed when station is not wheelchair accessible",
