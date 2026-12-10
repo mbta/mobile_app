@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -128,7 +129,7 @@ fun TripHeaderCard(
                 if (clickable && onTrackChangeTap == null) Modifier.infoClick(onTap) else Modifier,
             )
             .haloContainer(2.dp)
-            .semantics(mergeDescendants = true) {}
+            .semantics { isTraversalGroup = true }
 
     CompositionLocalProvider(LocalContentColor provides colorResource(R.color.text)) {
         val hasStickDiagram =
@@ -275,7 +276,7 @@ private fun CarLevelCrowding(carriages: List<Vehicle.Carriage>, routeAccents: Tr
                 Modifier.weight(1f)
                     .height(18.dp)
                     .background(color, RoundedCornerShape(2.dp))
-                    .semantics(mergeDescendants = true) {
+                    .semantics {
                         this.contentDescription = contentDescription
                         traversalIndex = index.toFloat()
                     },
@@ -531,7 +532,7 @@ private fun vehicleStatusString(
 @Composable
 private fun TripMarker(spec: TripHeaderSpec, targeted: Boolean, routeAccents: TripRouteAccents) {
     Box(
-        Modifier.width(36.dp).clearAndSetSemantics {},
+        Modifier.width(36.dp).clearAndSetSemantics { hideFromAccessibility() },
         contentAlignment = Alignment.Center,
     ) {
         when (spec) {
@@ -564,7 +565,10 @@ private fun VehiclePuck(
     targeted: Boolean,
     routeAccents: TripRouteAccents,
 ) {
-    Box(Modifier.clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.clearAndSetSemantics { hideFromAccessibility() },
+        contentAlignment = Alignment.Center,
+    ) {
         Box(contentAlignment = Alignment.Center) {
             VehiclePuck(
                 vehicle.copy(bearing = 180.0),
