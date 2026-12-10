@@ -262,9 +262,8 @@ private fun CarLevelCrowding(carriages: List<Vehicle.Carriage>, routeAccents: Tr
                         painterResource(R.drawable.crowding_car_crowded)
                     Vehicle.CrowdingLevel.NotAcceptingPassengers ->
                         painterResource(R.drawable.crowding_car_not_accepting_passengers)
-                    null if !onlyHasNotAcceptingPassengers ->
-                        painterResource(R.drawable.crowding_car_unknown)
-                    null -> null
+                    null if onlyHasNotAcceptingPassengers -> null
+                    null -> painterResource(R.drawable.crowding_car_unknown)
                 }
             val color =
                 when (carriage.occupancyStatus.crowdingLevel) {
@@ -280,16 +279,17 @@ private fun CarLevelCrowding(carriages: List<Vehicle.Carriage>, routeAccents: Tr
                 }
             val contentDescription =
                 if (
-                    !onlyHasNotAcceptingPassengers ||
-                        carriage.occupancyStatus != Vehicle.OccupancyStatus.NoDataAvailable
+                    onlyHasNotAcceptingPassengers &&
+                        carriage.occupancyStatus == Vehicle.OccupancyStatus.NoDataAvailable
                 )
+                    null
+                else
                     stringResource(
                         R.string.crowding_car_description,
                         index + 1,
                         carriages.size,
                         crowdingText(carriage.occupancyStatus.crowdingLevel),
                     )
-                else null
             Box(
                 Modifier.weight(1f)
                     .height(18.dp)
