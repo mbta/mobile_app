@@ -742,6 +742,7 @@ final class TripHeaderCardTests: XCTestCase {
             vehicle.carriage { $0.occupancyStatus = .standingRoomOnly }
             vehicle.carriage { $0.occupancyStatus = .noDataAvailable }
             vehicle.carriage { $0.occupancyStatus = .manySeatsAvailable }
+            vehicle.carriage { $0.occupancyStatus = .notAcceptingPassengers }
             vehicle.currentStatus = .incomingAt
             vehicle.stopId = kendallMIT.id
             vehicle.tripId = rlTrip.id
@@ -768,26 +769,31 @@ final class TripHeaderCardTests: XCTestCase {
         XCTAssertNotNil(try sut.inspect().find(imageName: "crowding-vehicle-front-icon"))
         XCTAssertNotNil(try sut.inspect().find(viewWithAccessibilityLabel: "Train crowding diagram"))
         XCTAssertEqual(
-            try sut.inspect().find(viewWithAccessibilityLabel: "Car 1 of 5, Not crowded").image().actualImage().name(),
+            try sut.inspect().find(viewWithAccessibilityLabel: "Car 1 of 6, Not crowded").image().actualImage().name(),
             "crowding-car-not-crowded"
         )
         XCTAssertEqual(
-            try sut.inspect().find(viewWithAccessibilityLabel: "Car 2 of 5, Some crowding").image().actualImage()
+            try sut.inspect().find(viewWithAccessibilityLabel: "Car 2 of 6, Some crowding").image().actualImage()
                 .name(),
             "crowding-car-some-crowding"
         )
         XCTAssertEqual(
-            try sut.inspect().find(viewWithAccessibilityLabel: "Car 3 of 5, Crowded").image().actualImage().name(),
+            try sut.inspect().find(viewWithAccessibilityLabel: "Car 3 of 6, Crowded").image().actualImage().name(),
             "crowding-car-crowded"
         )
         XCTAssertEqual(
-            try sut.inspect().find(viewWithAccessibilityLabel: "Car 4 of 5, Crowding unknown").image().actualImage()
+            try sut.inspect().find(viewWithAccessibilityLabel: "Car 4 of 6, Crowding unknown").image().actualImage()
                 .name(),
             "crowding-car-unknown"
         )
         XCTAssertEqual(
-            try sut.inspect().find(viewWithAccessibilityLabel: "Car 5 of 5, Not crowded").image().actualImage().name(),
+            try sut.inspect().find(viewWithAccessibilityLabel: "Car 5 of 6, Not crowded").image().actualImage().name(),
             "crowding-car-not-crowded"
+        )
+        XCTAssertEqual(
+            try sut.inspect().find(viewWithAccessibilityLabel: "Car 6 of 6, Not accepting passengers").image()
+                .actualImage().name(),
+            "crowding-car-not-accepting-passengers"
         )
     }
 

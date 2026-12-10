@@ -77,6 +77,7 @@
     <string name="crowding_car_description">Toa %1$s trên %2$s, %3$s</string>
     <string name="crowding_crowded">Đông đúc</string>
     <string name="crowding_diagram">Sơ đồ tình trạng đông đúc trên tàu</string>
+    <string name="crowding_not_accepting_passengers">Không đón khách</string>
     <string name="crowding_not_crowded">Không đông đúc</string>
     <string name="crowding_some_crowding">Hơi đông đúc</string>
     <string name="crowding_unknown">Tình trạng đông đúc chưa rõ</string>
