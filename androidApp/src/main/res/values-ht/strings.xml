@@ -78,6 +78,7 @@
     <string name="crowding_car_description">Machin %1$s sou %2$s, %3$s</string>
     <string name="crowding_crowded">Anpil moun</string>
     <string name="crowding_diagram">Dyagram ki montre jan tren an chaje</string>
+    <string name="crowding_not_accepting_passengers">Pa pran pasaje</string>
     <string name="crowding_not_crowded">Pa gen anpil moun</string>
     <string name="crowding_some_crowding">Yon ti jan chaje</string>
     <string name="crowding_unknown">Yo pa konnen si li chaje</string>

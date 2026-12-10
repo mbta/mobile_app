@@ -78,6 +78,7 @@
     <string name="crowding_car_description">Vagón %1$s de %2$s, %3$s</string>
     <string name="crowding_crowded">Con mucha gente</string>
     <string name="crowding_diagram">Diagrama de ocupación del tren</string>
+    <string name="crowding_not_accepting_passengers">No acepta pasajeros</string>
     <string name="crowding_not_crowded">Sin mucha gente</string>
     <string name="crowding_some_crowding">Algo de gente</string>
     <string name="crowding_unknown">Nivel de ocupación desconocido</string>
