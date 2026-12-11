@@ -20,9 +20,21 @@ class NavigationManager: ObservableObject {
             do {
                 switch navEntry {
                 case let .stopOverview(stopId: stopId):
-                    try await visitHistoryUsecase.addVisit(visit: .StopVisit(stopId: stopId))
-                case let .routeStop(stopId: stopId, routeStopFilter: _, tripFilter: _):
-                    try await visitHistoryUsecase.addVisit(visit: .StopVisit(stopId: stopId))
+                    try await visitHistoryUsecase.visitStopOverview(stopId: stopId)
+                case let .routeStop(stopId: stopId, routeStopFilter: routeStopFilter, tripFilter: _):
+                    let action = try await visitHistoryUsecase.visitRouteStop(
+                        routeId: routeStopFilter.routeId,
+                        stopId: stopId
+                    )
+                    switch action {
+                    case .suggestFavoriteIfNotAlready:
+                        try await suggestFavoriteIfNotAlready(.init(
+                            route: routeStopFilter.routeId,
+                            stop: stopId,
+                            direction: routeStopFilter.directionId
+                        ))
+                    case nil: break
+                    }
                 default: break
                 }
             } catch {
@@ -32,14 +44,51 @@ class NavigationManager: ObservableObject {
         }}
     }
 
+    private let favoritesUsecase: FavoritesUsecases
     private let visitHistoryUsecase: VisitHistoryUsecase
+    private let toastViewModel: IToastViewModel
 
     init(
         navigationStack: [SheetNavigationStackEntry] = [],
+        favoritesUsecase: FavoritesUsecases = UsecaseDI().favoritesUsecases,
         visitHistoryUsecase: VisitHistoryUsecase = UsecaseDI().visitHistoryUsecase,
+        toastViewModel: IToastViewModel = ViewModelDI().toast,
     ) {
         self.navigationStack = navigationStack
+        self.favoritesUsecase = favoritesUsecase
         self.visitHistoryUsecase = visitHistoryUsecase
+        self.toastViewModel = toastViewModel
+    }
+
+    private func suggestFavoriteIfNotAlready(_ rsd: RouteStopDirection) async throws {
+        let favorites = try await favoritesUsecase.getRouteStopDirectionFavorites()
+        guard !favorites.keys.contains(rsd) else { return }
+        let analytics = AnalyticsProvider.shared
+        analytics.suggestFavoriteShown()
+        toastViewModel.showToast(toast: .init(
+            message: NSLocalizedString(
+                "Add this stop to Favorites?",
+                comment: "Text shown in a toast when opening a stop repeatedly, suggesting adding the stop as a favorite"
+            ),
+            duration: .indefinite,
+            isTip: false,
+            action: ToastViewModel.ToastActionButtonWithClose(button: .favoriteStar, onAction: {
+                analytics.suggestFavoriteConfirmed()
+                self.toastViewModel.hideToast()
+                self.pushNavEntry(.saveFavorite(
+                    routeId: rsd.route,
+                    stopId: rsd.stop,
+                    selectedDirection: rsd.direction,
+                    context: .routeDetails
+                ))
+            }, onClose: {
+                Task {
+                    analytics.suggestFavoriteDismissed()
+                    self.toastViewModel.hideToast()
+                    try? await self.visitHistoryUsecase.dismissFavoriteSuggestion(routeId: rsd.route, stopId: rsd.stop)
+                }
+            })
+        ))
     }
 
     func isNearbyVisible() -> Bool {
