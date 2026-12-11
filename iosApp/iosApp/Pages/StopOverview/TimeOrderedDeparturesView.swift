@@ -18,14 +18,29 @@ struct TimeOrderedDeparturesView: View {
 
     var body: some View {
         Group {
-            ForEach(data.departures, id: \.id) { departure in
-                let filters = departure.routeStopPageFilters
-                row(
-                    headsign: departure.headsign,
-                    predictions: .Some(trip: departure.formatted, warningAlert: nil),
-                    route: departure.route,
-                    filters: filters
-                )
+            if !data.departures.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(Array(data.departures.enumerated()), id: \.element.id) { index, departure in
+                        navigationLink(
+                            headsign: departure.headsign,
+                            predictions: .Some(trip: departure.formatted, warningAlert: nil),
+                            route: departure.route,
+                            filters: departure.routeStopPageFilters
+                        )
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        // TODO: Add accessibility description for the row and translation
+                        .accessibilityHint(Text(verbatim: "Open for trip details"))
+                        if index < data.departures.count - 1 {
+                            HaloSeparator()
+                        }
+                    }
+                }
+                .background(Color.fill3)
+                .withRoundedBorder(width: 2)
+                .padding(.top, 2)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 14)
             }
 
             if data.laterPredictionsUnavailable {
@@ -73,8 +88,19 @@ struct TimeOrderedDeparturesView: View {
         .enableInjection()
     }
 
-    @ViewBuilder
     private func row(
+        headsign: String,
+        predictions: UpcomingFormat,
+        route: Route,
+        filters: RouteStopPageFilters
+    ) -> some View {
+        navigationLink(headsign: headsign, predictions: predictions, route: route, filters: filters)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 14)
+            .accessibilityHint(Text("Open for more arrivals"))
+    }
+
+    private func navigationLink(
         headsign: String,
         predictions: UpcomingFormat,
         route: Route,
@@ -94,8 +120,47 @@ struct TimeOrderedDeparturesView: View {
             HeadsignRowView(headsign: headsign, predictions: predictions, pillDecoration: .onRow(route: route))
         }
         .tint(.fill3)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 14)
-        .accessibilityHint(Text("Open for more arrivals"))
+    }
+}
+
+struct DepartureGroupingToggle: View {
+    @ObserveInjection var inject
+
+    let mode: DepartureGroupingMode
+    let setMode: (DepartureGroupingMode) -> Void
+
+    private let byRouteLabel = NSLocalizedString(
+        "By route",
+        comment: """
+        A label for a picker that lets the user choose whether to see the departures \
+        grouped by route or by time.
+        """
+    )
+    private let byTimeLabel = NSLocalizedString(
+        "By time",
+        comment: "A label displayed in a picker that allows the user to sort the departures by time."
+    )
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach([DepartureGroupingMode.byRoute, .byTime], id: \.self) { option in
+                let isSelected = mode == option
+                Button(action: { setMode(option) }) {
+                    Text(option == .byRoute ? byRouteLabel : byTimeLabel)
+                        .font(Typography.callout)
+                        .foregroundStyle(Color.text)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(isSelected ? Color.fill3 : Color.clear)
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
+                .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+            }
+        }
+        .padding(2)
+        .frame(height: 32)
+        .background(Color.halo)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .padding(.horizontal, 14)
+        .enableInjection()
     }
 }

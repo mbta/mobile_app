@@ -54,6 +54,8 @@
     <string name="bus_lowercase">xe buýt</string>
     <string name="bus_suspended">Xe buýt bị tạm dừng</string>
     <string name="buses">xe buýt</string>
+    <string name="by_route">Theo tuyến đường</string>
+    <string name="by_time">Theo giờ</string>
     <string name="cancel">Hủy bỏ</string>
     <string name="cancellation">Hủy</string>
     <string name="cancelled">Đã hủy</string>

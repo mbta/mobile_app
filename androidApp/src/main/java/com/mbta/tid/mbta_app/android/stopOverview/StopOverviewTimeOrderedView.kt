@@ -1,28 +1,40 @@
 package com.mbta.tid.mbta_app.android.stopOverview
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.mbta.tid.mbta_app.android.R
 import com.mbta.tid.mbta_app.android.component.HeadsignRowView
+import com.mbta.tid.mbta_app.android.component.NavDrilldownRow
 import com.mbta.tid.mbta_app.android.component.PillDecoration
 import com.mbta.tid.mbta_app.android.util.Typography
+import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.LeafFormat
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.UpcomingFormat
 import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
-
-// TODO: All strings in this file are placeholders until designs are finalized, then localize them
 
 @Composable
 fun DepartureGroupingToggle(
@@ -31,17 +43,41 @@ fun DepartureGroupingToggle(
     modifier: Modifier = Modifier,
 ) {
     val options = DepartureGroupingMode.entries
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth().padding(horizontal = 15.dp)) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = mode == option,
-                onClick = { setMode(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-            ) {
-                Text(
-                    when (option) {
-                        DepartureGroupingMode.ByRoute -> "By route"
-                        DepartureGroupingMode.ByTime -> "By time"
+    Box(modifier.padding(horizontal = 14.dp)) {
+        SingleChoiceSegmentedButtonRow(
+            modifier
+                .fillMaxWidth()
+                .height(32.dp)
+                // 2.dp makes the border and background color overlap
+                .haloContainer(
+                    2.1.dp,
+                    backgroundColor = MaterialTheme.colorScheme.outline,
+                ),
+            space = (-2).dp,
+        ) {
+            options.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = mode == option,
+                    onClick = { setMode(option) },
+                    shape = RoundedCornerShape(6.dp),
+                    colors =
+                        SegmentedButtonDefaults.colors(
+                            activeContainerColor = MaterialTheme.colorScheme.background,
+                            inactiveContainerColor = Color.Transparent,
+                        ),
+                    icon = {},
+                    border = BorderStroke(0.dp, Color.Transparent),
+                    // modifier =
+                    //     Modifier.heightIn(min = LocalMinimumInteractiveComponentSize.current),
+                    contentPadding = PaddingValues(0.dp),
+                    label = {
+                        Text(
+                            when (option) {
+                                DepartureGroupingMode.ByRoute -> stringResource(R.string.by_route)
+                                DepartureGroupingMode.ByTime -> stringResource(R.string.by_time)
+                            },
+                            style = Typography.callout,
+                        )
                     },
                 )
             }
@@ -53,13 +89,32 @@ fun LazyListScope.timeOrderedDepartureItems(
     departures: TimeOrderedDepartures,
     openRouteStop: (RouteStopPageFilters) -> Unit,
 ) {
-    items(departures.departures, key = { it.id }) { departure ->
-        HeadsignRowView(
-            departure.headsign,
-            UpcomingFormat.Some(departure.formatted, null),
-            Modifier.clickable { openRouteStop(departure.routeStopPageFilters) },
-            pillDecoration = PillDecoration.OnRow(departure.route),
-        )
+    if (departures.departures.isNotEmpty()) {
+        item(key = "departures-rows") {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+                modifier =
+                    Modifier.haloContainer(2.dp).background(MaterialTheme.colorScheme.outline),
+            ) {
+                departures.departures.forEach { departure ->
+                    NavDrilldownRow(
+                        onClick = {
+                            openRouteStop(departure.routeStopPageFilters)
+                        },
+                        // TODO: Add accessibility description for the row and translation
+                        onClickLabel = "Open for trip details",
+                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 16.dp),
+                    ) { modifier ->
+                        HeadsignRowView(
+                            departure.headsign,
+                            UpcomingFormat.Some(departure.formatted, null),
+                            modifier,
+                            pillDecoration = PillDecoration.OnRow(departure.route),
+                        )
+                    }
+                }
+            }
+        }
     }
 
     if (departures.laterPredictionsUnavailable) {

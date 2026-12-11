@@ -55,6 +55,8 @@
     <string name="bus_lowercase">autobús</string>
     <string name="bus_suspended">Servicio de autobús suspendido</string>
     <string name="buses">autobuses</string>
+    <string name="by_route">Por ruta</string>
+    <string name="by_time">Por horario</string>
     <string name="cancel">Cancelar</string>
     <string name="cancellation">Cancelación</string>
     <string name="cancelled">Cancelado</string>
