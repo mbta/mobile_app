@@ -11,6 +11,8 @@
     add more favorites when other favorites have already been added. -->
     <string name="add_favorite_stops">Thêm điểm dừng yêu thích</string>
     <string name="add_favorite_title">Thêm mục Yêu thích</string>
+    <string name="add_this_stop_to_favorites">Thêm điểm dừng này vào mục Yêu thích?</string>
+    <string name="add_to_favorites">Thêm vào mục yêu thích</string>
     <string name="additional_service">Dịch vụ Bổ sung</string>
     <string name="additional_service_sentence_case">Dịch vụ bổ sung</string>
     <plurals name="affected_stops">

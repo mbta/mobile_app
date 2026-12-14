@@ -11,6 +11,8 @@
     add more favorites when other favorites have already been added. -->
     <string name="add_favorite_stops">Ajoute arè ou pi renmen yo</string>
     <string name="add_favorite_title">Ajoute yon preferans</string>
+    <string name="add_this_stop_to_favorites">Ajoute arè sa a nan sa ou pi renmen yo?</string>
+    <string name="add_to_favorites">Ajoute nan sa ou pi renmen yo</string>
     <string name="additional_service">Plis Sèvis</string>
     <string name="additional_service_sentence_case">Plis sèvis</string>
     <plurals name="affected_stops">
