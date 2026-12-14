@@ -1,7 +1,7 @@
 {
   "images": [
     {
-      "filename": "map-stop-wide-FERRY-terminal.svg",
+      "filename": "marker-wide-light-ferry.svg",
       "idiom": "universal"
     },
     {
@@ -11,7 +11,7 @@
           "value": "dark"
         }
       ],
-      "filename": "map-stop-wide-FERRY-terminal-dark.svg",
+      "filename": "marker-wide-dark-ferry.svg",
       "idiom": "universal"
     }
   ],
