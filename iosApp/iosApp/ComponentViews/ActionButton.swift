@@ -16,6 +16,7 @@ struct ActionButton: View {
         case clear
         case dismiss
         case exchange
+        case favorite
         case plus
 
         var accessibilityLabel: String {
@@ -33,6 +34,11 @@ struct ActionButton: View {
                     "toggle direction",
                     comment: "Screen reader label for a button that swaps between southbound and northbound, eastbound and westbound, inbound and outbound"
                 )
+            case .favorite:
+                NSLocalizedString(
+                    "Add to favorites",
+                    comment: "Screen reader label for a button that adds the current stop to favorites"
+                )
             case .plus:
                 NSLocalizedString("Add favorite stops", comment: "VoiceOver label for add stops button")
             }
@@ -46,6 +52,8 @@ struct ActionButton: View {
                 .faXmark
             case .exchange:
                 .faExchange
+            case .favorite:
+                .starOutline
             case .plus:
                 .plus
             }
@@ -61,6 +69,7 @@ struct ActionButton: View {
     @ScaledMetric private var backIconSize: CGFloat = 14
     @ScaledMetric private var closeIconSize: CGFloat = 12
     @ScaledMetric private var exchangeIconSize: CGFloat = 24
+    @ScaledMetric private var favoriteIconSize: CGFloat = 24
     @ScaledMetric private var plusIconSize: CGFloat = 13
 
     var iconSize: CGFloat {
@@ -73,6 +82,8 @@ struct ActionButton: View {
             closeIconSize / 2
         case .exchange:
             exchangeIconSize
+        case .favorite:
+            favoriteIconSize
         case .plus:
             plusIconSize
         }
@@ -89,7 +100,7 @@ struct ActionButton: View {
             circleColor
         } else {
             switch kind {
-            case .back, .close, .dismiss, .plus:
+            case .back, .close, .dismiss, .favorite, .plus:
                 Color.contrast
             case .clear:
                 Color.deemphasized
@@ -101,7 +112,7 @@ struct ActionButton: View {
             iconColor
         } else {
             switch kind {
-            case .back, .close, .dismiss, .plus:
+            case .back, .close, .dismiss, .favorite, .plus:
                 Color.fill2
             case .clear:
                 Color.fill3

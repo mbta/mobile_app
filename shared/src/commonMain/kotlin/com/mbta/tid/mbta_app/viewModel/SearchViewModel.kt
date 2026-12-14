@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import co.touchlab.skie.configuration.annotations.DefaultArgumentInterop
 import com.mbta.tid.mbta_app.analytics.Analytics
-import com.mbta.tid.mbta_app.history.Visit
 import com.mbta.tid.mbta_app.model.Line
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.LocationType
@@ -179,20 +178,20 @@ public class SearchViewModel(
     @Composable
     override fun runLogic(): State {
         val globalData by globalRepository.state.collectAsState()
-        var latestVisits by remember { mutableStateOf<List<Visit>?>(null) }
+        var latestStopIdVisits by remember { mutableStateOf<List<String>?>(null) }
         var state by remember { mutableStateOf<State>(State.Loading) }
 
         LaunchedEffect(null) { globalRepository.getGlobalData() }
 
-        LaunchedEffect(null) { latestVisits = visitHistoryUsecase.getLatestVisits() }
+        LaunchedEffect(null) { latestStopIdVisits = visitHistoryUsecase.getLatestStopIds() }
 
         EventSink(eventHandlingTimeout = 2.seconds, sentryRepository = sentryRepository) { event ->
             when (event) {
-                Event.RefreshHistory -> latestVisits = visitHistoryUsecase.getLatestVisits()
+                Event.RefreshHistory -> latestStopIdVisits = visitHistoryUsecase.getLatestStopIds()
             }
         }
 
-        LaunchedEffect(query, latestVisits, globalData) {
+        LaunchedEffect(query, latestStopIdVisits, globalData) {
             analytics.performedSearch(query)
             if (query.isNotEmpty()) {
                 // explicitly not in dependencies to avoid thrashing every frame
@@ -222,9 +221,8 @@ public class SearchViewModel(
                 }
             } else {
                 val latestVisitResults =
-                    latestVisits
-                        ?.filterIsInstance<Visit.StopVisit>()
-                        ?.mapNotNull { StopResult.forStop(it.stopId, globalData) }
+                    latestStopIdVisits
+                        ?.mapNotNull { StopResult.forStop(it, globalData) }
                         ?.takeIf { it.isNotEmpty() }
                 state =
                     if (latestVisitResults != null) State.RecentStops(latestVisitResults)

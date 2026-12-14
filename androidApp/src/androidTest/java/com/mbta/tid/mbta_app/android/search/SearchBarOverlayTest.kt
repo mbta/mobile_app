@@ -18,7 +18,6 @@ import com.mbta.tid.mbta_app.android.testUtils.assertCanBeDisplayed
 import com.mbta.tid.mbta_app.android.testUtils.waitUntilAtLeastOneExistsDefaultTimeout
 import com.mbta.tid.mbta_app.android.testUtils.waitUntilDefaultTimeout
 import com.mbta.tid.mbta_app.android.testUtils.waitUntilExactlyOneExistsDefaultTimeout
-import com.mbta.tid.mbta_app.history.Visit
 import com.mbta.tid.mbta_app.history.VisitHistory
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.RouteResult
@@ -104,7 +103,7 @@ class SearchBarOverlayTest : KoinTest {
         // Simulate navigating to a stop and back
         runBlocking {
             mockVisitHistoryRepository.setVisitHistory(
-                VisitHistory().apply { add(Visit.StopVisit(visitedStop.id)) },
+                VisitHistory().apply { addStopOverview(visitedStop.id) },
             )
         }
 

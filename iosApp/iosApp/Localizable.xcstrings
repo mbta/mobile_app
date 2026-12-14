@@ -3120,6 +3120,12 @@
         }
       }
     },
+    "Add this stop to Favorites?" : {
+      "comment" : "Text shown in a toast when opening a stop repeatedly, suggesting adding the stop as a favorite"
+    },
+    "Add to favorites" : {
+      "comment" : "Screen reader label for a button that adds the current stop to favorites"
+    },
     "Add your favorites" : {
       "comment" : "Promo text header that describes the value of a new feature to favorite stops",
       "localizations" : {
