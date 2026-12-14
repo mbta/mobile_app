@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -46,6 +47,8 @@ fun BarAndToastScaffold(
     val snackbarHostState = remember { SnackbarHostState() }
     val toastState by toastViewModel.models.collectAsState()
 
+    val resources = LocalResources.current
+
     suspend fun showToast(toast: ToastViewModel.Toast) {
         snackbarHostState.currentSnackbarData?.dismiss()
         snackbarHostState.showSnackbar(
@@ -53,7 +56,11 @@ fun BarAndToastScaffold(
             actionLabel =
                 when (val buttonSpec = toast.action) {
                     is ToastViewModel.ToastAction.Custom -> buttonSpec.actionLabel
-                    is ToastViewModel.ToastAction.ButtonWithClose -> "uuuuuhhhhhhhhhhhh"
+                    is ToastViewModel.ToastAction.ButtonWithClose ->
+                        when (buttonSpec.button) {
+                            ToastViewModel.ToastAction.ButtonWithClose.Button.FavoriteStar ->
+                                resources.getString(ActionButtonKind.Favorite.accessibilityLabel)
+                        }
                     else -> null
                 },
             withDismissAction =
