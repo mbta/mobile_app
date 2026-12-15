@@ -11,6 +11,8 @@
     add more favorites when other favorites have already been added. -->
     <string name="add_favorite_stops">添加最喜欢的站点</string>
     <string name="add_favorite_title">添加收藏</string>
+    <string name="add_this_stop_to_favorites">将此站点添加到收藏夹？</string>
+    <string name="add_to_favorites">添加至收藏夹</string>
     <string name="additional_service">附加服务</string>
     <string name="additional_service_sentence_case">附加服务</string>
     <plurals name="affected_stops">
