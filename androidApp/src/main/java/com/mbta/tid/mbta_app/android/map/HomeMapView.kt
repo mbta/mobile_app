@@ -31,13 +31,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mapbox.common.MapboxOptions
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraBoundsOptions
+import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.ViewAnnotationAnchor
 import com.mapbox.maps.ViewAnnotationOptions
 import com.mapbox.maps.extension.compose.DisposableMapEffect
@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.map
 import org.koin.compose.koinInject
 import org.maplibre.spatialk.geojson.Position
 
+@OptIn(MapboxExperimental::class)
 @Composable
 fun HomeMapView(
     sheetPadding: PaddingValues,
@@ -173,14 +174,9 @@ fun HomeMapView(
                 Modifier.fillMaxSize(),
                 compass = {},
                 scaleBar = {},
-                logo = {
-                    Logo(Modifier.clearAndSetSemantics {}, sheetPadding + PaddingValues(8.dp))
-                },
+                logo = {},
                 attribution = {
-                    Attribution(
-                        contentPadding = sheetPadding + PaddingValues(8.dp),
-                        alignment = Alignment.BottomEnd,
-                    )
+                    ConsolidatedAttribution(contentPadding = sheetPadding + PaddingValues(8.dp))
                 },
                 mapViewportState = viewportProvider.getViewportImmediate(),
                 mapState = mapState,

@@ -181,7 +181,7 @@ struct AnnotatedMap: View {
         .ornamentOptions(.init(
             scaleBar: .init(visibility: .hidden),
             compass: .init(visibility: .hidden),
-            attributionButton: .init(margins: .init(x: -3, y: 6))
+            consolidatedAttribution: .init()
         ))
         .onStyleLoaded { _ in
             // The initial run of this happens before any required data is loaded, so it does nothing and
