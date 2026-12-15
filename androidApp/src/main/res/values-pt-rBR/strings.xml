@@ -11,6 +11,8 @@
     add more favorites when other favorites have already been added. -->
     <string name="add_favorite_stops">Adicionar paradas favoritas</string>
     <string name="add_favorite_title">Adicionar favorito</string>
+    <string name="add_this_stop_to_favorites">Adicionar esta parada aos favoritos?</string>
+    <string name="add_to_favorites">Adicionar aos favoritos</string>
     <string name="additional_service">Serviço adicional</string>
     <string name="additional_service_sentence_case">Serviço adicional</string>
     <plurals name="affected_stops">
