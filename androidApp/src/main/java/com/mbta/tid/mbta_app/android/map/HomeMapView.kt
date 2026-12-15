@@ -171,7 +171,7 @@ fun HomeMapView(
             )
         } else {
             MapboxMap(
-                Modifier.fillMaxSize(),
+                Modifier.fillMaxSize().testTag("Mapbox map"),
                 compass = {},
                 scaleBar = {},
                 logo = {},
