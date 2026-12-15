@@ -8,6 +8,7 @@ import com.mbta.tid.mbta_app.model.response.TripSchedulesResponse
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.runBlocking
@@ -112,6 +113,7 @@ class TripDetailsStopListTest {
             vehicle: Vehicle? = null,
             routes: List<Route> = listOf(),
             trackChange: TrackChange? = null,
+            isLastTrip: Boolean = false,
         ) =
             TripDetailsStopList.Entry(
                 stop(stopId),
@@ -123,6 +125,7 @@ class TripDetailsStopListTest {
                 vehicle,
                 routes,
                 trackChange = trackChange,
+                isLastTrip = isLastTrip,
             )
 
         fun globalData(patternIdsByStop: Map<String, List<String>> = emptyMap()) =
@@ -134,6 +137,7 @@ class TripDetailsStopListTest {
             vehicle: Vehicle? = null,
             patternIdsByStop: Map<String, List<String>> = emptyMap(),
             trip: Trip? = null,
+            isLastTrip: Boolean = false,
         ): TripDetailsStopList? {
             val actualTrip = trip ?: _trip ?: defaultTrip()
             return TripDetailsStopList.fromPieces(
@@ -143,6 +147,7 @@ class TripDetailsStopListTest {
                 vehicle,
                 AlertsStreamDataResponse(objects),
                 globalData(patternIdsByStop),
+                isLastTrip,
             )
         }
 
@@ -457,6 +462,7 @@ class TripDetailsStopListTest {
                 null,
                 alertsData,
                 globalData,
+                false,
             )
 
         assertEquals(
@@ -551,6 +557,7 @@ class TripDetailsStopListTest {
                 vehicle,
                 alertsData,
                 globalData,
+                false,
             )
 
         assertEquals(
@@ -1137,6 +1144,97 @@ class TripDetailsStopListTest {
                 warningAlert = null,
             ),
             entry.format(trip, now, route),
+        )
+    }
+
+    @Test
+    fun `Entry format displays scheduled subway time for last trip`() = test {
+        val route = objects.route { type = RouteType.HEAVY_RAIL }
+        val trip = trip { routeId = route.id.idText }
+        val now = EasternTimeInstant.now()
+        val sched = objects.schedule {
+            stopId = stop("A").id
+            stopSequence = 10
+            tripId = trip.id
+            routeId = route.id.idText
+            departureTime = now + 15.minutes
+        }
+        val entry = entry("A", 10, schedule = sched, isLastTrip = true)
+
+        assertEquals(
+            UpcomingFormat.Some(
+                UpcomingFormat.Some.FormattedTrip(
+                    objects.upcomingTrip(schedule = sched),
+                    route.type,
+                    TripInstantDisplay.ScheduleTime(now + 15.minutes, false),
+                    false,
+                ),
+                warningAlert = null,
+            ),
+            entry.format(trip, now, route),
+        )
+    }
+
+    @Test
+    fun `Entry format hides scheduled subway time when not last trip`() = test {
+        val route = objects.route { type = RouteType.HEAVY_RAIL }
+        val trip = trip { routeId = route.id.idText }
+        val now = EasternTimeInstant.now()
+        val sched = objects.schedule {
+            stopId = stop("A").id
+            stopSequence = 10
+            tripId = trip.id
+            routeId = route.id.idText
+            departureTime = now + 15.minutes
+        }
+        val entry = entry("A", 10, schedule = sched, isLastTrip = false)
+
+        assertNull(entry.format(trip, now, route))
+    }
+
+    @Test
+    fun `Entry format displays scheduled time for last trip on routes that show schedules`() =
+        test {
+            val route = objects.route { type = RouteType.BUS }
+            val trip = trip { routeId = route.id.idText }
+            val now = EasternTimeInstant.now()
+            val sched = objects.schedule {
+                stopId = stop("A").id
+                stopSequence = 10
+                tripId = trip.id
+                routeId = route.id.idText
+                departureTime = now + 15.minutes
+            }
+
+            for (isLastTrip in listOf(true, false)) {
+                assertEquals(
+                    UpcomingFormat.Some(
+                        UpcomingFormat.Some.FormattedTrip(
+                            objects.upcomingTrip(schedule = sched),
+                            route.type,
+                            TripInstantDisplay.ScheduleTime(now + 15.minutes, false),
+                            false,
+                        ),
+                        warningAlert = null,
+                    ),
+                    entry("A", 10, schedule = sched, isLastTrip = isLastTrip)
+                        .format(trip, now, route),
+                )
+            }
+        }
+
+    @Test
+    fun `fromPieces passes isLastTrip to entries`() = test {
+        val route = objects.route { type = RouteType.HEAVY_RAIL }
+        trip { routeId = route.id.idText }
+        val sched1 = schedule("A", 10, routeId = route.id)
+        val sched2 = schedule("B", 20, routeId = route.id)
+        assertEquals(
+            stopListOf(
+                entry("A", 10, schedule = sched1, isLastTrip = true),
+                entry("B", 20, schedule = sched2, isLastTrip = true),
+            ),
+            fromPieces(schedulesResponseOf(sched1, sched2), null, isLastTrip = true),
         )
     }
 

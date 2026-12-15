@@ -33,13 +33,16 @@ constructor(
 }
 
 @Serializable
-public data class TripDetailsFilter(
+public data class TripDetailsFilter
+@DefaultArgumentInterop.Enabled
+constructor(
     val tripId: String,
     val vehicleId: String?,
     val stopSequence: Int?,
     // This is true when manually selecting a vehicle, so that route stop continues focusing on
     // a vehicle selected from the map, even after the prediction for that vehicle isn't displayed
     val selectionLock: Boolean = false,
+    val isLastTrip: Boolean = false,
 )
 
 public sealed class StopCentricPageFilters {
@@ -67,16 +70,25 @@ public data class RouteStopPageFilters(
 }
 
 @Serializable
-public data class TripDetailsPageFilter(
+public data class TripDetailsPageFilter
+@DefaultArgumentInterop.Enabled
+constructor(
     val tripId: String,
     val vehicleId: String?,
     val routeId: LineOrRoute.Id,
     val directionId: Int,
     val stopId: String,
     val stopSequence: Int?,
+    val isLastTrip: Boolean = false,
 ) {
     val tripDetailsFilter: TripDetailsFilter
-        get() = TripDetailsFilter(tripId, vehicleId = vehicleId, stopSequence = stopSequence)
+        get() =
+            TripDetailsFilter(
+                tripId,
+                vehicleId = vehicleId,
+                stopSequence = stopSequence,
+                isLastTrip = isLastTrip,
+            )
 
     val routeStopFilter: RouteStopFilter
         get() = RouteStopFilter(routeId = routeId, directionId = directionId)
@@ -92,5 +104,6 @@ public data class TripDetailsPageFilter(
         routeStopFilter.directionId,
         stopId,
         tripFilter.stopSequence,
+        tripFilter.isLastTrip,
     )
 }

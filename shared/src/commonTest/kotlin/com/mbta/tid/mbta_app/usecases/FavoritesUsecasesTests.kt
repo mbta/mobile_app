@@ -171,7 +171,8 @@ class FavoritesUsecasesTests : KoinTest {
                     "route_1",
                     "stop_1",
                     0,
-                    false,
+                    includeAccessibility = false,
+                    includeParking = false,
                     listOf(
                         WindowRequest(
                             startTime = LocalTime(9, 0),
@@ -184,7 +185,8 @@ class FavoritesUsecasesTests : KoinTest {
                     "route_1",
                     "stop_1",
                     1,
-                    false,
+                    includeAccessibility = false,
+                    includeParking = false,
                     listOf(
                         WindowRequest(
                             startTime = LocalTime(8, 0),

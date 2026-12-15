@@ -28,6 +28,11 @@ class DisplayAlertsTest {
         effect = Effect.ElevatorClosure
     }
 
+    val hereParkingNow = objects.alert {
+        id = "hereParkingNow"
+        effect = Effect.ParkingClosure
+    }
+
     val hereTrackChangeNow = objects.alert {
         id = "hereTrackChangeNow"
         effect = Effect.TrackChange
@@ -90,6 +95,7 @@ class DisplayAlertsTest {
                     hereMajorLater,
                     hereElevatorLater,
                     hereElevatorNow,
+                    hereParkingNow,
                     hereMinorNow,
                     hereMajorNow,
                 ),
@@ -100,7 +106,8 @@ class DisplayAlertsTest {
                     downstreamMinorNow,
                     downstreamMajorNow,
                 ),
-                false,
+                includeElevatorAlerts = false,
+                includeParkingAlerts = false,
                 now,
             )
 
@@ -128,6 +135,7 @@ class DisplayAlertsTest {
             DisplayAlerts.forAlertsAtStop(
                 listOf(
                     hereElevatorNow,
+                    hereParkingNow,
                     hereMinorNow,
                     hereMajorNow,
                     hereTrackChangeNow,
@@ -137,12 +145,47 @@ class DisplayAlertsTest {
                     downstreamMajorNow,
                     downstreamTrackChangeNow,
                 ),
-                true,
+                includeElevatorAlerts = true,
+                includeParkingAlerts = false,
                 now,
             )
 
         assertEquals(
             listOf(hereMajorNow, hereElevatorNow, hereMinorNow),
+            displayAlerts.highPriority.map { it.alert },
+        )
+        assertEquals(
+            listOf(
+                Pair(downstreamMajorNow, true),
+                Pair(downstreamMinorNow, true),
+            ),
+            displayAlerts.lowPriority.map { Pair(it.alert, it.isDownstream) },
+        )
+    }
+
+    @Test
+    fun `forAlertsAtStop sorts and splits alerts in expected order with parking`() = runBlocking {
+        val displayAlerts =
+            DisplayAlerts.forAlertsAtStop(
+                listOf(
+                    hereElevatorNow,
+                    hereParkingNow,
+                    hereMinorNow,
+                    hereMajorNow,
+                    hereTrackChangeNow,
+                ),
+                listOf(
+                    downstreamMinorNow,
+                    downstreamMajorNow,
+                    downstreamTrackChangeNow,
+                ),
+                includeElevatorAlerts = false,
+                includeParkingAlerts = true,
+                now,
+            )
+
+        assertEquals(
+            listOf(hereMajorNow, hereParkingNow, hereMinorNow),
             displayAlerts.highPriority.map { it.alert },
         )
         assertEquals(
@@ -173,7 +216,8 @@ class DisplayAlertsTest {
                     downstreamMinorNow,
                     downstreamMajorNow,
                 ),
-                true,
+                includeElevatorAlerts = true,
+                includeParkingAlerts = false,
                 now,
             )
 
@@ -213,7 +257,8 @@ class DisplayAlertsTest {
             DisplayAlerts.forAlertsAtStop(
                 listOf(laterBoundedLater, laterBoundedSooner),
                 listOf(),
-                false,
+                includeElevatorAlerts = false,
+                includeParkingAlerts = false,
                 now,
             )
 
@@ -229,7 +274,8 @@ class DisplayAlertsTest {
             DisplayAlerts.forAlertsAtStop(
                 listOf(hereMajorNow),
                 listOf(downstreamMinorEvenLater),
-                true,
+                includeElevatorAlerts = true,
+                includeParkingAlerts = false,
                 now,
             )
 
@@ -242,7 +288,8 @@ class DisplayAlertsTest {
             DisplayAlerts.forAlertsAtStop(
                 listOf(hereMinorNow),
                 listOf(downstreamMinorEvenLater),
-                true,
+                includeElevatorAlerts = true,
+                includeParkingAlerts = false,
                 now,
             )
 

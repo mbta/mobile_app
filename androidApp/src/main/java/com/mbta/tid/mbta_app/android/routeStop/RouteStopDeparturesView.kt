@@ -45,6 +45,7 @@ import com.mbta.tid.mbta_app.model.AlertCardSpec
 import com.mbta.tid.mbta_app.model.Direction
 import com.mbta.tid.mbta_app.model.DisplayAlert
 import com.mbta.tid.mbta_app.model.DisplayAlerts
+import com.mbta.tid.mbta_app.model.LeafFormat
 import com.mbta.tid.mbta_app.model.Line
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.Matcher
@@ -60,6 +61,7 @@ import com.mbta.tid.mbta_app.model.response.ApiResult
 import com.mbta.tid.mbta_app.model.response.NextScheduleResponse
 import com.mbta.tid.mbta_app.model.response.isStopBlocklisted
 import com.mbta.tid.mbta_app.model.routeStopPage.TileData
+import com.mbta.tid.mbta_app.model.routeStopPage.TileGroups
 import com.mbta.tid.mbta_app.repositories.ErrorKey
 import com.mbta.tid.mbta_app.repositories.ISchedulesRepository
 import com.mbta.tid.mbta_app.repositories.Settings
@@ -67,6 +69,16 @@ import com.mbta.tid.mbta_app.routes.SheetRoutes
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+
+/**
+ * A selected tile that shows an informational card instead of trip details. At most one tile is
+ * selected at a time, so selecting one of these clears the trip selection and vice versa.
+ */
+private sealed interface InfoTileSelection {
+    data object PredictionsNotYetAvailable : InfoTileSelection
+
+    data class ServiceGap(val branch: LeafFormat.Branched.BranchRow) : InfoTileSelection
+}
 
 @Composable
 fun RouteStopDeparturesView(
@@ -92,22 +104,34 @@ fun RouteStopDeparturesView(
     val tileData = leafFormat.tileData(selectedDirection.destination)
     val noPredictionsStatus = leafFormat.noPredictionsStatus()
     val isAllServiceDisrupted = leafFormat.isAllServiceDisrupted
-    val showPredictionsNotYetAvailable =
-        remember(leaf, tileData) { leaf.hasLaterTripsWithoutPredictions(tileData) }
-    var predictionsNotYetAvailableSelected by
-        remember(routeStopFilter, showPredictionsNotYetAvailable) { mutableStateOf(false) }
+    val tileGroups =
+        remember(leaf, leafFormat, selectedDirection) {
+            leaf.groupTiles(leafFormat, selectedDirection.destination)
+        }
+
+    var tappedInfoTile: InfoTileSelection? by remember(routeStopFilter) { mutableStateOf(null) }
+    val selectedInfoTile =
+        when (val selection = tappedInfoTile) {
+            InfoTileSelection.PredictionsNotYetAvailable ->
+                selection.takeIf { tileGroups.showPredictionsNotYetAvailable }
+            is InfoTileSelection.ServiceGap ->
+                selection.takeIf { it.branch in tileGroups.serviceGaps }
+            null -> tileGroups.initialServiceGap?.let { InfoTileSelection.ServiceGap(it) }
+        }
 
     val lineOrRoute = leaf.lineOrRoute
     val stop = leaf.stop
 
     val showStationAccessibility =
         SettingsCache.get(Settings.StationAccessibility) && !global.isStopBlocklisted(stopId)
+    val showParking = SettingsCache.get(Settings.ParkingAlerts) && !global.isStopBlocklisted(stopId)
 
     val displayAlerts =
         DisplayAlerts.forAlertsAtStop(
             leaf.alertsHere(tripFilter?.tripId),
             leaf.alertsDownstream(tripFilter?.tripId),
             showStationAccessibility,
+            showParking,
             now,
         )
 
@@ -141,8 +165,12 @@ fun RouteStopDeparturesView(
         openModal(
             ModalRoutes.AlertDetails(
                 alertId = alert.id,
-                lineId = if (spec == AlertCardSpec.Elevator) null else lineId,
-                routeIds = if (spec == AlertCardSpec.Elevator) null else routeIds,
+                lineId =
+                    if (spec in setOf(AlertCardSpec.Elevator, AlertCardSpec.Parking)) null
+                    else lineId,
+                routeIds =
+                    if (spec in setOf(AlertCardSpec.Elevator, AlertCardSpec.Parking)) null
+                    else routeIds,
                 stopId = stop.id,
             ),
         )
@@ -200,25 +228,63 @@ fun RouteStopDeparturesView(
         }
     }
 
+    @Composable
+    fun NoTripCard(
+        status: UpcomingFormat.NoTripsFormat,
+        directionLabel: String,
+        scheduleLineOrRoute: LineOrRoute,
+    ) {
+        Box(modifier = Modifier.padding(horizontal = 10.dp).padding(bottom = 12.dp)) {
+            val schedulesRepository: ISchedulesRepository = koinInject()
+            var nextScheduleResponse: NextScheduleResponse? by remember { mutableStateOf(null) }
+            LaunchedEffect(status, selectedDirection, scheduleLineOrRoute) {
+                nextScheduleResponse =
+                    if (
+                        status == UpcomingFormat.NoTripsFormat.NoSchedulesToday ||
+                            status == UpcomingFormat.NoTripsFormat.ServiceEndedToday
+                    ) {
+                        val response =
+                            schedulesRepository.getNextSchedule(
+                                scheduleLineOrRoute,
+                                stopId,
+                                selectedDirection.id,
+                                now,
+                            )
+                        (response as? ApiResult.Ok)?.data
+                    } else null
+            }
+
+            RouteStopNoTripCard(
+                status = status,
+                accentColor = routeAccents.color,
+                directionLabel = directionLabel,
+                routeType = routeAccents.type,
+                now = now,
+                nextScheduleResponse = nextScheduleResponse,
+            )
+        }
+    }
+
     Column(Modifier.navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (!isAllServiceDisrupted && tileData.isNotEmpty()) {
+        if (
+            !isAllServiceDisrupted && (tileData.isNotEmpty() || tileGroups.serviceGaps.isNotEmpty())
+        ) {
             DepartureTiles(
-                tripFilter,
-                lineOrRoute,
-                stop,
-                tileData,
-                downstreamAlerts,
+                tripFilter = tripFilter,
+                lineOrRoute = lineOrRoute,
+                stop = stop,
+                tileGroups = tileGroups,
+                alerts = downstreamAlerts,
                 updateTripFilter = {
-                    predictionsNotYetAvailableSelected = false
+                    tappedInfoTile = null
                     updateTripFilter(it)
                 },
-                isFavorite,
-                analytics,
-                bringIntoViewRequesters,
-                tileScrollState,
-                showPredictionsNotYetAvailable = showPredictionsNotYetAvailable,
-                predictionsNotYetAvailableSelected = predictionsNotYetAvailableSelected,
-                onTapPredictionsNotYetAvailable = { predictionsNotYetAvailableSelected = true },
+                isFavorite = isFavorite,
+                analytics = analytics,
+                bringIntoViewRequesters = bringIntoViewRequesters,
+                scrollState = tileScrollState,
+                selectedInfoTile = selectedInfoTile,
+                selectInfoTile = { tappedInfoTile = it },
             )
         }
 
@@ -255,38 +321,21 @@ fun RouteStopDeparturesView(
                 displayAlerts.hasTakeover(now, isAllServiceDisrupted, tripFilter?.tripId)
         ) {
             Box {}
+        } else if (selectedInfoTile is InfoTileSelection.ServiceGap) {
+            val branch = selectedInfoTile.branch
+            NoTripCard(
+                (branch.format as? UpcomingFormat.NoTrips)?.noTripsFormat
+                    ?: UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                directionLabel = branch.headsign,
+                branch.route?.let { LineOrRoute.Route(it) } ?: lineOrRoute,
+            )
         } else if (noPredictionsStatus != null) {
-            Box(modifier = Modifier.padding(horizontal = 10.dp).padding(bottom = 12.dp)) {
-                val schedulesRepository: ISchedulesRepository = koinInject()
-                var nextScheduleResponse: NextScheduleResponse? by remember { mutableStateOf(null) }
-                LaunchedEffect(noPredictionsStatus, selectedDirection) {
-                    nextScheduleResponse =
-                        if (
-                            noPredictionsStatus == UpcomingFormat.NoTripsFormat.NoSchedulesToday ||
-                                noPredictionsStatus ==
-                                    UpcomingFormat.NoTripsFormat.ServiceEndedToday
-                        ) {
-                            val response =
-                                schedulesRepository.getNextSchedule(
-                                    lineOrRoute,
-                                    stopId,
-                                    selectedDirection.id,
-                                    now,
-                                )
-                            (response as? ApiResult.Ok)?.data
-                        } else null
-                }
-
-                RouteStopNoTripCard(
-                    status = noPredictionsStatus,
-                    accentColor = routeAccents.color,
-                    directionLabel = selectedDirection.destination ?: selectedDirection.name ?: "",
-                    routeType = routeAccents.type,
-                    now = now,
-                    nextScheduleResponse = nextScheduleResponse,
-                )
-            }
-        } else if (predictionsNotYetAvailableSelected) {
+            NoTripCard(
+                noPredictionsStatus,
+                directionLabel = selectedDirection.destination ?: selectedDirection.name ?: "",
+                lineOrRoute,
+            )
+        } else if (selectedInfoTile == InfoTileSelection.PredictionsNotYetAvailable) {
             InfoCard(
                 stringResource(R.string.predictions_not_available_yet_details),
                 stringResource(R.string.predictions_not_available_yet),
@@ -326,16 +375,15 @@ private fun DepartureTiles(
     tripFilter: TripDetailsFilter?,
     lineOrRoute: LineOrRoute,
     stop: Stop,
-    tiles: List<TileData>,
+    tileGroups: TileGroups,
     alerts: List<Alert>,
     updateTripFilter: (TripDetailsFilter?) -> Unit,
     isFavorite: Boolean,
     analytics: Analytics,
     bringIntoViewRequesters: MutableMap<String, BringIntoViewRequester>,
     scrollState: ScrollState,
-    showPredictionsNotYetAvailable: Boolean,
-    predictionsNotYetAvailableSelected: Boolean,
-    onTapPredictionsNotYetAvailable: () -> Unit,
+    selectedInfoTile: InfoTileSelection?,
+    selectInfoTile: (InfoTileSelection) -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
     Row(
@@ -344,7 +392,8 @@ private fun DepartureTiles(
             .height(IntrinsicSize.Max),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        for (tileData in tiles) {
+        @Composable
+        fun Tile(tileData: TileData, isLastTrip: Boolean = false) {
             val bringIntoViewRequester =
                 bringIntoViewRequesters.getOrPut(tileData.id, ::BringIntoViewRequester)
             DepartureTile(
@@ -357,6 +406,7 @@ private fun DepartureTiles(
                             vehicleId = upcoming.prediction?.vehicleId,
                             stopSequence = upcoming.stopSequence,
                             selectionLock = false,
+                            isLastTrip = isLastTrip,
                         ),
                     )
                     analytics.tappedDeparture(
@@ -372,13 +422,23 @@ private fun DepartureTiles(
                 modifier = Modifier.bringIntoViewRequester(bringIntoViewRequester),
                 showRoutePill = lineOrRoute is LineOrRoute.Line,
                 showHeadsign = true,
-                isSelected = !predictionsNotYetAvailableSelected && tileData.isSelected(tripFilter),
+                isSelected = selectedInfoTile == null && tileData.isSelected(tripFilter),
             )
         }
-        if (showPredictionsNotYetAvailable) {
+        for (tileData in tileGroups.predicted) Tile(tileData)
+        if (tileGroups.showPredictionsNotYetAvailable) {
             PredictionsNotYetAvailableTile(
-                onTap = onTapPredictionsNotYetAvailable,
-                isSelected = predictionsNotYetAvailableSelected,
+                onTap = { selectInfoTile(InfoTileSelection.PredictionsNotYetAvailable) },
+                isSelected = selectedInfoTile == InfoTileSelection.PredictionsNotYetAvailable,
+            )
+        }
+        for (tileData in tileGroups.trailing) Tile(tileData, isLastTrip = true)
+        for (branch in tileGroups.serviceGaps) {
+            val selection = InfoTileSelection.ServiceGap(branch)
+            ServiceGapTile(
+                branch,
+                onTap = { selectInfoTile(selection) },
+                isSelected = selectedInfoTile == selection,
             )
         }
     }

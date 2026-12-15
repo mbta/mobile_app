@@ -33,34 +33,9 @@ import com.mbta.tid.mbta_app.android.component.RoutePill
 import com.mbta.tid.mbta_app.android.component.RoutePillType
 import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.contrast
-import com.mbta.tid.mbta_app.model.Line
 import com.mbta.tid.mbta_app.model.LineOrRoute
-import com.mbta.tid.mbta_app.model.Route
 import com.mbta.tid.mbta_app.model.RouteStopFilter
-import com.mbta.tid.mbta_app.model.response.GlobalResponse
-
-sealed interface PillFilter {
-    val id: LineOrRoute.Id
-
-    data class ByRoute(val route: Route, val line: Line?) : PillFilter {
-        override val id: Route.Id
-            get() = route.id
-    }
-
-    data class ByLine(val line: Line) : PillFilter {
-        override val id: Line.Id
-            get() = line.id
-    }
-
-    companion object {
-        fun from(lineOrRoute: LineOrRoute, global: GlobalResponse?): PillFilter =
-            when (lineOrRoute) {
-                is LineOrRoute.Line -> ByLine(lineOrRoute.line)
-                is LineOrRoute.Route ->
-                    ByRoute(lineOrRoute.route, global?.getLine(lineOrRoute.route.lineId))
-            }
-    }
-}
+import com.mbta.tid.mbta_app.model.stopOverviewPage.PillFilter
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -68,7 +43,7 @@ fun StopOverviewFilterPills(
     servedRoutes: List<PillFilter>,
     filter: RouteStopFilter? = null,
     onTapRoutePill: (PillFilter) -> Unit,
-    onClearFilter: () -> Unit,
+    onClearFilter: (() -> Unit)?,
     multiSelection: Set<LineOrRoute.Id>? = null,
 ) {
     val selectedIds = multiSelection ?: setOfNotNull(filter?.routeId)
@@ -136,7 +111,7 @@ fun StopOverviewFilterPills(
             }
         }
 
-        if (selectedIds.isNotEmpty()) {
+        if (selectedIds.isNotEmpty() && onClearFilter != null) {
             Button(
                 modifier = Modifier.align(Alignment.CenterEnd),
                 onClick = onClearFilter,

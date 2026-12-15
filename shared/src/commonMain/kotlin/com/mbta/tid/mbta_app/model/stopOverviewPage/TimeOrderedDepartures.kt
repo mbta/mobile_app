@@ -127,6 +127,19 @@ public data class TimeOrderedDepartures(
             )
         }
 
+        /** Convenience for testing */
+        public fun empty(): TimeOrderedDepartures {
+            return TimeOrderedDepartures(emptyList(), emptyList(), emptyList(), emptySet(), false)
+        }
+
+        public fun toggledRouteFilter(
+            departures: TimeOrderedDepartures,
+            pillFilter: PillFilter,
+        ): Set<LineOrRoute.Id> =
+            if (pillFilter.id in departures.selectedRouteIds)
+                departures.selectedRouteIds - pillFilter.id
+            else departures.selectedRouteIds + pillFilter.id
+
         /**
          * Some trips (mostly commuter rail) are scheduled under multiple routes, so they appear in
          * the leaves for each of those routes. Only show them once, preferring the trip's own

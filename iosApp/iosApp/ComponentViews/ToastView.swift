@@ -86,6 +86,22 @@ struct ToastView: View {
             .withRoundedBorder(radius: 80, color: Color.haloContrast, width: 2)
             .padding(.trailing, 16)
 
+        case let .buttonWithClose(action):
+            let kind: ActionButton.Kind = switch action.button {
+            case .favoriteStar: .favorite
+            }
+            ActionButton(
+                kind: kind,
+                circleColor: Color.contrast,
+                iconColor: Color.textContrast
+            ) {
+                action.onAction()
+                onDismiss()
+            }
+            .overlay(Circle().stroke(Color.haloContrast, lineWidth: 2).frame(width: 34, height: 34))
+            .padding(.trailing, 8)
+            closeButton(action: action.onClose)
+
         default: EmptyView()
         }
     }

@@ -11,6 +11,8 @@
     add more favorites when other favorites have already been added. -->
     <string name="add_favorite_stops">新增常用站點</string>
     <string name="add_favorite_title">加入收藏</string>
+    <string name="add_this_stop_to_favorites">要將此站點加入收藏嗎？</string>
+    <string name="add_to_favorites">加入收藏</string>
     <string name="additional_service">加開班次服務</string>
     <string name="additional_service_sentence_case">加開班次服務</string>
     <plurals name="affected_stops">
@@ -20,6 +22,7 @@
     <string name="alert_details">警報詳情</string>
     <string name="alert_elevator_header">電梯關閉（%1$s）</string>
     <string name="alert_ended">警示已解除</string>
+    <string name="alert_parking_header">停車場關閉（%1$s）</string>
     <string name="alert_summary">&lt;b&gt;%1$s&lt;/b&gt;%2$s%3$s%4$s</string>
     <string name="alert_summary_location_successive">"從 &lt;b&gt;%1$s&lt;/b&gt; 至 &lt;b&gt;%2$s&lt;/b&gt;"</string>
     <string name="alert_summary_timeframe_this_week">"直至%1$s"</string>
@@ -76,6 +79,7 @@
     <string name="crowding_car_description">第 %1$s 車（共 %2$s 車）%3$s</string>
     <string name="crowding_crowded">擁擠</string>
     <string name="crowding_diagram">列車擁擠度示意圖</string>
+    <string name="crowding_not_accepting_passengers">不載客</string>
     <string name="crowding_not_crowded">不擁擠</string>
     <string name="crowding_some_crowding">稍微擁擠</string>
     <string name="crowding_unknown">擁擠程度不明</string>
@@ -296,6 +300,7 @@
     <string name="outbound">往市郊</string>
     <string name="parade">遊行活動</string>
     <string name="parade_lowercase">遊行活動</string>
+    <string name="parking_alerts">停車場警示</string>
     <string name="parking_closed">停車場已關閉</string>
     <string name="parking_closure">停車場關閉</string>
     <string name="parking_issue">停車問題</string>

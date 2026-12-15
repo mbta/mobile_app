@@ -6,6 +6,7 @@ public enum class AlertCardSpec {
     Delay,
     Downstream,
     Elevator,
+    Parking,
     Takeover,
     Basic,
 }
@@ -35,6 +36,8 @@ public data class DisplayAlert(val alert: Alert, val isDownstream: Boolean = fal
             AlertCardSpec.Delay
         } else if (alert.effect == Alert.Effect.ElevatorClosure) {
             AlertCardSpec.Elevator
+        } else if (alert.intrinsicSignificance == AlertSignificance.Parking) {
+            AlertCardSpec.Parking
         } else {
             AlertCardSpec.Basic
         }

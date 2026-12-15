@@ -92,6 +92,14 @@ struct MorePage: View {
                                                 locale: NSLocalizedString("key/current_locale", comment: "")
                                             )
                                         }
+                                    case .parkingAlerts:
+                                        if let fcmInstallationId = fcmInstallationIdContainer.installationId {
+                                            viewModel.updateParking(
+                                                fcmInstallationId: fcmInstallationId,
+                                                includeParking: newValue,
+                                                locale: NSLocalizedString("key/current_locale", comment: "")
+                                            )
+                                        }
                                     case .devDebugMode, .hideMaps, .searchRouteResults, .timeOrderedDepartures:
                                         break
                                     }

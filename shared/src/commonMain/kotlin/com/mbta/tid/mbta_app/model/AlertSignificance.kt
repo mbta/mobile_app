@@ -10,6 +10,11 @@ public enum class AlertSignificance : Comparable<AlertSignificance> {
      * May be shown in nearby transit, stop overview, and route stop if enabled, but not called out
      * as ahead.
      */
+    Parking,
+    /**
+     * May be shown in nearby transit, stop overview, and route stop if enabled, but not called out
+     * as ahead.
+     */
     Accessibility,
     /**
      * Shown in nearby transit alongside predictions. Shown in stop overview and route stop. Called

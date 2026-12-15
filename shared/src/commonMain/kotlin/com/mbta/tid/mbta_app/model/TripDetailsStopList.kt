@@ -39,6 +39,7 @@ constructor(val trip: Trip, val stops: List<Entry>, val startTerminalEntry: Entr
         val elevatorAlerts: List<Alert> = emptyList(),
         // A track change  which is active at the scheduled time of this entry
         val trackChange: TrackChange? = null,
+        val isLastTrip: Boolean = false,
     ) {
         val trackNumber: Track? =
             if (trackChange != null) Track.TrackChange(trackChange)
@@ -85,8 +86,13 @@ constructor(val trip: Trip, val stops: List<Entry>, val startTerminalEntry: Entr
 
             return UpcomingFormat.Some(
                 UpcomingTrip(trip, schedule, prediction, predictionStop, vehicle, disruption?.alert)
-                    .format(now, route, TripInstantDisplay.Context.TripDetails, false)
-                    ?: return null,
+                    .format(
+                        now,
+                        route.type,
+                        TripInstantDisplay.Context.TripDetails,
+                        route.hidesScheduledTimes && !isLastTrip,
+                        false,
+                    ) ?: return null,
                 warningAlert = null,
             )
         }
@@ -226,6 +232,7 @@ constructor(val trip: Trip, val stops: List<Entry>, val startTerminalEntry: Entr
             vehicle: Vehicle?,
             alertsData: AlertsStreamDataResponse?,
             globalData: GlobalResponse,
+            isLastTrip: Boolean,
         ): TripDetailsStopList? =
             withContext(Dispatchers.Default) {
                 if (alertsData == null) return@withContext null
@@ -308,6 +315,7 @@ constructor(val trip: Trip, val stops: List<Entry>, val startTerminalEntry: Entr
                                 parentAndChildStopIds,
                                 globalData,
                             ),
+                        isLastTrip = isLastTrip,
                     )
                 }
 

@@ -21,6 +21,7 @@ import com.mbta.tid.mbta_app.model.RouteType
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
 import com.mbta.tid.mbta_app.model.UpcomingTrip
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
+import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
 import com.mbta.tid.mbta_app.repositories.MockSettingsRepository
 import com.mbta.tid.mbta_app.repositories.Settings
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
@@ -149,6 +150,7 @@ class StopOverviewViewTest {
                                 now,
                             ),
                         ),
+                        TimeOrderedDepartures.empty(),
                     ),
                 ),
             )
@@ -162,8 +164,9 @@ class StopOverviewViewTest {
                 now = now,
                 isFavorite = { false },
                 navCallbacks = NavigationCallbacks.empty,
-                updateRouteStopFilter = filterState::value::set,
-                updatePageFilters = {},
+                updatePageFilters = { rspFilters ->
+                    filterState.value = rspFilters.routeStopFilter
+                },
                 openModal = {},
                 errorBannerViewModel = koinInject(),
             )
@@ -223,6 +226,7 @@ class StopOverviewViewTest {
                                 now,
                             ),
                         ),
+                        TimeOrderedDepartures.empty(),
                     ),
                 ),
             )
@@ -236,8 +240,9 @@ class StopOverviewViewTest {
                 now = now,
                 isFavorite = { false },
                 navCallbacks = NavigationCallbacks.empty,
-                updateRouteStopFilter = filterState::value::set,
-                updatePageFilters = {},
+                updatePageFilters = { rspFilters ->
+                    filterState.value = rspFilters.routeStopFilter
+                },
                 openModal = {},
                 errorBannerViewModel = koinInject(),
             )

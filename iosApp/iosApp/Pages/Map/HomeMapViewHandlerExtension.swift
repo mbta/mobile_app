@@ -139,7 +139,8 @@ extension HomeMapView {
             tripId: tripId,
             vehicleId: vehicle.id,
             stopSequence: stopSequence,
-            selectionLock: true
+            selectionLock: true,
+            isLastTrip: tripFilter?.isLastTrip ?? false,
         )
         navManager.pushNavEntry(.tripDetails(filter: .init(
             tripId: tripId,
@@ -147,7 +148,8 @@ extension HomeMapView {
             routeId: routeId,
             directionId: routeStopFilter.directionId,
             stopId: stopId,
-            stopSequence: stopSequence
+            stopSequence: stopSequence,
+            isLastTrip: false,
         )))
     }
 }

@@ -37,6 +37,7 @@ struct ContentView: View {
     @EnvironmentObject var settingsCache: SettingsCache
     var hideMaps: Bool { settingsCache.get(.hideMaps) }
     var includeAccessibility: Bool { settingsCache.get(.stationAccessibility) }
+    var includeParking: Bool { settingsCache.get(.parkingAlerts) }
 
     @State var transition: AnyTransition = .asymmetric(insertion: .push(from: .bottom), removal: .opacity)
     let analytics: Analytics = AnalyticsProvider.shared
@@ -94,6 +95,7 @@ struct ContentView: View {
             analytics.recordSession(voiceOver: voiceOver)
             analytics.recordSession(hideMaps: hideMaps)
             analytics.recordSession(stationAccessibility: includeAccessibility)
+            analytics.recordSession(parkingAlerts: includeParking)
             updateTabBarVisibility()
 
             if let screen = navManager.navigationStack.lastSafe().analyticsScreen {
@@ -160,6 +162,9 @@ struct ContentView: View {
         }
         .onChange(of: includeAccessibility) { includeAccessibility in
             analytics.recordSession(stationAccessibility: includeAccessibility)
+        }
+        .onChange(of: includeParking) { includeParking in
+            analytics.recordSession(parkingAlerts: includeParking)
         }
         .onChange(of: contentVM.featurePromosPending) { promos in
             if let promos, promos.contains(where: { $0 == .enhancedFavorites }) {

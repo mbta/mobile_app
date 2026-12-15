@@ -12,6 +12,7 @@ public enum class SharedString {
     MTicketApp,
     Notifications,
     NotificationPresetWindows,
+    ParkingAlerts,
     PrivacyPolicy,
     ResourcesSection,
     RouteSearch,

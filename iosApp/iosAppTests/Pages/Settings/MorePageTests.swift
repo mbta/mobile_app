@@ -74,7 +74,8 @@ final class MorePageTests: XCTestCase {
                 XCTAssertTrue(accessibility.boolValue)
                 XCTAssertEqual("en", locale)
                 updateExp.fulfill()
-            }
+            },
+            onUpdateParking: { _, _, _ in }
         )
         loadKoinMocks(repositories: mockRepos)
 

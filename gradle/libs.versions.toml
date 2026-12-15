@@ -1,7 +1,7 @@
 [versions]
 accompanist = "0.37.3"
 # changelog: https://developer.android.com/jetpack/androidx/releases/compose-material3
-android-material3 = "1.4.0"
+android-material3 = "1.5.0"
 # changelog: https://developer.android.com/jetpack/androidx/releases/activity
 androidx-activityCompose = "1.13.0"
 # changelog: https://developer.android.com/jetpack/androidx/releases/test
@@ -42,7 +42,7 @@ kotlinxSerializationCompatibleWithGradleEmbeddedKotlin = "1.13.0"
 ktor = "3.6.2"
 lottieCompose = "6.7.1"
 # changelog: https://github.com/mapbox/mapbox-maps-android/blob/main/CHANGELOG.md
-mapbox = "11.23.0"
+mapbox = "11.36.0"
 mapboxTurf = "7.10.0"
 mokkery = "3.6.0"
 molecule = "2.2.0"
@@ -54,7 +54,7 @@ sentry-kmp = "0.27.0"
 skie = "0.10.16"
 spatialk = "0.8.0"
 # changelog: https://github.com/diffplug/spotless/blob/main/plugin-gradle/CHANGES.md
-spotless = "8.11.0"
+spotless = "8.12.0"
 turbine = "1.2.1"
 testLogger = "4.0.0"
 

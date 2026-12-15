@@ -87,7 +87,7 @@ packages:
     exactVersion: 6.0.1
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
-    exactVersion: 12.19.3
+    exactVersion: 13.2.0
   Inject:
     url: https://github.com/krzysztofzablocki/Inject.git
     exactVersion: 1.6.0
@@ -96,7 +96,7 @@ packages:
     exactVersion: 4.6.1
   MapboxMaps:
     url: https://github.com/mapbox/mapbox-maps-ios.git
-    exactVersion: 11.31.1
+    exactVersion: 11.36.0
   Reachability:
     url: https://github.com/ashleymills/Reachability.swift
     exactVersion: 5.2.4
@@ -105,7 +105,7 @@ packages:
     exactVersion: 8.58.2
   swift-collections:
     url: https://github.com/apple/swift-collections.git
-    exactVersion: 1.7.6
+    exactVersion: 1.7.7
   SwiftPhoenixClient:
     url: https://github.com/davidstump/SwiftPhoenixClient
     exactVersion: 5.3.5
@@ -205,6 +205,15 @@ targets:
               export JAVA_HOME
           fi
           ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+
+
+          # https://slack-chats.kotlinlang.org/t/16647904/hello-we-re-facing-an-issue-where-code-completion-and-symbol?_gl=1*1pyukh3*_gcl_au*MTIwNzAxNDA0NS4xNzk1NTU1MzY2*FPAU*MjEyNzU5MDExMS4xNzkyNDQyODU5*_ga*MTgxNzM1NjQyMy4xNzc2OTg4MTkx*_ga_9J976DJZ68*czE3OTYzOTMxNTkkbzM5JGcxJHQxNzk2MzkzNTI3JGo2MCRsMCRoMA..
+            DERIVED_DATA_DIR=$(echo "${TARGET_BUILD_DIR}" | awk -F'/Build/' '{print $1}')
+
+            INDEXER_DATA_DIR=${DERIVED_DATA_DIR}/Index.noindex/Build/Products/Debug-$PLATFORM_NAME
+            mkdir -p $INDEXER_DATA_DIR
+            cp -R "shared/build/xcode-frameworks/$CONFIGURATION/$SDK_NAME/"* "${INDEXER_DATA_DIR}"
+
         basedOnDependencyAnalysis: false
       - name: Automatic Injection Code
         script: |

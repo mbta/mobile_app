@@ -22,6 +22,14 @@ internal constructor(
 )
 
 @Serializable
+public data class UpdateParkingRequest
+internal constructor(
+    @SerialName("fcm_installation_id") val fcmInstallationId: String,
+    @SerialName("include_parking") val includeParking: Boolean,
+    val locale: String?,
+)
+
+@Serializable
 public data class WindowRequest
 internal constructor(
     @SerialName("start_time") val startTime: LocalTime,
@@ -36,12 +44,14 @@ internal constructor(
     @SerialName("stop_id") val stopId: String,
     @SerialName("direction_id") val directionId: Int,
     @SerialName("include_accessibility") val includeAccessibility: Boolean,
+    @SerialName("include_parking") val includeParking: Boolean,
     val windows: List<WindowRequest>,
 ) {
     public companion object {
         public fun fromFavorites(
             favorites: Map<RouteStopDirection, FavoriteSettings>,
-            includeAccessibility: Boolean = false,
+            includeAccessibility: Boolean,
+            includeParking: Boolean,
         ): List<SubscriptionRequest> {
             val enabled = favorites.filter { it.value.notifications.enabled }
             return enabled.map { (rsd, settings) ->
@@ -58,6 +68,7 @@ internal constructor(
                     stopId = rsd.stop,
                     directionId = rsd.direction,
                     includeAccessibility = includeAccessibility,
+                    includeParking = includeParking,
                     windows = windows,
                 )
             }

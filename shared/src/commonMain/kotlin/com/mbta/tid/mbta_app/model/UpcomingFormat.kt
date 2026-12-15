@@ -15,6 +15,10 @@ public sealed class UpcomingFormat {
 
         public data object PredictionsUnavailable : NoTripsFormat()
 
+        /** Whether service has ended for the day or hasn't started yet. */
+        internal val isServiceGap: Boolean
+            get() = this is SubwayEarlyMorning || this is ServiceEndedToday
+
         internal companion object {
             /**
              * Determine the appropriate NoTripsFormat to show. Only for use in situations where it
@@ -40,11 +44,11 @@ public sealed class UpcomingFormat {
                 }
 
                 return when {
-                    !hasSchedulesToday -> NoSchedulesToday
                     hasUpcomingTrips ->
                         // there are trips in the future but we're not showing them (maybe because
                         // we're on the subway and we have schedules but can't get predictions)
                         PredictionsUnavailable
+                    !hasSchedulesToday -> NoSchedulesToday
                     else ->
                         // if there were schedules but there are no trips in the future, service is
                         // over

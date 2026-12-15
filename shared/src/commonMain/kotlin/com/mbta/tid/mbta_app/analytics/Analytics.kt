@@ -1,6 +1,7 @@
 package com.mbta.tid.mbta_app.analytics
 
 import co.touchlab.skie.configuration.annotations.DefaultArgumentInterop
+import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.FavoriteSettings
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.Route
@@ -112,6 +113,12 @@ public abstract class Analytics {
 
     @OptIn(ExperimentalObjCName::class)
     @ObjCName(swiftName = "recordSession")
+    public fun recordSessionParkingAlerts(parkingAlerts: Boolean) {
+        setUserProperty("parking_alerts_on", parkingAlerts.toString())
+    }
+
+    @OptIn(ExperimentalObjCName::class)
+    @ObjCName(swiftName = "recordSession")
     public fun recordSessionHideMaps(hideMaps: Boolean) {
         setUserProperty("hide_maps_on", hideMaps.toString())
     }
@@ -124,6 +131,18 @@ public abstract class Analytics {
 
     public fun refetchedNearbyTransit() {
         logEvent("refetched_nearby_transit")
+    }
+
+    public fun suggestFavoriteShown() {
+        logEvent("suggest_favorite_shown")
+    }
+
+    public fun suggestFavoriteConfirmed() {
+        logEvent("suggest_favorite_confirmed")
+    }
+
+    public fun suggestFavoriteDismissed() {
+        logEvent("suggest_favorite_dismissed")
     }
 
     public fun tappedAffectedStops(routeId: LineOrRoute.Id?, stopId: String, alertId: String) {
@@ -215,8 +234,17 @@ public abstract class Analytics {
         logEvent("tapped_on_stop", "stop_id" to stopId)
     }
 
-    public fun tappedRouteFilter(routeId: LineOrRoute.Id, stopId: String) {
-        logEvent("tapped_route_filter", "route_id" to routeId.idText, "stop_id" to stopId)
+    public fun tappedRouteFilter(
+        routeId: LineOrRoute.Id,
+        stopId: String,
+        groupingMode: DepartureGroupingMode,
+    ) {
+        logEvent(
+            "tapped_route_filter",
+            "route_id" to routeId.idText,
+            "stop_id" to stopId,
+            "grouping_mode" to groupingMode.name,
+        )
     }
 
     public fun tappedRouteFilterLegacy(routeId: String, stopId: String) {

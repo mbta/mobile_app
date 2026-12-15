@@ -11,6 +11,8 @@
     add more favorites when other favorites have already been added. -->
     <string name="add_favorite_stops">Thêm điểm dừng yêu thích</string>
     <string name="add_favorite_title">Thêm mục Yêu thích</string>
+    <string name="add_this_stop_to_favorites">Thêm điểm dừng này vào mục Yêu thích?</string>
+    <string name="add_to_favorites">Thêm vào mục yêu thích</string>
     <string name="additional_service">Dịch vụ Bổ sung</string>
     <string name="additional_service_sentence_case">Dịch vụ bổ sung</string>
     <plurals name="affected_stops">
@@ -20,6 +22,7 @@
     <string name="alert_details">Chi tiết Cảnh báo</string>
     <string name="alert_elevator_header">Thang máy ngừng hoạt động (%1$s)</string>
     <string name="alert_ended">Cảnh báo không còn hiệu lực</string>
+    <string name="alert_parking_header">Bãi đậu xe đóng cửa (%1$s)</string>
     <string name="alert_summary">&lt;b&gt;%1$s&lt;/b&gt;%2$s%3$s%4$s</string>
     <string name="alert_summary_location_successive">" từ &lt;b&gt;%1$s&lt;/b&gt; đến &lt;b&gt;%2$s&lt;/b&gt;"</string>
     <string name="alert_summary_timeframe_this_week">" đến %1$s"</string>
@@ -76,6 +79,7 @@
     <string name="crowding_car_description">Toa %1$s trên %2$s, %3$s</string>
     <string name="crowding_crowded">Đông đúc</string>
     <string name="crowding_diagram">Sơ đồ tình trạng đông đúc trên tàu</string>
+    <string name="crowding_not_accepting_passengers">Không đón khách</string>
     <string name="crowding_not_crowded">Không đông đúc</string>
     <string name="crowding_some_crowding">Hơi đông đúc</string>
     <string name="crowding_unknown">Tình trạng đông đúc chưa rõ</string>
@@ -296,6 +300,7 @@
     <string name="outbound">Đi</string>
     <string name="parade">Cuộc diễu hành</string>
     <string name="parade_lowercase">cuộc diễu hành</string>
+    <string name="parking_alerts">Cảnh báo về bãi đậu xe</string>
     <string name="parking_closed">Bãi đậu xe đóng cửa</string>
     <string name="parking_closure">Bãi đậu xe Đóng cửa</string>
     <string name="parking_issue">Vấn đề về Đậu xe</string>

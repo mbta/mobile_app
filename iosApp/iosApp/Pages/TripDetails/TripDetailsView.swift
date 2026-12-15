@@ -75,6 +75,7 @@ struct TripDetailsView: View {
                 directionId: trip.directionId,
                 stopId: dataFilter.stopId,
                 stopSequence: dataFilter.stopSequence,
+                isLastTrip: dataFilter.isLastTrip,
             )))
         }
     }
@@ -260,7 +261,13 @@ struct TripDetailsView: View {
             .init(
                 stopId: "",
                 routeStopFilter: .init(routeId: Route.Id(""), directionId: 0),
-                tripFilter: .init(tripId: "", vehicleId: nil, stopSequence: nil, selectionLock: false)
+                tripFilter: .init(
+                    tripId: "",
+                    vehicleId: nil,
+                    stopSequence: nil,
+                    selectionLock: false,
+                    isLastTrip: false
+                )
             ),
             placeholderInfo.trip,
             false,

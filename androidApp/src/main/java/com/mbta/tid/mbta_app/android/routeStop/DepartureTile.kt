@@ -54,6 +54,7 @@ import com.mbta.tid.mbta_app.android.component.TrackChangePillType
 import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.fromHex
 import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
+import com.mbta.tid.mbta_app.model.LeafFormat
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.RouteType
 import com.mbta.tid.mbta_app.model.TrackChange
@@ -168,6 +169,33 @@ fun PredictionsNotYetAvailableTile(
                     Modifier.offset { IntOffset(-2, iconOffset.roundToPx()) }.size(iconDiameter),
                 tint = textColor.copy(alpha = 0.5f),
             )
+        }
+    }
+}
+
+/**
+ * Shown after the last trip tiles for a branch whose service has ended for the day or hasn't
+ * started yet. Tapping it shows the service ended or good morning card for that branch.
+ */
+@Composable
+fun ServiceGapTile(
+    branch: LeafFormat.Branched.BranchRow,
+    onTap: () -> Unit,
+    isSelected: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    DepartureTileContainer(
+        onTap,
+        stringResource(R.string.displays_more_info),
+        modifier,
+        isSelected,
+    ) {
+        Text(branch.headsign, textAlign = TextAlign.Start, style = Typography.footnoteSemibold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            branch.route?.let {
+                Box(Modifier.padding(end = 8.dp)) { RoutePill(it, type = RoutePillType.Flex) }
+            }
+            TripStatus(predictions = branch.format)
         }
     }
 }

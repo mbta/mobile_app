@@ -131,6 +131,10 @@ struct TripHeaderCard: View {
     @ViewBuilder private var carLevelCrowding: some View {
         switch spec {
         case let .vehicle(vehicle, _, _, atTerminal):
+            let onlyHasNotAcceptingPassengers = vehicle.carriages?
+                .allSatisfy { $0.occupancyStatus == .noDataAvailable || $0.occupancyStatus == .notAcceptingPassengers
+                } ??
+                false
             if vehicle.hasCarLevelCrowding, !atTerminal {
                 HStack(spacing: 1) {
                     Image(.crowdingVehicleFrontIcon)
@@ -142,26 +146,33 @@ struct TripHeaderCard: View {
                         .accessibilityHeading(.h5)
                         .accessibilityAddTraits(.isHeader)
                     ForEach(Array((vehicle.carriages ?? []).enumerated()), id: \.offset) { index, carriage in
-                        let weebleIcon: ImageResource = switch carriage.occupancyStatus.crowdingLevel {
+                        let weebleIcon: ImageResource? = switch carriage.occupancyStatus.crowdingLevel {
                         case .notCrowded: .crowdingCarNotCrowded
                         case .someCrowding: .crowdingCarSomeCrowding
                         case .crowded: .crowdingCarCrowded
-                        case nil: .crowdingCarUnknown
+                        case .notAcceptingPassengers: .crowdingCarNotAcceptingPassengers
+                        case nil: onlyHasNotAcceptingPassengers ? nil : .crowdingCarUnknown
                         }
                         let background = carLevelBackground(
                             crowding: carriage.occupancyStatus.crowdingLevel,
                             routeColor: routeAccents.color
                         )
-                        Image(weebleIcon)
-                            .foregroundStyle(routeAccents.textColor)
-                            .frame(height: 18)
-                            .frame(maxWidth: .infinity)
-                            .background { background.clipShape(RoundedRectangle(cornerRadius: 2)) }
-                            .accessibilityLabel(Text(
-                                "Car \(index + 1) of \((vehicle.carriages ?? []).count), \(crowdingText(carriage.occupancyStatus.crowdingLevel))",
-                                comment: "Screen reader text for a car within a train and its crowding level, ex. “Car 2 of 6, some crowding”"
-                            ))
-                            .accessibilityRemoveTraits(.isImage)
+                        if let weebleIcon {
+                            Image(weebleIcon)
+                                .foregroundStyle(routeAccents.textColor)
+                                .frame(height: 18)
+                                .frame(maxWidth: .infinity)
+                                .background { background.clipShape(RoundedRectangle(cornerRadius: 2)) }
+                                .accessibilityLabel(Text(
+                                    "Car \(index + 1) of \((vehicle.carriages ?? []).count), \(crowdingText(carriage.occupancyStatus.crowdingLevel))",
+                                    comment: "Screen reader text for a car within a train and its crowding level, ex. “Car 2 of 6, some crowding”"
+                                ))
+                                .accessibilityRemoveTraits(.isImage)
+                        } else {
+                            background.clipShape(RoundedRectangle(cornerRadius: 2))
+                                .frame(height: 18)
+                                .frame(maxWidth: .infinity)
+                        }
                     }
                 }
                 .accessibilityElement(children: .contain)
@@ -182,6 +193,7 @@ struct TripHeaderCard: View {
             case .crowded:
                 routeColor
                 routeColor.blendMode(.multiply)
+            case .notAcceptingPassengers: Color.deemphasized
             }
         }
     }
@@ -191,13 +203,16 @@ struct TripHeaderCard: View {
         case let .vehicle(vehicle, _, _, atTerminal):
             if let crowding = vehicle.occupancyStatus.crowdingLevel, !vehicle.hasCarLevelCrowding, !atTerminal {
                 HStack(alignment: .center, spacing: 8) {
-                    let crowdingImage: ImageResource = switch crowding {
+                    let crowdingImage: ImageResource? = switch crowding {
                     case .crowded: .crowdingBusCrowded
                     case .notCrowded: .crowdingBusNotCrowded
                     case .someCrowding: .crowdingBusSomeCrowding
+                    case .notAcceptingPassengers: nil
                     }
-                    Image(crowdingImage).resizable().frame(width: 16, height: 12, alignment: .center).scaledToFit()
-                    Text(crowdingText(crowding)).font(.footnote).foregroundStyle(Color.deemphasized)
+                    if let crowdingImage {
+                        Image(crowdingImage).resizable().frame(width: 16, height: 12, alignment: .center).scaledToFit()
+                        Text(crowdingText(crowding)).font(.footnote).foregroundStyle(Color.deemphasized)
+                    }
                 }
             }
         default: EmptyView()
@@ -217,6 +232,10 @@ struct TripHeaderCard: View {
         case .someCrowding: NSLocalizedString(
                 "Some crowding",
                 comment: "Text for a moderate crowding level, with some seats available"
+            )
+        case .notAcceptingPassengers: NSLocalizedString(
+                "Not accepting passengers",
+                comment: "Text for no crowding level because the car is not accepting passengers"
             )
         case nil: NSLocalizedString(
                 "Crowding unknown",
@@ -597,10 +616,16 @@ struct TripVehicleCard_Previews: PreviewProvider {
     let objects = TestData.clone()
     let ol = objects.getRoute(id: "Orange")
     let rl = objects.getRoute(id: "Red")
+    let bl = objects.route {
+        $0.color = "003DA5"
+        $0.textColor = "FFFFFF"
+    }
     let olTrip = objects.trip { $0.routeId = ol.id.idText }
     let rlTrip = objects.trip { $0.routeId = rl.id.idText }
+    let blTrip = objects.trip { $0.routeId = bl.id.idText }
     let backBay = objects.getStop(id: "place-bbsta")
     let kendallMIT = objects.getStop(id: "place-knncl")
+    let orientHeights = objects.stop { $0.name = "Orient Heights" }
     let olVehicle = objects.vehicle { vehicle in
         vehicle.carriage { $0.occupancyStatus = .manySeatsAvailable }
         vehicle.carriage { $0.occupancyStatus = .fewSeatsAvailable }
@@ -622,6 +647,28 @@ struct TripVehicleCard_Previews: PreviewProvider {
         vehicle.stopId = kendallMIT.id
         vehicle.tripId = rlTrip.id
     }
+    let rlVehicleNoPassengers = objects.vehicle { vehicle in
+        vehicle.carriage { $0.occupancyStatus = .manySeatsAvailable }
+        vehicle.carriage { $0.occupancyStatus = .fewSeatsAvailable }
+        vehicle.carriage { $0.occupancyStatus = .standingRoomOnly }
+        vehicle.carriage { $0.occupancyStatus = .fewSeatsAvailable }
+        vehicle.carriage { $0.occupancyStatus = .notAcceptingPassengers }
+        vehicle.carriage { $0.occupancyStatus = .fewSeatsAvailable }
+        vehicle.currentStatus = .incomingAt
+        vehicle.stopId = kendallMIT.id
+        vehicle.tripId = rlTrip.id
+    }
+    let blVehicle = objects.vehicle { vehicle in
+        vehicle.carriage { _ in }
+        vehicle.carriage { _ in }
+        vehicle.carriage { _ in }
+        vehicle.carriage { _ in }
+        vehicle.carriage { $0.occupancyStatus = .notAcceptingPassengers }
+        vehicle.carriage { _ in }
+        vehicle.currentStatus = .incomingAt
+        vehicle.stopId = orientHeights.id
+        vehicle.tripId = blTrip.id
+    }
     let olEntry = TripDetailsStopList.Entry(
         stop: backBay,
         stopSequence: 0,
@@ -639,6 +686,15 @@ struct TripVehicleCard_Previews: PreviewProvider {
         prediction: objects.prediction { $0.departureTime = .now().plus(minutes: 3) },
         vehicle: rlVehicle,
         routes: [rl]
+    )
+    let blEntry = TripDetailsStopList.Entry(
+        stop: orientHeights,
+        stopSequence: 0,
+        disruption: nil,
+        schedule: nil,
+        prediction: objects.prediction { $0.departureTime = .now().plus(minutes: 3) },
+        vehicle: blVehicle,
+        routes: [bl]
     )
 
     VStack {
@@ -658,6 +714,26 @@ struct TripVehicleCard_Previews: PreviewProvider {
             targeted: false,
             route: rl,
             routeAccents: .init(route: rl),
+            onTap: nil,
+            now: .now(),
+            onFollowTrip: {}
+        )
+        TripHeaderCard(
+            spec: .vehicle(rlVehicleNoPassengers, kendallMIT, rlEntry, false),
+            trip: rlTrip,
+            targeted: false,
+            route: rl,
+            routeAccents: .init(route: rl),
+            onTap: nil,
+            now: .now(),
+            onFollowTrip: {}
+        )
+        TripHeaderCard(
+            spec: .vehicle(blVehicle, orientHeights, blEntry, false),
+            trip: blTrip,
+            targeted: false,
+            route: bl,
+            routeAccents: .init(route: bl),
             onTap: nil,
             now: .now(),
             onFollowTrip: {}

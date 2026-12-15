@@ -15,8 +15,152 @@ import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.datetime.Month
 
 class UpcomingTripTest {
+    class NoTripsFormatTest {
+        private val objects = ObjectCollectionBuilder()
+
+        @Test
+        fun `subway early morning`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 4, 0)
+            val serviceStart = now + 30.minutes
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.SubwayEarlyMorning(serviceStart),
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    emptyList(),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = serviceStart,
+                ),
+            )
+        }
+
+        @Test
+        fun `no subway early morning before 3 30`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 3, 29)
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    emptyList(),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = now + 30.minutes,
+                ),
+            )
+        }
+
+        @Test
+        fun `no subway early morning after service starts`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 4, 0)
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    emptyList(),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = now - 30.minutes,
+                ),
+            )
+        }
+
+        @Test
+        fun `future trip means predictions unavailable even without schedules today`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 12, 0)
+            val futureTrip =
+                UpcomingTrip(
+                    objects.trip {},
+                    schedule { departureTime = now + 10.minutes },
+                )
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.PredictionsUnavailable,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    listOf(futureTrip),
+                    hasSchedulesToday = false,
+                    now = now,
+                    subwayServiceStartTime = null,
+                ),
+            )
+        }
+
+        @Test
+        fun `cancelled future trip is not a future trip`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 12, 0)
+            val cancelledTrip =
+                UpcomingTrip(
+                    objects.trip {},
+                    schedule { departureTime = now + 10.minutes },
+                    prediction {
+                        scheduleRelationship = Prediction.ScheduleRelationship.Cancelled
+                    },
+                )
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    listOf(cancelledTrip),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = null,
+                ),
+            )
+        }
+
+        @Test
+        fun `past trip is not a future trip`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 12, 0)
+            val pastTrip =
+                UpcomingTrip(
+                    objects.trip {},
+                    schedule { departureTime = now - 10.minutes },
+                )
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    listOf(pastTrip),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = null,
+                ),
+            )
+        }
+
+        @Test
+        fun `no schedules today`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 12, 0)
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.NoSchedulesToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    emptyList(),
+                    hasSchedulesToday = false,
+                    now = now,
+                    subwayServiceStartTime = null,
+                ),
+            )
+        }
+
+        @Test
+        fun `service ended today`() {
+            val now = EasternTimeInstant(2026, Month.JUNE, 18, 23, 0)
+
+            assertEquals(
+                UpcomingFormat.NoTripsFormat.ServiceEndedToday,
+                UpcomingFormat.NoTripsFormat.fromUpcomingTrips(
+                    emptyList(),
+                    hasSchedulesToday = true,
+                    now = now,
+                    subwayServiceStartTime = null,
+                ),
+            )
+        }
+    }
+
     class DisplayTest {
         // trip details doesn't use UpcomingTrip
         private fun ParametricTest.anyContext() =
@@ -985,5 +1129,68 @@ class UpcomingTripTest {
         assertEquals(Route.Id("route1"), UpcomingTrip(trip, schedule = null, prediction).routeId)
         assertEquals(Route.Id("route2"), UpcomingTrip(trip, schedule, prediction = null).routeId)
         assertEquals(Route.Id("route1"), UpcomingTrip(trip, schedule, prediction).routeId)
+    }
+
+    private class ScheduledLastTripFixture {
+        val now = EasternTimeInstant.now()
+        val objects = ObjectCollectionBuilder()
+        val route = objects.route { type = RouteType.HEAVY_RAIL }
+
+        fun upcoming(minutes: Int, predicted: Boolean): UpcomingTrip {
+            val trip = objects.trip { routeId = route.id.idText }
+            val schedule = objects.schedule {
+                this.trip = trip
+                departureTime = now + minutes.minutes
+            }
+            val prediction =
+                if (predicted)
+                    objects.prediction {
+                        this.trip = trip
+                        departureTime = now + minutes.minutes
+                    }
+                else null
+            return objects.upcomingTrip(schedule, prediction)
+        }
+
+        fun lastTrips(trips: List<UpcomingTrip>, scheduledLastTripIds: Set<String>) =
+            trips
+                .withFormat(now, route, TripInstantDisplay.Context.RouteStop, scheduledLastTripIds)
+                .filter { it.format?.lastTrip == true }
+                .map { it.trip }
+    }
+
+    @Test
+    fun `withFormat shows the given scheduled last trips on routes that hide schedules`() {
+        val fixture = ScheduledLastTripFixture()
+        val predicted = fixture.upcoming(5, predicted = true)
+        val hidden = fixture.upcoming(20, predicted = false)
+        val last = fixture.upcoming(30, predicted = false)
+        val trips = listOf(predicted, hidden, last)
+
+        val shown =
+            trips
+                .withFormat(
+                    fixture.now,
+                    fixture.route,
+                    TripInstantDisplay.Context.RouteStop,
+                    setOf(last.id),
+                )
+                .filter { it.format != null }
+                .map { it.trip }
+        assertEquals(listOf(predicted, last), shown)
+        assertEquals(listOf(last), fixture.lastTrips(trips, setOf(last.id)))
+    }
+
+    @Test
+    fun `withFormat keeps the scheduled last trip flag when a later trip is hidden`() {
+        val fixture = ScheduledLastTripFixture()
+        val last = fixture.upcoming(30, predicted = false)
+        val trips =
+            listOf(
+                fixture.upcoming(5, predicted = true),
+                last,
+                fixture.upcoming(40, predicted = false),
+            )
+        assertEquals(listOf(last), fixture.lastTrips(trips, setOf(last.id)))
     }
 }

@@ -2,7 +2,6 @@ package com.mbta.tid.mbta_app.viewModel
 
 import app.cash.turbine.test
 import com.mbta.tid.mbta_app.analytics.MockAnalytics
-import com.mbta.tid.mbta_app.history.Visit
 import com.mbta.tid.mbta_app.history.VisitHistory
 import com.mbta.tid.mbta_app.model.LocationType
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
@@ -66,7 +65,7 @@ class SearchViewModelTest {
 
         val visitHistoryRepo =
             object : IVisitHistoryRepository {
-                val visitHistory = VisitHistory().apply { add(Visit.StopVisit(visitedStop.id)) }
+                val visitHistory = VisitHistory().apply { addStopOverview(visitedStop.id) }
 
                 override suspend fun getVisitHistory(): VisitHistory {
                     delay(10.milliseconds)
@@ -210,8 +209,8 @@ class SearchViewModelTest {
                 VisitHistoryUsecase(
                     MockVisitHistoryRepository(
                         VisitHistory().apply {
-                            add(Visit.StopVisit(stop.id))
-                            add(Visit.StopVisit(station.id))
+                            addStopOverview(stop.id)
+                            addStopOverview(station.id)
                         },
                     ),
                 ),

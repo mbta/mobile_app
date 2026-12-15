@@ -102,6 +102,10 @@ public class MoreViewModel(
                             label = SharedString.TimeOrderedDepartures,
                             settings = Settings.TimeOrderedDepartures,
                         ),
+                        MoreItem.Toggle(
+                            label = SharedString.ParkingAlerts,
+                            settings = Settings.ParkingAlerts,
+                        ),
                         MoreItem.Action(
                             label = SharedString.Crash,
                             action = {
@@ -151,6 +155,20 @@ public class MoreViewModel(
             subscriptionsRepository.updateAccessibility(
                 fcmInstallationId,
                 includeAccessibility,
+                locale,
+            )
+        }
+    }
+
+    public fun updateParking(
+        fcmInstallationId: String,
+        includeParking: Boolean,
+        locale: String,
+    ) {
+        CoroutineScope(coroutineDispatcher).launch {
+            subscriptionsRepository.updateParking(
+                fcmInstallationId,
+                includeParking,
                 locale,
             )
         }

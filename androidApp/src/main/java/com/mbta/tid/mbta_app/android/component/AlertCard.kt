@@ -148,7 +148,8 @@ fun AlertCard(
         val iconSize =
             when {
                 isPresenceOfWhalesAlert -> 32.dp
-                alertState == StopAlertState.AllClear || cardSpec == AlertCardSpec.Elevator -> 36.dp
+                alertState == StopAlertState.AllClear ||
+                    cardSpec in setOf(AlertCardSpec.Elevator, AlertCardSpec.Parking) -> 36.dp
                 else -> 20.dp
             }
         val omitAlertIconColor = isPresenceOfWhalesAlert || alertState == StopAlertState.Elevator

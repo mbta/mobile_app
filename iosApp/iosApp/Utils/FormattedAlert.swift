@@ -114,14 +114,39 @@ struct FormattedAlert: Equatable {
         return AttributedString.tryMarkdown(headerString)
     }
 
+    var parkingHeader: AttributedString {
+        let facilities = alert.informedEntity.compactMap { entity in
+            if let facilityId = entity.facility { alert.facilities?[facilityId] } else { nil }
+        }.filter { (facility: Facility) in facility.type == .parkingArea }
+        let headerString =
+            if let facility = Set(facilities).count == 1 ? facilities.first : nil,
+            let facilityName = facility.shortName {
+                String(format:
+                    NSLocalizedString(
+                        "Parking closure (%1$@)",
+                        comment: """
+                        Alert header for parking closure alerts, \
+                        the interpolated value is the short name field of the parking facility, \
+                        ex "Parking closure (Garage)"
+                        """
+                    ), facilityName)
+            } else if let header = alert.header {
+                header
+            } else {
+                effect
+            }
+        return AttributedString.tryMarkdown(headerString)
+    }
+
     func alertCardHeader(spec: AlertCardSpec, type: RouteType, now: EasternTimeInstant) -> AttributedString {
         let isTripSpecific = alert.informedEntity.contains(where: { $0.trip != nil })
         return switch spec {
         case .delay: delayHeader(now: now)
         case .downstream: summary ?? AttributedString.tryMarkdown(downstreamLabel)
         case .elevator: elevatorHeader
+        case .parking: parkingHeader
         case .basic: summary ?? AttributedString.tryMarkdown(effect)
-        default: switch (type, alert.effect) {
+        case .takeover: switch (type, alert.effect) {
             case (.bus, .cancellation) where isTripSpecific:
                 AttributedString(NSLocalizedString("Bus cancelled", comment: ""))
             case (.ferry, .cancellation) where isTripSpecific:

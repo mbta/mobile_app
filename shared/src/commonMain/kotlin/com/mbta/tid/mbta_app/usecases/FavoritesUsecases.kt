@@ -116,6 +116,7 @@ public class FavoritesUsecases(
                     SubscriptionRequest.fromFavorites(
                         filteredFavorites(currentFavorites) ?: currentFavorites,
                         includeAccessibility = settings[Settings.StationAccessibility] ?: false,
+                        includeParking = settings[Settings.ParkingAlerts] ?: false,
                     )
                 breadcrumb("updating subscriptions")
                 subscriptionsRepository.updateSubscriptions(

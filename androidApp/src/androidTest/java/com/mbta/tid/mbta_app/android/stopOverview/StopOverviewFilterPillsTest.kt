@@ -19,6 +19,7 @@ import com.mbta.tid.mbta_app.android.testUtils.assertCanBeDisplayed
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteType
+import com.mbta.tid.mbta_app.model.stopOverviewPage.PillFilter
 import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Rule

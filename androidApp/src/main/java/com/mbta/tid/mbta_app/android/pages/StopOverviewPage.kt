@@ -11,7 +11,6 @@ import com.mbta.tid.mbta_app.android.stopOverview.StopOverviewView
 import com.mbta.tid.mbta_app.android.util.manageFavorites
 import com.mbta.tid.mbta_app.android.util.timer
 import com.mbta.tid.mbta_app.model.RouteStopDirection
-import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
@@ -27,7 +26,6 @@ fun StopOverviewPage(
     filters: StopOverviewPageFilters,
     allAlerts: AlertsStreamDataResponse?,
     navCallbacks: NavigationCallbacks,
-    updateRouteStopFilter: (RouteStopFilter?) -> Unit,
     updatePageFilters: (RouteStopPageFilters) -> Unit,
     openModal: (ModalRoutes) -> Unit,
     errorBannerViewModel: IErrorBannerViewModel,
@@ -71,7 +69,6 @@ fun StopOverviewPage(
         now,
         ::isFavorite,
         navCallbacks,
-        updateRouteStopFilter,
         updatePageFilters,
         openModal,
         errorBannerViewModel,

@@ -44,6 +44,17 @@ public class ToastViewModel internal constructor(private val sentryRepository: I
         public data class BodyWithClose(val onAction: (() -> Unit), val onClose: (() -> Unit)) :
             ToastAction()
 
+        @Serializable
+        public data class ButtonWithClose(
+            val button: Button,
+            val onAction: () -> Unit,
+            val onClose: () -> Unit,
+        ) : ToastAction() {
+            public enum class Button {
+                FavoriteStar,
+            }
+        }
+
         @Serializable public data class Close(val onClose: (() -> Unit)) : ToastAction()
 
         @Serializable

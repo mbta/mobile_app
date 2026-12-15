@@ -38,6 +38,7 @@ public fun getTripDetailsStopList(
                     tripData.vehicle,
                     allAlerts,
                     globalResponse,
+                    tripFilter.isLastTrip,
                 )
             } else {
                 null

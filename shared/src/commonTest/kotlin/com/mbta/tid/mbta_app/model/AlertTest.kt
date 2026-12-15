@@ -59,6 +59,8 @@ class AlertTest {
                             else AlertSignificance.Secondary
                         Alert.Effect.DockClosure -> AlertSignificance.Major
                         Alert.Effect.ElevatorClosure -> AlertSignificance.Accessibility
+                        Alert.Effect.ParkingClosure -> AlertSignificance.Parking
+                        Alert.Effect.ParkingIssue -> AlertSignificance.Parking
                         Alert.Effect.ServiceChange -> AlertSignificance.Secondary
                         Alert.Effect.Shuttle -> AlertSignificance.Major
                         Alert.Effect.StationClosure -> AlertSignificance.Major
@@ -883,6 +885,28 @@ class AlertTest {
         val alerts = Alert.elevatorAlerts(listOf(serviceAlert, elevatorAlert), setOf(stop.id))
 
         assertEquals(listOf(elevatorAlert), alerts)
+    }
+
+    @Test
+    fun `parkingAlerts matches relevant parking alerts`() {
+        val objects = ObjectCollectionBuilder()
+        val stop = objects.stop()
+
+        val parkingAlert = objects.alert {
+            effect = Alert.Effect.ParkingClosure
+            informedEntity(
+                listOf(Alert.InformedEntity.Activity.ParkCar),
+                stop = stop.id,
+            )
+        }
+        val serviceAlert = objects.alert {
+            effect = Alert.Effect.NoService
+            informedEntity(listOf(Alert.InformedEntity.Activity.Board), stop = stop.id)
+        }
+
+        val alerts = Alert.parkingAlerts(listOf(serviceAlert, parkingAlert), setOf(stop.id))
+
+        assertEquals(listOf(parkingAlert), alerts)
     }
 
     @Test
