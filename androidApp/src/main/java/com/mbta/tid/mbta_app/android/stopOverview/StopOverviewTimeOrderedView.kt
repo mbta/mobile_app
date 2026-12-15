@@ -45,9 +45,8 @@ fun DepartureGroupingToggle(
     val options = DepartureGroupingMode.entries
     Box(modifier.padding(horizontal = 14.dp)) {
         SingleChoiceSegmentedButtonRow(
-            modifier
-                .fillMaxWidth()
-                .height(32.dp)
+            Modifier.fillMaxWidth()
+                .height(38.dp)
                 // 2.dp makes the border and background color overlap
                 .haloContainer(
                     2.1.dp,
@@ -67,8 +66,6 @@ fun DepartureGroupingToggle(
                         ),
                     icon = {},
                     border = BorderStroke(0.dp, Color.Transparent),
-                    // modifier =
-                    //     Modifier.heightIn(min = LocalMinimumInteractiveComponentSize.current),
                     contentPadding = PaddingValues(0.dp),
                     label = {
                         Text(

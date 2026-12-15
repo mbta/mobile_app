@@ -104,6 +104,10 @@ struct StopOverviewRoutesView: View {
         settingsCache.get(.parkingAlerts) && !globalData.isStopBlocklisted(stop?.parentStationId ?? stopId)
     }
 
+    var showGroupingToggle: Bool {
+        timeOrderedEnabled && data != nil
+    }
+
     var body: some View {
         ZStack {
             Color.fill2.ignoresSafeArea(.all)
@@ -114,13 +118,13 @@ struct StopOverviewRoutesView: View {
                         buttonColor: .deemphasized,
                         buttonTextColor: .fill2,
                         navCallbacks: navCallbacks
-                    ).padding(.bottom, hasPillFilters ? 4 : 16)
+                    ).padding(.bottom, hasPillFilters && !showGroupingToggle ? 4 : 16)
                     ChannelDebugView {
                         Text(verbatim: "stop id: \(stopId)")
                     }
-                    if timeOrderedEnabled, data != nil {
+                    if showGroupingToggle {
                         DepartureGroupingToggle(mode: departureGroupingMode, setMode: setGroupingMode)
-                            .padding(.bottom, 8)
+                            .padding(.bottom, hasPillFilters ? 6 : 16)
                     }
                     ErrorBanner(errorBannerVM, padding: [
                         .init([.horizontal], 16),
@@ -134,7 +138,7 @@ struct StopOverviewRoutesView: View {
                             filter: nil,
                             setFilter: pillCallbacks.onClearFilter ?? { _ in },
                             multiSelection: pillCallbacks.multiSelection
-                        ).padding(.bottom, 10)
+                        )
                     }
                 }
                 .border(Color.halo.opacity(0.15), width: 2)

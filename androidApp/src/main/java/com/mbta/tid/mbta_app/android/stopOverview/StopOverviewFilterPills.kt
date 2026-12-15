@@ -60,13 +60,14 @@ fun StopOverviewFilterPills(
         }
     }
 
-    Box(Modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxWidth().height(56.dp)) {
         val scrollState = rememberScrollState()
 
         Row(
             Modifier.horizontalScroll(scrollState)
                 .padding(horizontal = 15.dp)
                 .align(Alignment.CenterStart),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             for (filterBy in servedRoutes) {
                 val isActive = selectedIds.isEmpty() || filterBy.id in selectedIds
@@ -121,12 +122,13 @@ fun StopOverviewFilterPills(
                         .padding(end = 14.dp)
                         .haloContainer(2.dp),
                 onClick = onClearFilter,
-                shape = RoundedCornerShape(0.dp),
+                shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.contrast(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                contentPadding = PaddingValues(0.dp),
             ) {
                 Text(
                     stringResource(R.string.filter_show_all),
+                    modifier = Modifier.padding(horizontal = 16.dp),
                     style = Typography.body.merge(colorResource(R.color.fill1)),
                 )
             }

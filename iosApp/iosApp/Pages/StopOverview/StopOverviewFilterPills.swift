@@ -103,6 +103,7 @@ struct StopOverviewFilterPills: View {
                 .padding(.trailing, 16)
             }
         }
+        .frame(height: 56)
         .enableInjection()
     }
 }

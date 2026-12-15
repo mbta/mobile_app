@@ -156,10 +156,10 @@ struct DepartureGroupingToggle: View {
                 .accessibilityAddTraits(isSelected ? [.isSelected] : [])
             }
         }
+        .frame(height: 34)
         .padding(2)
-        .frame(height: 32)
         .background(Color.halo)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .withRoundedBorder(radius: 10, width: 0)
         .padding(.horizontal, 14)
         .enableInjection()
     }

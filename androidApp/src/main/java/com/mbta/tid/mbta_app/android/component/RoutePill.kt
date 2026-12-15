@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mbta.tid.mbta_app.android.R
 import com.mbta.tid.mbta_app.android.util.fromHex
 import com.mbta.tid.mbta_app.android.util.modifiers.placeholderIfLoading
 import com.mbta.tid.mbta_app.android.util.routeModeLabel
@@ -156,7 +158,7 @@ fun RoutePill(
                     autoSize = TextAutoSize.StepBased(8.sp, fontSize, 0.25.sp),
                     style =
                         TextStyle(
-                            color = if (isActive) textColor else Color.Unspecified,
+                            color = if (isActive) textColor else colorResource(R.color.text),
                             fontSize = fontSize,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.5.sp,
