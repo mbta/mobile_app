@@ -12,9 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.Lifecycle
@@ -346,10 +348,8 @@ class MapAndSheetPageTest : KoinTest {
 
         composeTestRule.waitUntilDoesNotExistDefaultTimeout(hasContentDescription("Loading…"))
 
-        composeTestRule.waitUntilExactlyOneExistsDefaultTimeout(
-            hasContentDescription("Mapbox Attribution"),
-        )
-        composeTestRule.onNodeWithContentDescription("Mapbox Attribution").assertCanBeDisplayed()
+        composeTestRule.waitUntilExactlyOneExistsDefaultTimeout(hasTestTag("Mapbox map"))
+        composeTestRule.onNodeWithTag("Mapbox map").assertCanBeDisplayed()
 
         composeTestRule
             .onNodeWithContentDescription("Drag handle")
