@@ -240,6 +240,33 @@ class TimeOrderedDeparturesTest {
     }
 
     @Test
+    fun `toggling a route filter clears it once every route is selected`() {
+        val cards =
+            listOf(
+                card(red, leaf(red, 0, listOf(predicted(red, 2)))),
+                card(bus, leaf(bus, 0, listOf(predicted(bus, 3)))),
+            )
+        val redFilter = PillFilter.ByRoute(red, null)
+        val busFilter = PillFilter.ByRoute(bus, null)
+
+        assertEquals(
+            setOf<LineOrRoute.Id>(red.id),
+            TimeOrderedDepartures.toggledRouteFilter(build(cards), redFilter),
+        )
+        assertEquals(
+            emptySet(),
+            TimeOrderedDepartures.toggledRouteFilter(build(cards, setOf(red.id)), busFilter),
+        )
+        assertEquals(
+            setOf<LineOrRoute.Id>(bus.id),
+            TimeOrderedDepartures.toggledRouteFilter(
+                build(cards, setOf(red.id, bus.id)),
+                redFilter,
+            ),
+        )
+    }
+
+    @Test
     fun `sorts favorite routes first in filter options`() {
         val cards =
             listOf(

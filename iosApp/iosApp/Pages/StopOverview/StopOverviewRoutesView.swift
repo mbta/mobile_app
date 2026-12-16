@@ -104,6 +104,10 @@ struct StopOverviewRoutesView: View {
         settingsCache.get(.parkingAlerts) && !globalData.isStopBlocklisted(stop?.parentStationId ?? stopId)
     }
 
+    var showGroupingToggle: Bool {
+        timeOrderedEnabled && data != nil
+    }
+
     var body: some View {
         ZStack {
             Color.fill2.ignoresSafeArea(.all)
@@ -114,21 +118,13 @@ struct StopOverviewRoutesView: View {
                         buttonColor: .deemphasized,
                         buttonTextColor: .fill2,
                         navCallbacks: navCallbacks
-                    ).padding(.bottom, hasPillFilters ? 4 : 16)
+                    ).padding(.bottom, hasPillFilters && !showGroupingToggle ? 4 : 16)
                     ChannelDebugView {
                         Text(verbatim: "stop id: \(stopId)")
                     }
-                    if timeOrderedEnabled, data != nil {
-                        Picker("Departure grouping", selection: Binding(
-                            get: { departureGroupingMode },
-                            set: setGroupingMode
-                        )) {
-                            Text("By route").tag(DepartureGroupingMode.byRoute)
-                            Text("By time").tag(DepartureGroupingMode.byTime)
-                        }
-                        .pickerStyle(.segmented)
-                        .padding(.horizontal, 15)
-                        .padding(.bottom, 8)
+                    if showGroupingToggle {
+                        DepartureGroupingToggle(mode: departureGroupingMode, setMode: setGroupingMode)
+                            .padding(.bottom, hasPillFilters ? 6 : 16)
                     }
                     ErrorBanner(errorBannerVM, padding: [
                         .init([.horizontal], 16),
@@ -142,7 +138,7 @@ struct StopOverviewRoutesView: View {
                             filter: nil,
                             setFilter: pillCallbacks.onClearFilter ?? { _ in },
                             multiSelection: pillCallbacks.multiSelection
-                        ).padding(.bottom, 10)
+                        )
                     }
                 }
                 .border(Color.halo.opacity(0.15), width: 2)
@@ -194,7 +190,7 @@ struct StopOverviewRoutesView: View {
                                     TimeOrderedDeparturesView(
                                         data: data.timeOrdered,
                                         onTapRow: { entry in navManager.pushNavEntry(entry) }
-                                    ).background(Color.fill3)
+                                    )
                                 } else {
                                     ForEach(data.routeCards, id: \.lineOrRoute.id) { routeCardData in
                                         RouteCard(

@@ -81,9 +81,10 @@ struct StopOverviewFilterPills: View {
                     Text("All", comment: "Button label for clearing selected route to display all routes at a station")
                         .foregroundStyle(Color.fill1)
                         .padding(.horizontal, 16)
-                        .padding(.vertical, 7)
+                        .padding(.vertical, 6)
+                        .frame(minHeight: 32)
                         .background(Color.contrast)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .withRoundedBorder(width: 2)
                         .accessibilityLabel(Text(
                             "All routes",
                             comment: """
@@ -99,10 +100,10 @@ struct StopOverviewFilterPills: View {
                             """
                         ))
                 }
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.halo, lineWidth: 2))
                 .padding(.trailing, 16)
             }
         }
+        .frame(height: 56)
         .enableInjection()
     }
 }

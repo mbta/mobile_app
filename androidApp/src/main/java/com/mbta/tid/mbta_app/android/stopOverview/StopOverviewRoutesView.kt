@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -113,7 +112,8 @@ fun StopOverviewRoutesView(
     ) {
         Column(Modifier.heightIn(min = 48.dp)) {
             SheetHeader(
-                if (!multiRoute) Modifier.padding(bottom = 8.dp) else Modifier,
+                if (!multiRoute || timeOrderedEnabled) Modifier.padding(bottom = 8.dp)
+                else Modifier,
                 title = stop.name,
                 navCallbacks = navCallbacks,
                 buttonColors = ButtonDefaults.contrastTranslucent(),
@@ -123,12 +123,12 @@ fun StopOverviewRoutesView(
                 DepartureGroupingToggle(
                     departureGroupingMode,
                     setGroupingMode,
-                    Modifier.padding(bottom = 8.dp),
+                    Modifier.padding(bottom = if (multiRoute) 6.dp else 16.dp),
                 )
             }
             if (multiRoute) {
                 Box(
-                    Modifier.height(56.dp).fillMaxWidth(),
+                    Modifier.fillMaxWidth(),
                 ) {
                     StopOverviewFilterPills(
                         servedRoutes = servedRoutes,

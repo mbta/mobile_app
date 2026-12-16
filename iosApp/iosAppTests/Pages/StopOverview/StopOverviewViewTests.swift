@@ -531,7 +531,7 @@ final class StopOverviewViewTests: XCTestCase {
         let enabled = sut.withFixedSettings([.timeOrderedDepartures: true])
         XCTAssertNotNil(try enabled.inspect().find(text: "By route"))
         XCTAssertNotNil(try enabled.inspect().find(text: "By time"))
-        try enabled.inspect().find(ViewType.Picker.self).select(value: DepartureGroupingMode.byTime)
+        try enabled.inspect().find(button: "By time").tap()
         XCTAssertEqual(selectedMode, .byTime)
         XCTAssertThrowsError(try sut.withFixedSettings([:]).inspect().find(text: "By time"))
     }
@@ -586,7 +586,7 @@ final class StopOverviewViewTests: XCTestCase {
         let filteredPills = try filtered.withFixedSettings([:]).inspect()
             .find(StopOverviewFilterPills.self).findAll(RoutePill.self)
         try filteredPills[1].callOnTapGesture()
-        XCTAssertEqual(selected, [route1.id, route2.id])
+        XCTAssertEqual(selected, [])
         try filteredPills[0].callOnTapGesture()
         XCTAssertEqual(selected, [])
 
