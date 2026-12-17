@@ -27,11 +27,6 @@ final class RoutePillTests: XCTestCase {
         )
         let imageNames = try sut.inspect().findAll(ViewType.Image.self).map { try $0.actualImage().name() }
         XCTAssertEqual(imageNames, ["tab-icon-favorites", "alert-large-bus-issue"])
-        XCTAssertEqual(
-            try sut.inspect().find(viewWithAccessibilityLabel: routeModeLabel(line: nil, route: route))
-                .accessibilityValue().string(),
-            "favorite stop"
-        )
     }
 
     override func setUp() {

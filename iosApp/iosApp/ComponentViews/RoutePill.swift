@@ -219,6 +219,9 @@ struct RoutePill: View {
     }
 
     var body: some View {
+        let prefix = isFavorite ?
+            "\(NSLocalizedString("favorite stop", comment: "Description for an icon representing that a stop is a favorite")) " :
+            ""
         HStack(spacing: 0) {
             pillContent
                 .textCase(route?.type == .commuterRail ? .none : .uppercase)
@@ -231,13 +234,7 @@ struct RoutePill: View {
                 .modifier(ClipShapeModifier(spec: spec))
                 .modifier(BorderModifier(spec: spec, borderWidth: borderWidth, borderColor: borderColor))
                 .accessibilityElement()
-                .accessibilityLabel(routeModeLabel(line: line, route: route))
-                .accessibilityValue(isFavorite ? Text(
-                    NSLocalizedString(
-                        "favorite stop",
-                        comment: "Description for an icon representing that a stop is a favorite"
-                    )
-                ) : Text(verbatim: ""))
+                .accessibilityLabel("\(prefix)\(routeModeLabel(line: line, route: route))")
 
             if let warningAlertIconName {
                 warningIcon(warningAlertIconName)
