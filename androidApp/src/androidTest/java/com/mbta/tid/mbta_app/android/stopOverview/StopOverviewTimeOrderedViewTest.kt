@@ -7,7 +7,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -306,7 +305,7 @@ class StopOverviewTimeOrderedViewTest {
 
         composeTestRule.onNodeWithText("Kenmore").assertExists()
         composeTestRule
-            .onAllNodes(hasContentDescription("57 bus") and hasStateDescription("favorite stop"))
+            .onAllNodes(hasContentDescription("favorite stop 57 bus"))
             .assertCountEquals(1)
         composeTestRule.onAllNodes(hasContentDescription("Alert")).assertCountEquals(1)
     }

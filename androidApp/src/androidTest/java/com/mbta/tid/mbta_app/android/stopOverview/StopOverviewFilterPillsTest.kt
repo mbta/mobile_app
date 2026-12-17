@@ -9,7 +9,6 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -164,9 +163,11 @@ class StopOverviewFilterPillsTest {
             )
         }
 
-        val pillA =
-            composeTestRule.onNodeWithText("A").assert(!hasStateDescription("favorite stop"))
-        val pillB = composeTestRule.onNodeWithText("B").assert(hasStateDescription("favorite stop"))
+        val pillA = composeTestRule.onNodeWithText("A").assertContentDescriptionEquals("A bus")
+        val pillB =
+            composeTestRule
+                .onNodeWithText("B")
+                .assertContentDescriptionEquals("favorite stop B bus")
         assertTrue(
             pillB.fetchSemanticsNode().boundsInRoot.left <
                 pillA.fetchSemanticsNode().boundsInRoot.left,
