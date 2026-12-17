@@ -8,6 +8,7 @@ public enum class SharedString {
     DebugMode,
     FareInformation,
     FeatureFlagsSection,
+    InSeatTransfers,
     MapDisplay,
     MTicketApp,
     Notifications,

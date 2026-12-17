@@ -43,6 +43,7 @@ extension SharedString {
                 "Feature Flags",
                 comment: "More page section header, only displayed in the developer app for enabling in-progress features"
             )
+        case .inSeatTransfers: "In-Seat Transfers" // dev only, no i18n
         case .mapDisplay:
             NSLocalizedString(
                 "Map Display",

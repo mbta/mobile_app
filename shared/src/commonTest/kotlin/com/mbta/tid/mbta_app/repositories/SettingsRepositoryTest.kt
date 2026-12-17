@@ -41,6 +41,7 @@ internal class SettingsRepositoryTest : KoinTest {
                 Settings.StationAccessibility to false,
                 Settings.TimeOrderedDepartures to false,
                 Settings.ParkingAlerts to false,
+                Settings.InSeatTransfers to false,
             ),
             repo.getSettings(),
         )
