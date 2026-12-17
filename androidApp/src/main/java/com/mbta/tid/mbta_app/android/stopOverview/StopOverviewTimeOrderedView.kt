@@ -31,6 +31,7 @@ import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.LeafFormat
+import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.UpcomingFormat
@@ -85,6 +86,7 @@ fun DepartureGroupingToggle(
 fun LazyListScope.timeOrderedDepartureItems(
     departures: TimeOrderedDepartures,
     openRouteStop: (RouteStopPageFilters) -> Unit,
+    isFavorite: (RouteStopDirection) -> Boolean? = { false },
 ) {
     if (departures.departures.isNotEmpty()) {
         item(key = "departures-rows") {
@@ -94,6 +96,7 @@ fun LazyListScope.timeOrderedDepartureItems(
                     Modifier.haloContainer(2.dp).background(MaterialTheme.colorScheme.outline),
             ) {
                 departures.departures.forEach { departure ->
+                    val routeStopDirection = departure.routeStopPageFilters.routeStopDirection
                     NavDrilldownRow(
                         onClick = {
                             openRouteStop(departure.routeStopPageFilters)
@@ -104,9 +107,13 @@ fun LazyListScope.timeOrderedDepartureItems(
                     ) { modifier ->
                         HeadsignRowView(
                             departure.headsign,
-                            UpcomingFormat.Some(departure.formatted, null),
+                            UpcomingFormat.Some(departure.formatted, departure.warningAlert),
                             modifier,
-                            pillDecoration = PillDecoration.OnRow(departure.route),
+                            pillDecoration =
+                                PillDecoration.OnRow(
+                                    departure.route,
+                                    isFavorite(routeStopDirection) == true,
+                                ),
                         )
                     }
                 }
@@ -132,6 +139,7 @@ fun LazyListScope.timeOrderedDepartureItems(
                     null,
                 )
             val defaultRoute = noDepartures.lineOrRoute.sortRoute
+            val isFavorited = isFavorite(routeStopPageFilters.routeStopDirection) == true
             val modifier = Modifier.clickable { openRouteStop(routeStopPageFilters) }
             when (val format = noDepartures.format) {
                 is LeafFormat.Single ->
@@ -139,7 +147,11 @@ fun LazyListScope.timeOrderedDepartureItems(
                         format.headsign ?: noDepartures.direction.destination ?: "",
                         format.format,
                         modifier,
-                        pillDecoration = PillDecoration.OnRow(format.route ?: defaultRoute),
+                        pillDecoration =
+                            PillDecoration.OnRow(
+                                format.route ?: defaultRoute,
+                                isFavorite = isFavorited,
+                            ),
                     )
                 is LeafFormat.Branched ->
                     format.branchRows.forEach { branch ->
@@ -147,7 +159,12 @@ fun LazyListScope.timeOrderedDepartureItems(
                             branch.headsign,
                             branch.format,
                             modifier,
-                            pillDecoration = PillDecoration.OnRow(branch.route ?: defaultRoute),
+                            pillDecoration =
+                                PillDecoration.OnRow(
+                                    branch.route ?: defaultRoute,
+                                    isFavorite = isFavorited,
+                                    warningAlertIconName = format.warningAlert?.iconName,
+                                ),
                         )
                     }
             }

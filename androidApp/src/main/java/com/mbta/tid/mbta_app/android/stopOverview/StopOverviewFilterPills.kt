@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,8 @@ import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.contrast
 import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 import com.mbta.tid.mbta_app.model.LineOrRoute
+import com.mbta.tid.mbta_app.model.RouteCardData
+import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.stopOverviewPage.PillFilter
 
@@ -47,8 +50,12 @@ fun StopOverviewFilterPills(
     onTapRoutePill: (PillFilter) -> Unit,
     onClearFilter: (() -> Unit)?,
     multiSelection: Set<LineOrRoute.Id>? = null,
+    routeCards: List<RouteCardData> = emptyList(),
+    isFavorite: (RouteStopDirection) -> Boolean? = { false },
 ) {
     val selectedIds = multiSelection ?: setOfNotNull(filter?.routeId)
+    val favoriteIds = PillFilter.favoriteIds(routeCards, isFavorite)
+    val sortedRoutes = PillFilter.favoritesFirst(servedRoutes, favoriteIds)
 
     @Composable
     fun pillHint(pillFilter: PillFilter): String {
@@ -69,46 +76,50 @@ fun StopOverviewFilterPills(
                 .align(Alignment.CenterStart),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            for (filterBy in servedRoutes) {
-                val isActive = selectedIds.isEmpty() || filterBy.id in selectedIds
-                val requester = remember { BringIntoViewRequester() }
-                val pillModifier =
-                    Modifier.padding(end = 8.dp)
-                        .minimumInteractiveComponentSize()
-                        .bringIntoViewRequester(requester)
-                        .clickable(
-                            onClickLabel = pillHint(filterBy),
-                            onClick = { onTapRoutePill(filterBy) },
-                        )
-                        .semantics {
-                            role = Role.Button
-                            selected = isActive
+            for (filterBy in sortedRoutes) {
+                key(filterBy.id) {
+                    val isActive = selectedIds.isEmpty() || filterBy.id in selectedIds
+                    val requester = remember { BringIntoViewRequester() }
+                    val pillModifier =
+                        Modifier.padding(end = 8.dp)
+                            .minimumInteractiveComponentSize()
+                            .bringIntoViewRequester(requester)
+                            .clickable(
+                                onClickLabel = pillHint(filterBy),
+                                onClick = { onTapRoutePill(filterBy) },
+                            )
+                            .semantics {
+                                role = Role.Button
+                                selected = isActive
+                            }
+
+                    when (filterBy) {
+                        is PillFilter.ByRoute -> {
+                            RoutePill(
+                                filterBy.route,
+                                line = filterBy.line,
+                                type = RoutePillType.Flex,
+                                isActive = isActive,
+                                modifier = pillModifier,
+                                isFavorite = filterBy.id in favoriteIds,
+                            )
                         }
-
-                when (filterBy) {
-                    is PillFilter.ByRoute -> {
-                        RoutePill(
-                            filterBy.route,
-                            line = filterBy.line,
-                            type = RoutePillType.Flex,
-                            isActive = isActive,
-                            modifier = pillModifier,
-                        )
+                        is PillFilter.ByLine -> {
+                            RoutePill(
+                                route = null,
+                                line = filterBy.line,
+                                type = RoutePillType.Flex,
+                                isActive = isActive,
+                                modifier = pillModifier,
+                                isFavorite = filterBy.id in favoriteIds,
+                            )
+                        }
                     }
-                    is PillFilter.ByLine -> {
-                        RoutePill(
-                            route = null,
-                            line = filterBy.line,
-                            type = RoutePillType.Flex,
-                            isActive = isActive,
-                            modifier = pillModifier,
-                        )
-                    }
-                }
 
-                LaunchedEffect(filter) {
-                    if (filter?.routeId == filterBy.id) {
-                        requester.bringIntoView()
+                    LaunchedEffect(filter) {
+                        if (filter?.routeId == filterBy.id) {
+                            requester.bringIntoView()
+                        }
                     }
                 }
             }

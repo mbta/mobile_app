@@ -13,6 +13,62 @@ import ViewInspector
 import XCTest
 
 final class StopOverviewFilterPillsTests: XCTestCase {
+    func testFavoritesFirst() throws {
+        let objects = ObjectCollectionBuilder()
+        let stop = objects.stop { _ in }
+        let routes = (0 ..< 4).map { _ in objects.route() }
+        let line = objects.line()
+        let lineOrRoutes: [LineOrRoute] = [
+            .route(routes[0]), .route(routes[1]), .line(line, [routes[2]]), .route(routes[3]),
+        ]
+        let now = EasternTimeInstant.now()
+        let cards = lineOrRoutes.map { lineOrRoute in
+            let leaf = RouteCardData.Leaf(
+                lineOrRoute: lineOrRoute,
+                stop: stop,
+                direction: .init(directionId: 0, route: lineOrRoute.sortRoute),
+                routePatterns: [],
+                stopIds: [stop.id],
+                upcomingTrips: [],
+                alertsHere: [],
+                allDataLoaded: true,
+                hasSchedulesToday: true,
+                subwayServiceStartTime: nil,
+                alertsDownstream: [],
+                context: .stopOverview
+            )
+            return RouteCardData(
+                lineOrRoute: lineOrRoute,
+                stopData: [.init(lineOrRoute: lineOrRoute, stop: stop, data: [leaf])],
+                at: now
+            )
+        }
+        let sut = StopOverviewFilterPills(
+            servedRoutes: PillFilter.companion.fromRouteCards(
+                routeCardData: cards,
+                global: GlobalResponse(objects: objects)
+            ),
+            tapRoutePill: { _ in },
+            filter: nil,
+            setFilter: { _ in },
+            multiSelection: [routes[0].id, line.id],
+            routeCards: cards,
+            favorites: .init(routeStopDirection: [
+                RouteStopDirection(route: routes[1].id, stop: stop.id, direction: 0): FavoriteSettings(),
+                RouteStopDirection(route: line.id, stop: stop.id, direction: 0): FavoriteSettings(),
+                RouteStopDirection(route: routes[3].id, stop: "another-stop", direction: 0): FavoriteSettings(),
+            ])
+        )
+
+        let pills = try sut.inspect().findAll(RoutePill.self)
+        XCTAssertEqual(try pills.map { try $0.actualView().isFavorite }, [true, true, false, false])
+        XCTAssertEqual(try pills.map { try $0.actualView().isActive }, [false, true, true, false])
+        XCTAssertEqual(try pills[0].actualView().route, routes[1])
+        XCTAssertEqual(try pills[1].actualView().line, line)
+        XCTAssertEqual(try pills[2].actualView().route, routes[0])
+        XCTAssertEqual(try pills[3].actualView().route, routes[3])
+    }
+
     func testRoutePillsDisplay() throws {
         let objects = ObjectCollectionBuilder()
         let route1 = objects.route()
