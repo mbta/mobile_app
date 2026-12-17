@@ -14,6 +14,26 @@ import ViewInspector
 import XCTest
 
 final class RoutePillTests: XCTestCase {
+    func testFavoriteShowsStarBeforeAlert() throws {
+        let route = ObjectCollectionBuilder().route {
+            $0.type = .bus
+            $0.shortName = "216"
+        }
+        let sut = RoutePill(
+            route: route,
+            type: .fixed,
+            isFavorite: true,
+            warningAlertIconName: "alert-large-bus-issue"
+        )
+        let imageNames = try sut.inspect().findAll(ViewType.Image.self).map { try $0.actualImage().name() }
+        XCTAssertEqual(imageNames, ["tab-icon-favorites", "alert-large-bus-issue"])
+        XCTAssertEqual(
+            try sut.inspect().find(viewWithAccessibilityLabel: routeModeLabel(line: nil, route: route))
+                .accessibilityValue().string(),
+            "favorite stop"
+        )
+    }
+
     override func setUp() {
         executionTimeAllowance = 60
     }

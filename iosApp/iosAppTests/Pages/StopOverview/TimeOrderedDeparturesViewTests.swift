@@ -36,7 +36,8 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
         stop: Stop,
         route: Route,
         directionId: Int32 = 0,
-        upcomingTrips: [UpcomingTrip]
+        upcomingTrips: [UpcomingTrip],
+        alertsHere: [Shared.Alert] = []
     ) -> RouteCardData.Leaf {
         RouteCardData.Leaf(
             lineOrRoute: .route(route),
@@ -45,7 +46,7 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
             routePatterns: [],
             stopIds: [stop.id],
             upcomingTrips: upcomingTrips,
-            alertsHere: [],
+            alertsHere: alertsHere,
             allDataLoaded: true,
             hasSchedulesToday: true,
             subwayServiceStartTime: nil,
@@ -59,6 +60,56 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
             lineOrRoute: .route(route),
             stopData: [.init(route: route, stop: stop, data: leaves)],
             at: now
+        )
+    }
+
+    func testRowFavoritesAndWarningsStayScopedToStopAndDirection() throws {
+        let objects = ObjectCollectionBuilder()
+        let stop = objects.stop { _ in }
+        let route = objects.route {
+            $0.type = .bus
+            $0.shortName = "57"
+        }
+        let noDeparturesRoute = objects.route {
+            $0.type = .bus
+            $0.shortName = "66"
+        }
+        let warning = objects.alert { $0.effect = .serviceChange }
+        let cards = [
+            card(stop: stop, route: route, leaves: [
+                leaf(stop: stop, route: route, upcomingTrips: [
+                    upcomingTrip(objects: objects, stop: stop, route: route, headsign: "Outbound", minutes: 2),
+                ], alertsHere: [warning]),
+                leaf(stop: stop, route: route, directionId: 1, upcomingTrips: [
+                    upcomingTrip(objects: objects, stop: stop, route: route, headsign: "Inbound", minutes: 3),
+                ]),
+            ]),
+            card(stop: stop, route: noDeparturesRoute, leaves: [
+                leaf(stop: stop, route: noDeparturesRoute, upcomingTrips: [], alertsHere: [warning]),
+            ]),
+        ]
+        let global = GlobalResponse(objects: objects)
+        let data = TimeOrderedDepartures.companion.build(
+            routeCards: cards, selectedRouteIds: [], favoriteRouteIds: [], globalData: global, now: now
+        )
+        let favorites = Favorites(routeStopDirection: [
+            RouteStopDirection(route: route.id, stop: stop.id, direction: 0): FavoriteSettings(),
+            RouteStopDirection(route: route.id, stop: "another-stop", direction: 1): FavoriteSettings(),
+            RouteStopDirection(route: noDeparturesRoute.id, stop: stop.id, direction: 0): FavoriteSettings(),
+        ])
+        let sut = TimeOrderedDeparturesView(
+            data: data,
+            favorites: favorites,
+            onTapRow: { _ in }
+        )
+        let pills = try sut.inspect().findAll(RoutePill.self).map { try $0.actualView() }
+        XCTAssertEqual(pills.map(\.isFavorite), [true, false, true])
+        XCTAssertEqual(pills.map(\.warningAlertIconName), [
+            "alert-large-bus-issue", nil, "alert-large-bus-issue",
+        ])
+        XCTAssertEqual(
+            try sut.inspect().findAll(HeadsignRowView.self).map { try $0.actualView().headsign }.prefix(2),
+            ["Outbound", "Inbound"]
         )
     }
 

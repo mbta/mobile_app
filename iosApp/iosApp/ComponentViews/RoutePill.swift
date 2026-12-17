@@ -14,6 +14,7 @@ struct RoutePill: View {
     let route: Route?
     let line: Line?
     let isActive: Bool
+    let isFavorite: Bool
     let warningAlertIconName: String?
     let textColor: Color
     let routeColor: Color
@@ -43,6 +44,7 @@ struct RoutePill: View {
         type: RoutePillSpec.Type_,
         height: RoutePillSpec.Height = .medium,
         isActive: Bool = true,
+        isFavorite: Bool = false,
         warningAlertIconName: String? = nil,
         borderWidth: CGFloat = 0,
         borderColor: Color = .halo,
@@ -50,6 +52,7 @@ struct RoutePill: View {
         self.route = route
         self.line = line
         self.isActive = isActive
+        self.isFavorite = isFavorite
         self.warningAlertIconName = warningAlertIconName
         spec = .init(route: route, line: line, type: type, height: height)
         textColor = .init(hex: spec.textColor)
@@ -63,6 +66,7 @@ struct RoutePill: View {
         type: RoutePillSpec.Type_,
         height: RoutePillSpec.Height = .medium,
         isActive: Bool = true,
+        isFavorite: Bool = false,
         warningAlertIconName: String? = nil,
         borderWidth: CGFloat = 0,
         borderColor: Color = .halo,
@@ -74,6 +78,7 @@ struct RoutePill: View {
                 type: type,
                 height: height,
                 isActive: isActive,
+                isFavorite: isFavorite,
                 warningAlertIconName: warningAlertIconName,
                 borderWidth: borderWidth,
                 borderColor: borderColor
@@ -83,6 +88,7 @@ struct RoutePill: View {
                 type: type,
                 height: height,
                 isActive: isActive,
+                isFavorite: isFavorite,
                 warningAlertIconName: warningAlertIconName,
                 borderWidth: borderWidth,
                 borderColor: borderColor
@@ -93,6 +99,7 @@ struct RoutePill: View {
     init(
         spec: RoutePillSpec,
         isActive: Bool = true,
+        isFavorite: Bool = false,
         warningAlertIconName: String? = nil,
         borderWidth: CGFloat = 0,
         borderColor: Color = .halo,
@@ -100,6 +107,7 @@ struct RoutePill: View {
         route = nil
         line = nil
         self.isActive = isActive
+        self.isFavorite = isFavorite
         self.warningAlertIconName = warningAlertIconName
         self.spec = spec
         textColor = .init(hex: spec.textColor)
@@ -122,13 +130,28 @@ struct RoutePill: View {
     private struct FramePaddingModifier: ViewModifier {
         let spec: RoutePillSpec
         let pillHeight: CGFloat
+        let isFavorite: Bool
+
+        private var pillWidth: CGFloat {
+            switch spec.width {
+            case .fixed: 2 * pillHeight + 2
+            case .circle: pillHeight
+            case .flex: pillHeight * 3 / 2 + 12
+            }
+        }
 
         func body(content: Content) -> some View {
-            switch spec.width {
-            case .fixed: content.frame(width: 2 * pillHeight + 2, height: pillHeight)
-            case .circle: content.frame(width: pillHeight, height: pillHeight)
-            case .flex: content.frame(height: pillHeight).padding(.horizontal, pillHeight / 2)
-                .frame(minWidth: pillHeight * 3 / 2 + 12)
+            if isFavorite {
+                content.frame(height: pillHeight)
+                    .padding(.leading, 6)
+                    .padding(.trailing, 8)
+                    .frame(minWidth: pillWidth)
+            } else if spec.width == .flex {
+                content.frame(height: pillHeight)
+                    .padding(.horizontal, pillHeight / 2)
+                    .frame(minWidth: pillWidth)
+            } else {
+                content.frame(width: pillWidth, height: pillHeight)
             }
         }
     }
@@ -180,13 +203,28 @@ struct RoutePill: View {
         }
     }
 
+    @ViewBuilder private var pillContent: some View {
+        if isFavorite {
+            HStack(spacing: 0) {
+                Image(.tabIconFavorites)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: pillHeight * 0.75, height: pillHeight * 0.75)
+                    .accessibilityHidden(true)
+                getPillBase()
+            }
+        } else {
+            getPillBase()
+        }
+    }
+
     var body: some View {
         HStack(spacing: 0) {
-            getPillBase()
+            pillContent
                 .textCase(route?.type == .commuterRail ? .none : .uppercase)
                 .font(.custom("Helvetica Neue", size: fontSize).bold())
                 .tracking(spec.width != .circle ? 0.5 : 0)
-                .modifier(FramePaddingModifier(spec: spec, pillHeight: pillHeight))
+                .modifier(FramePaddingModifier(spec: spec, pillHeight: pillHeight, isFavorite: isFavorite))
                 .minimumScaleFactor(0.4)
                 .lineLimit(1)
                 .modifier(ColorModifier(pill: self))
@@ -194,6 +232,12 @@ struct RoutePill: View {
                 .modifier(BorderModifier(spec: spec, borderWidth: borderWidth, borderColor: borderColor))
                 .accessibilityElement()
                 .accessibilityLabel(routeModeLabel(line: line, route: route))
+                .accessibilityValue(isFavorite ? Text(
+                    NSLocalizedString(
+                        "favorite stop",
+                        comment: "Description for an icon representing that a stop is a favorite"
+                    )
+                ) : Text(verbatim: ""))
 
             if let warningAlertIconName {
                 warningIcon(warningAlertIconName)

@@ -7,6 +7,7 @@ import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.Route
 import com.mbta.tid.mbta_app.model.RouteCardData
+import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.RouteType
@@ -280,6 +281,37 @@ class TimeOrderedDeparturesTest {
                 TimeOrderedDepartures.FilterOption(LineOrRoute.Route(red), false),
             ),
             build(cards, favorites = setOf(bus.id)).filterOptions,
+        )
+    }
+
+    @Test
+    fun `favorite pills match this stop and direction and sort first`() {
+        val line = objects.line()
+        val lineOrRoute = LineOrRoute.Line(line, setOf(bus))
+        val lineLeaf = leaf(bus, 1, emptyList()).copy(lineOrRoute = lineOrRoute)
+        val cards =
+            listOf(
+                card(red, leaf(red, 0, emptyList())),
+                RouteCardData(
+                    lineOrRoute,
+                    listOf(RouteCardData.RouteStopData(lineOrRoute, stop, listOf(lineLeaf))),
+                    now,
+                ),
+            )
+        val favorites =
+            setOf(
+                RouteStopDirection(red.id, "another-stop", 0),
+                RouteStopDirection(red.id, stop.id, 1),
+                lineLeaf.routeStopDirection,
+            )
+        val favoriteIds = PillFilter.favoriteIds(cards) { it in favorites }
+        val redPill = PillFilter.ByRoute(red, null)
+        val linePill = PillFilter.ByLine(line)
+
+        assertEquals(setOf<LineOrRoute.Id>(line.id), favoriteIds)
+        assertEquals(
+            listOf(linePill, redPill),
+            PillFilter.favoritesFirst(listOf(redPill, linePill), favoriteIds),
         )
     }
 

@@ -137,7 +137,9 @@ struct StopOverviewRoutesView: View {
                             tapRoutePill: pillCallbacks.onTapRoutePill,
                             filter: nil,
                             setFilter: pillCallbacks.onClearFilter ?? { _ in },
-                            multiSelection: pillCallbacks.multiSelection
+                            multiSelection: pillCallbacks.multiSelection,
+                            routeCards: data?.routeCards ?? [],
+                            favorites: favorites
                         )
                     }
                 }
@@ -189,6 +191,7 @@ struct StopOverviewRoutesView: View {
                                 if departureGroupingMode == .byTime {
                                     TimeOrderedDeparturesView(
                                         data: data.timeOrdered,
+                                        favorites: favorites,
                                         onTapRow: { entry in navManager.pushNavEntry(entry) }
                                     )
                                 } else {

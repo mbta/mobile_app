@@ -32,7 +32,11 @@ import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import kotlinx.datetime.Month
 
 sealed interface PillDecoration {
-    data class OnRow(val route: Route) : PillDecoration
+    data class OnRow(
+        val route: Route,
+        val isFavorite: Boolean = false,
+        val warningAlertIconName: String? = null,
+    ) : PillDecoration
 
     data class OnDirectionDestination(val route: Route) : PillDecoration
 }
@@ -55,7 +59,9 @@ fun PredictionRowView(
                     pillDecoration.route,
                     line = null,
                     RoutePillType.Fixed,
-                    warningAlertIconName = predictions.warningAlert?.iconName,
+                    warningAlertIconName =
+                        predictions.warningAlert?.iconName ?: pillDecoration.warningAlertIconName,
+                    isFavorite = pillDecoration.isFavorite,
                 )
             }
         } else {

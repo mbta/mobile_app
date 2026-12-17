@@ -12,6 +12,7 @@ struct TimeOrderedDeparturesView: View {
     @ObserveInjection var inject
 
     let data: TimeOrderedDepartures
+    var favorites: Favorites?
     let onTapRow: (SheetNavigationStackEntry) -> Void
 
     let inspection = Inspection<Self>()
@@ -23,7 +24,10 @@ struct TimeOrderedDeparturesView: View {
                     ForEach(Array(data.departures.enumerated()), id: \.element.id) { index, departure in
                         navigationLink(
                             headsign: departure.headsign,
-                            predictions: .Some(trip: departure.formatted, warningAlert: nil),
+                            predictions: .Some(
+                                trip: departure.formatted,
+                                warningAlert: departure.warningAlert
+                            ),
                             route: departure.route,
                             filters: departure.routeStopPageFilters
                         )
@@ -77,7 +81,8 @@ struct TimeOrderedDeparturesView: View {
                                 headsign: branch.headsign,
                                 predictions: branch.format,
                                 route: branch.route ?? item.lineOrRoute.sortRoute,
-                                filters: filters
+                                filters: filters,
+                                warningAlertIconName: branched.warningAlert?.iconName
                             )
                         }
                     }
@@ -92,19 +97,27 @@ struct TimeOrderedDeparturesView: View {
         headsign: String,
         predictions: UpcomingFormat,
         route: Route,
-        filters: RouteStopPageFilters
+        filters: RouteStopPageFilters,
+        warningAlertIconName: String? = nil
     ) -> some View {
-        navigationLink(headsign: headsign, predictions: predictions, route: route, filters: filters)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 14)
-            .accessibilityHint(Text("Open for more arrivals"))
+        navigationLink(
+            headsign: headsign,
+            predictions: predictions,
+            route: route,
+            filters: filters,
+            warningAlertIconName: warningAlertIconName
+        )
+        .padding(.horizontal, 16)
+        .padding(.bottom, 14)
+        .accessibilityHint(Text("Open for more arrivals"))
     }
 
     private func navigationLink(
         headsign: String,
         predictions: UpcomingFormat,
         route: Route,
-        filters: RouteStopPageFilters
+        filters: RouteStopPageFilters,
+        warningAlertIconName: String? = nil
     ) -> some View {
         SheetNavigationLink(
             value: .routeStop(
@@ -117,7 +130,15 @@ struct TimeOrderedDeparturesView: View {
             },
             showChevron: true
         ) {
-            HeadsignRowView(headsign: headsign, predictions: predictions, pillDecoration: .onRow(route: route))
+            HeadsignRowView(
+                headsign: headsign,
+                predictions: predictions,
+                pillDecoration: .onRow(
+                    route: route,
+                    isFavorite: favorites?.isFavorite(filters.routeStopDirection) ?? false,
+                    warningAlertIconName: warningAlertIconName
+                )
+            )
         }
         .tint(.fill3)
     }

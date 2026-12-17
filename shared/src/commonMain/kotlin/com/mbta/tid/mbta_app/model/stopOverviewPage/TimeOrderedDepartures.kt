@@ -36,6 +36,7 @@ public data class TimeOrderedDepartures(
         val direction: Direction,
         val headsign: String,
         val formatted: UpcomingFormat.Some.FormattedTrip,
+        val warningAlert: UpcomingFormat.WarningAlert?,
     ) {
         val id: String = "${stop.id}-${formatted.id}"
 
@@ -65,6 +66,13 @@ public data class TimeOrderedDepartures(
     public data class FilterOption(val lineOrRoute: LineOrRoute, val isFavorite: Boolean)
 
     public companion object {
+        private val LeafFormat.warningAlert: UpcomingFormat.WarningAlert?
+            get() =
+                when (this) {
+                    is LeafFormat.Single -> format.warningAlert
+                    is LeafFormat.Branched -> warningAlert
+                }
+
         /**
          * @param selectedRouteIds the routes selected in the filter pills; empty means show all.
          * @param favoriteRouteIds routes that should be sorted to the front of [filterOptions].
@@ -95,9 +103,10 @@ public data class TimeOrderedDepartures(
             var laterPredictionsUnavailable = false
 
             for (leaf in leaves) {
+                val format = leaf.format(now, globalData)
                 val leafDepartures =
                     if (leaf.hasMajorAlertsAffectingAllTrips(now)) emptyList()
-                    else leafDepartures(leaf, globalData, now)
+                    else leafDepartures(leaf, format.warningAlert, globalData, now)
 
                 if (leafDepartures.isEmpty()) {
                     noDepartures.add(
@@ -105,7 +114,7 @@ public data class TimeOrderedDepartures(
                             leaf.lineOrRoute,
                             leaf.stop,
                             leaf.direction,
-                            leaf.format(now, globalData),
+                            format,
                         ),
                     )
                 } else {
@@ -161,6 +170,7 @@ public data class TimeOrderedDepartures(
 
         private fun leafDepartures(
             leaf: RouteCardData.Leaf,
+            warningAlert: UpcomingFormat.WarningAlert?,
             globalData: GlobalResponse?,
             now: EasternTimeInstant,
         ): List<Departure> =
@@ -181,6 +191,7 @@ public data class TimeOrderedDepartures(
                         direction = leaf.direction,
                         headsign = formatted.trip.headsign,
                         formatted = formatted,
+                        warningAlert = warningAlert,
                     )
                 }
     }

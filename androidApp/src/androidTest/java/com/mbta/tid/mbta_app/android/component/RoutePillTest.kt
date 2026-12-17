@@ -1,5 +1,7 @@
 package com.mbta.tid.mbta_app.android.component
 
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import com.mbta.tid.mbta_app.android.testUtils.assertCanBeDisplayed
@@ -78,5 +80,21 @@ class RoutePillTest {
         }
         composeTestRule.onNodeWithContentDescription("Harvard bus").assertCanBeDisplayed()
         composeTestRule.onNodeWithContentDescription("Alert").assertCanBeDisplayed()
+    }
+
+    @Test
+    fun testFavoriteStateDescription() {
+        val route =
+            ObjectCollectionBuilder().route {
+                type = RouteType.BUS
+                shortName = "62/76"
+            }
+
+        composeTestRule.setContent {
+            RoutePill(route, null, RoutePillType.Fixed, isFavorite = true)
+        }
+        composeTestRule
+            .onNodeWithContentDescription("62/76 bus")
+            .assert(hasStateDescription("favorite stop"))
     }
 }
