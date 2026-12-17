@@ -12,7 +12,12 @@ import kotlinx.coroutines.withContext
 
 public data class TripDetailsStopList
 @DefaultArgumentInterop.Enabled
-constructor(val trip: Trip, val stops: List<Entry>, val startTerminalEntry: Entry? = null) {
+constructor(
+    val trip: Trip,
+    val stops: List<Entry>,
+    val startTerminalEntry: Entry? = null,
+    val transfers: List<TripDetailsStopList>? = null,
+) {
 
     public sealed class Track {
         public data class Number(val number: String) : Track()
@@ -156,7 +161,33 @@ constructor(val trip: Trip, val stops: List<Entry>, val startTerminalEntry: Entr
             targetStop,
             truncatedFollowingStops,
             isTruncated,
+            followingTransfers =
+                if (isTruncated) emptyList() else transfersUntilTarget(targetStopId, globalData),
         )
+    }
+
+    /**
+     * Returns the [transfers] to display after this trip. If a transfer loops back to the target
+     * stop, that stop is the last one included, and any later stops and transfers are dropped.
+     */
+    private fun transfersUntilTarget(
+        targetStopId: String,
+        globalData: GlobalResponse?,
+    ): List<TripDetailsStopList> {
+        val result = mutableListOf<TripDetailsStopList>()
+        for (transfer in transfers.orEmpty()) {
+            val targetIndex =
+                transfer.stops.indexOfFirst {
+                    Stop.equalOrFamily(targetStopId, it.stop.id, globalData?.stops.orEmpty())
+                }
+            if (targetIndex == -1) {
+                if (transfer.stops.isNotEmpty()) result.add(transfer)
+            } else {
+                result.add(transfer.copy(stops = transfer.stops.take(targetIndex + 1)))
+                break
+            }
+        }
+        return result
     }
 
     public data class TargetSplit
@@ -166,6 +197,7 @@ constructor(val trip: Trip, val stops: List<Entry>, val startTerminalEntry: Entr
         val targetStop: Entry?,
         val followingStops: List<Entry>,
         val isTruncatedByLastAlert: Boolean = false,
+        val followingTransfers: List<TripDetailsStopList> = emptyList(),
     )
 
     public fun contextualTrip(
@@ -236,110 +268,162 @@ constructor(val trip: Trip, val stops: List<Entry>, val startTerminalEntry: Entr
         ): TripDetailsStopList? =
             withContext(Dispatchers.Default) {
                 if (alertsData == null) return@withContext null
-                val entries = mutableMapOf<Int, WorkingEntry>()
-                val routeId =
-                    tripPredictions?.trips?.values?.singleOrNull()?.routeId
-                        ?: tripSchedules?.routeId()
-                        ?: trip.routeId
-                val route = globalData.routes[routeId] ?: return@withContext null
+                val stopList =
+                    build(
+                        trip,
+                        tripSchedules,
+                        tripPredictions,
+                        vehicle,
+                        alertsData,
+                        globalData,
+                        isLastTrip,
+                    ) ?: return@withContext null
+                val transfers =
+                    tripSchedules?.transfers?.mapNotNull { transfer ->
+                        buildTransfer(transfer, alertsData, globalData)
+                    }
+                stopList.copy(transfers = transfers)
+            }
 
-                var predictions = emptyList<Prediction>()
-                if (tripPredictions != null) {
-                    val tripPredictionsWithCorrectRoute =
-                        tripPredictions.predictions.values.filter { it.routeId == routeId }
-                    predictions =
-                        deduplicatePredictionsByStopSequence(
-                            tripPredictionsWithCorrectRoute,
-                            tripSchedules,
-                            globalData,
-                        )
-
-                    predictions.forEach { prediction -> entries.putPrediction(prediction, vehicle) }
+        private fun buildTransfer(
+            transfer: TripSchedulesResponse.Transfer,
+            alertsData: AlertsStreamDataResponse,
+            globalData: GlobalResponse,
+        ): TripDetailsStopList? {
+            // TODO: include predictions and vehicles for transfer trips
+            val stopList =
+                build(
+                    transfer.trip,
+                    transfer.schedules,
+                    tripPredictions = null,
+                    vehicle = null,
+                    alertsData,
+                    globalData,
+                    isLastTrip = false,
+                ) ?: return null
+            val transferStopIndex =
+                stopList.stops.indexOfFirst {
+                    Stop.equalOrFamily(transfer.transferStopId, it.stop.id, globalData.stops)
                 }
-                if (tripSchedules is TripSchedulesResponse.Schedules) {
-                    tripSchedules.schedules.forEach { entries.putSchedule(it) }
-                } else if (tripSchedules is TripSchedulesResponse.StopIds) {
-                    val aligner =
-                        ScheduleStopSequenceAligner(
-                            tripSchedules.stopIds,
-                            predictions,
-                            globalData,
-                            entries,
-                        )
-                    aligner.run()
-                }
+            return stopList.copy(
+                stops = stopList.stops.drop(transferStopIndex + 1),
+                startTerminalEntry = null,
+            )
+        }
 
-                if (entries.isEmpty()) {
-                    return@withContext TripDetailsStopList(trip, emptyList())
-                }
+        private fun build(
+            trip: Trip,
+            tripSchedules: TripSchedulesResponse?,
+            tripPredictions: PredictionsStreamDataResponse?,
+            vehicle: Vehicle?,
+            alertsData: AlertsStreamDataResponse,
+            globalData: GlobalResponse,
+            isLastTrip: Boolean,
+        ): TripDetailsStopList? {
+            val entries = mutableMapOf<Int, WorkingEntry>()
+            val routeId =
+                tripPredictions?.trips?.values?.singleOrNull()?.routeId
+                    ?: tripSchedules?.routeId()
+                    ?: trip.routeId
+            val route = globalData.routes[routeId] ?: return null
 
-                val sortedEntries = entries.entries.sortedBy { it.key }
-                val fallbackTime =
-                    sortedEntries
-                        .mapNotNull { it.value.prediction?.stopTime ?: it.value.schedule?.stopTime }
-                        .lastOrNull()
-                val allElevatorAlerts =
-                    alertsData.alerts.values.filter { it.effect == Alert.Effect.ElevatorClosure }
-
-                fun getEntry(optionalWorking: WorkingEntry?): Entry? {
-                    val working = optionalWorking ?: return null
-                    val stop = globalData.stops[working.stopId] ?: return null
-                    val parent = stop.resolveParent(globalData.stops)
-                    val parentAndChildStopIds = setOf(parent.id) + parent.childStopIds
-                    val disruption =
-                        getDisruption(
-                            working,
-                            fallbackTime,
-                            alertsData,
-                            route,
-                            trip.id,
-                            trip.directionId,
-                        )
-
-                    return Entry(
-                        stop,
-                        working.stopSequence,
-                        disruption,
-                        working.schedule,
-                        working.prediction,
-                        globalData.getStop(working.prediction?.stopId),
-                        working.vehicle,
-                        getTransferRoutes(working, globalData),
-                        Alert.elevatorAlerts(allElevatorAlerts, parentAndChildStopIds),
-                        trackChange =
-                            TrackChange.calculate(
-                                alertsData.alerts,
-                                working.schedule,
-                                working.prediction,
-                                trip,
-                                parentAndChildStopIds,
-                                globalData,
-                            ),
-                        isLastTrip = isLastTrip,
+            var predictions = emptyList<Prediction>()
+            if (tripPredictions != null) {
+                val tripPredictionsWithCorrectRoute =
+                    tripPredictions.predictions.values.filter { it.routeId == routeId }
+                predictions =
+                    deduplicatePredictionsByStopSequence(
+                        tripPredictionsWithCorrectRoute,
+                        tripSchedules,
+                        globalData,
                     )
-                }
 
-                val startTerminalEntry = getEntry(sortedEntries.firstOrNull()?.value)
-                TripDetailsStopList(
-                    trip,
-                    sortedEntries
-                        .dropWhile {
-                            if (
-                                vehicle == null ||
-                                    vehicle.tripId != trip.id ||
-                                    vehicle.currentStopSequence == null
-                            ) {
-                                false
-                            } else {
-                                it.value.stopSequence < vehicle.currentStopSequence ||
-                                    (it.value.stopSequence == vehicle.currentStopSequence &&
-                                        vehicle.currentStatus == Vehicle.CurrentStatus.StoppedAt)
-                            }
-                        }
-                        .mapNotNull { getEntry(it.value) },
-                    startTerminalEntry,
+                predictions.forEach { prediction -> entries.putPrediction(prediction, vehicle) }
+            }
+            if (tripSchedules is TripSchedulesResponse.Schedules) {
+                tripSchedules.schedules.forEach { entries.putSchedule(it) }
+            } else if (tripSchedules is TripSchedulesResponse.StopIds) {
+                val aligner =
+                    ScheduleStopSequenceAligner(
+                        tripSchedules.stopIds,
+                        predictions,
+                        globalData,
+                        entries,
+                    )
+                aligner.run()
+            }
+
+            if (entries.isEmpty()) {
+                return TripDetailsStopList(trip, emptyList())
+            }
+
+            val sortedEntries = entries.entries.sortedBy { it.key }
+            val fallbackTime =
+                sortedEntries
+                    .mapNotNull { it.value.prediction?.stopTime ?: it.value.schedule?.stopTime }
+                    .lastOrNull()
+            val allElevatorAlerts =
+                alertsData.alerts.values.filter { it.effect == Alert.Effect.ElevatorClosure }
+
+            fun getEntry(optionalWorking: WorkingEntry?): Entry? {
+                val working = optionalWorking ?: return null
+                val stop = globalData.stops[working.stopId] ?: return null
+                val parent = stop.resolveParent(globalData.stops)
+                val parentAndChildStopIds = setOf(parent.id) + parent.childStopIds
+                val disruption =
+                    getDisruption(
+                        working,
+                        fallbackTime,
+                        alertsData,
+                        route,
+                        trip.id,
+                        trip.directionId,
+                    )
+
+                return Entry(
+                    stop,
+                    working.stopSequence,
+                    disruption,
+                    working.schedule,
+                    working.prediction,
+                    globalData.getStop(working.prediction?.stopId),
+                    working.vehicle,
+                    getTransferRoutes(working, globalData),
+                    Alert.elevatorAlerts(allElevatorAlerts, parentAndChildStopIds),
+                    trackChange =
+                        TrackChange.calculate(
+                            alertsData.alerts,
+                            working.schedule,
+                            working.prediction,
+                            trip,
+                            parentAndChildStopIds,
+                            globalData,
+                        ),
+                    isLastTrip = isLastTrip,
                 )
             }
+
+            val startTerminalEntry = getEntry(sortedEntries.firstOrNull()?.value)
+            return TripDetailsStopList(
+                trip,
+                sortedEntries
+                    .dropWhile {
+                        if (
+                            vehicle == null ||
+                                vehicle.tripId != trip.id ||
+                                vehicle.currentStopSequence == null
+                        ) {
+                            false
+                        } else {
+                            it.value.stopSequence < vehicle.currentStopSequence ||
+                                (it.value.stopSequence == vehicle.currentStopSequence &&
+                                    vehicle.currentStatus == Vehicle.CurrentStatus.StoppedAt)
+                        }
+                    }
+                    .mapNotNull { getEntry(it.value) },
+                startTerminalEntry,
+            )
+        }
 
         // unfortunately, stop sequence is not always actually unique
         // conveniently, it seems like duplicates are rare
