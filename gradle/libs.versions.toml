@@ -19,7 +19,7 @@ androidx-work = "2.12.0"
 agp = "9.5.3"
 # bom: https://developer.android.com/develop/ui/compose/bom/bom-mapping
 # changelog: https://developer.android.com/jetpack/androidx/releases/compose
-compose-bom = "2026.09.00"
+compose-bom = "2026.11.01"
 compose-material-icons = "1.7.8"
 compose-placeholder-material3= "1.0.12"
 compose-shimmer= "1.5.0"
