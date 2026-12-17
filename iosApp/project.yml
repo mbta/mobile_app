@@ -87,7 +87,7 @@ packages:
     exactVersion: 6.0.1
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
-    exactVersion: 13.2.0
+    exactVersion: 13.3.0
   Inject:
     url: https://github.com/krzysztofzablocki/Inject.git
     exactVersion: 1.6.0
@@ -96,7 +96,7 @@ packages:
     exactVersion: 4.6.1
   MapboxMaps:
     url: https://github.com/mapbox/mapbox-maps-ios.git
-    exactVersion: 11.36.0
+    exactVersion: 11.36.1
   Reachability:
     url: https://github.com/ashleymills/Reachability.swift
     exactVersion: 5.2.4

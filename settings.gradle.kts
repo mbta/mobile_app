@@ -5,7 +5,6 @@ pluginManagement {
         google()
         gradlePluginPortal()
         mavenCentral()
-        maven("https://androidx.dev/storage/compose-compiler/repository/")
     }
 }
 
@@ -13,7 +12,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven("https://androidx.dev/storage/compose-compiler/repository/")
         maven("https://api.mapbox.com/downloads/v2/releases/maven/")
     }
 }
