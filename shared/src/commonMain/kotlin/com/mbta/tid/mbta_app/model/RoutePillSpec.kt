@@ -92,6 +92,8 @@ public data class RoutePillSpec(
         private fun linePillContent(line: Line): Content =
             if (line.id.idText == "line-Green") {
                 Content.Text("GL")
+            } else if (line.id.idText.startsWith("line-SL")) {
+                Content.Text("SL")
             } else {
                 Content.Text(line.longName)
             }
