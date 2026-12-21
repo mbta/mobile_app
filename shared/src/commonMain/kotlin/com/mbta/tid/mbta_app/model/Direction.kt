@@ -81,7 +81,7 @@ public data class Direction(val name: String?, val destination: String?, val id:
                     listOf(
                         null,
                         listOf(
-                            Pair("place-nubn", "South Station/Downtown Crossing"),
+                            Pair("6565", "South Station/Downtown Crossing"),
                             Pair("6537", null),
                             Pair("6567", null),
                         ),
@@ -91,7 +91,7 @@ public data class Direction(val name: String?, val destination: String?, val id:
                     Line.Id("line-SLWaterfront"),
                     listOf(
                         listOf(
-                            Pair("place-sstat", "Airport/Design Center/Chelsea"),
+                            Pair("place-conrd", "Airport/Design Center/Chelsea"),
                             Pair("17091", null),
                             Pair("place-aport", null),
                             Pair("247", null),
