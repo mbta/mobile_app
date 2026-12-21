@@ -41,7 +41,7 @@ internal val platformModule = module {
 @Suppress("unused")
 internal object ProjectUtils {
     object TestDataFilters {
-        val lines = setOf("line-Green", "line-SLWaterfront")
+        val lines = setOf("line-Green", "line-SLWaterfront", "line-SLWashington")
         val routes =
             setOf(
                 "15",
@@ -55,7 +55,21 @@ internal object ProjectUtils {
                 "Orange",
                 "Red",
             )
-        val allStopsOnRoutes = setOf("Green-B", "Green-C", "Green-D", "Green-E", "Orange", "Red")
+        val allStopsOnRoutes =
+            setOf(
+                "Green-B",
+                "Green-C",
+                "Green-D",
+                "Green-E",
+                "Orange",
+                "Red",
+                "741",
+                "742",
+                "743",
+                "746",
+                "749",
+                "751",
+            )
         val stops = setOf("1432", "14320", "2595", "26131", "place-aqucl")
     }
 
