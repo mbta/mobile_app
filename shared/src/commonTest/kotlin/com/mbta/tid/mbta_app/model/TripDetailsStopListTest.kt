@@ -138,6 +138,7 @@ class TripDetailsStopListTest {
             patternIdsByStop: Map<String, List<String>> = emptyMap(),
             trip: Trip? = null,
             isLastTrip: Boolean = false,
+            transferPredictions: Map<String, PredictionsStreamDataResponse> = emptyMap(),
         ): TripDetailsStopList? {
             val actualTrip = trip ?: _trip ?: defaultTrip()
             return TripDetailsStopList.fromPieces(
@@ -148,6 +149,7 @@ class TripDetailsStopListTest {
                 AlertsStreamDataResponse(objects),
                 globalData(patternIdsByStop),
                 isLastTrip,
+                transferPredictions,
             )
         }
 
@@ -950,6 +952,89 @@ class TripDetailsStopListTest {
                 null,
                 trip = mainTrip,
             ),
+        )
+    }
+
+    @Test
+    fun `fromPieces includes predictions and vehicle for transfer trips`() = test {
+        val route = objects.route {}
+        val mainTrip = trip { routeId = route.id.idText }
+        val sched1 = schedule("A", 10, routeId = route.id)
+        val sched2 = schedule("B", 20, routeId = route.id)
+
+        val transferTrip = trip { routeId = route.id.idText }
+        val transferSched1 = schedule("B", 1, routeId = route.id)
+        val transferSched2 = schedule("C", 2, routeId = route.id)
+        val transferSched3 = schedule("D", 3, routeId = route.id)
+        val transferPred2 = objects.prediction {
+            stopId = stop("C").id
+            stopSequence = 2
+            routeId = route.id.idText
+            trip = transferTrip
+        }
+        val transferPred3 = objects.prediction {
+            stopId = stop("D").id
+            stopSequence = 3
+            routeId = route.id.idText
+            trip = transferTrip
+        }
+        val vehicle = objects.vehicle {
+            tripId = transferTrip.id
+            currentStatus = Vehicle.CurrentStatus.InTransitTo
+            currentStopSequence = 2
+        }
+
+        val result =
+            fromPieces(
+                TripSchedulesResponse.Schedules(
+                    listOf(sched1, sched2),
+                    listOf(
+                        TripSchedulesResponse.Schedules.SchedulesTransfer(
+                            transferTrip,
+                            "B",
+                            listOf(transferSched1, transferSched2, transferSched3),
+                        ),
+                    ),
+                ),
+                PredictionsStreamDataResponse(emptyMap(), emptyMap(), emptyMap()),
+                vehicle = vehicle,
+                trip = mainTrip,
+                transferPredictions =
+                    mapOf(
+                        transferTrip.id to
+                            PredictionsStreamDataResponse(
+                                mapOf(
+                                    transferPred2.id to transferPred2,
+                                    transferPred3.id to transferPred3,
+                                ),
+                                mapOf(transferTrip.id to transferTrip),
+                                mapOf(vehicle.id to vehicle),
+                            ),
+                    ),
+            )
+
+        assertEquals(
+            listOf(
+                entry(
+                    "C",
+                    2,
+                    schedule = transferSched2,
+                    prediction = transferPred2,
+                    vehicle = vehicle,
+                ),
+                entry(
+                    "D",
+                    3,
+                    schedule = transferSched3,
+                    prediction = transferPred3,
+                    vehicle = vehicle,
+                ),
+            ),
+            result?.transfers?.single()?.stops,
+        )
+        assertEquals(
+            listOf(entry("A", 10, schedule = sched1), entry("B", 20, schedule = sched2)),
+            result?.stops,
         )
     }
 

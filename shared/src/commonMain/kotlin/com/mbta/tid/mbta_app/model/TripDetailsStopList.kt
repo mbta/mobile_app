@@ -265,6 +265,7 @@ constructor(
             alertsData: AlertsStreamDataResponse?,
             globalData: GlobalResponse,
             isLastTrip: Boolean,
+            transferPredictions: Map<String, PredictionsStreamDataResponse> = emptyMap(),
         ): TripDetailsStopList? =
             withContext(Dispatchers.Default) {
                 if (alertsData == null) return@withContext null
@@ -280,23 +281,30 @@ constructor(
                     ) ?: return@withContext null
                 val transfers =
                     tripSchedules?.transfers?.mapNotNull { transfer ->
-                        buildTransfer(transfer, alertsData, globalData)
+                        buildTransfer(
+                            transfer,
+                            transferPredictions[transfer.trip.id],
+                            vehicle?.takeIf { it.tripId == transfer.trip.id },
+                            alertsData,
+                            globalData,
+                        )
                     }
                 stopList.copy(transfers = transfers)
             }
 
         private fun buildTransfer(
             transfer: TripSchedulesResponse.Transfer,
+            tripPredictions: PredictionsStreamDataResponse?,
+            vehicle: Vehicle?,
             alertsData: AlertsStreamDataResponse,
             globalData: GlobalResponse,
         ): TripDetailsStopList? {
-            // TODO: include predictions and vehicles for transfer trips
             val stopList =
                 build(
                     transfer.trip,
                     transfer.schedules,
-                    tripPredictions = null,
-                    vehicle = null,
+                    tripPredictions,
+                    vehicle,
                     alertsData,
                     globalData,
                     isLastTrip = false,
