@@ -98,7 +98,7 @@ struct DepartureTile: View {
                         TrackChangePill(style: .compact(isDimmed: !isSelected), type: type)
                     }
                     if case let .onPrediction(route) = pillDecoration {
-                        RoutePill(route: route, type: .flex)
+                        RoutePill(route: route, type: .fixed)
                     }
                     if hasPill { Spacer(minLength: 8) }
                     TripStatus(predictions: data.formatted)
@@ -186,7 +186,7 @@ struct ServiceGapTile: View {
                     .multilineTextAlignment(.leading)
                 HStack(alignment: .center, spacing: 0) {
                     if let route = branch.route {
-                        RoutePill(route: route, type: .flex)
+                        RoutePill(route: route, type: .fixed)
                         Spacer(minLength: 8)
                     }
                     TripStatus(predictions: branch.format)

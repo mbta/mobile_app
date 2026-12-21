@@ -114,7 +114,7 @@ fun DepartureTile(
             }
             if (showRoutePill) {
                 Box(Modifier.padding(end = 8.dp)) {
-                    RoutePill(data.route, type = RoutePillType.Flex)
+                    RoutePill(data.route, type = RoutePillType.Fixed)
                 }
             }
             TripStatus(predictions = data.formatted)
@@ -193,7 +193,7 @@ fun ServiceGapTile(
         Text(branch.headsign, textAlign = TextAlign.Start, style = Typography.footnoteSemibold)
         Row(verticalAlignment = Alignment.CenterVertically) {
             branch.route?.let {
-                Box(Modifier.padding(end = 8.dp)) { RoutePill(it, type = RoutePillType.Flex) }
+                Box(Modifier.padding(end = 8.dp)) { RoutePill(it, type = RoutePillType.Fixed) }
             }
             TripStatus(predictions = branch.format)
         }
