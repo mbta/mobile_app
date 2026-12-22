@@ -14,7 +14,9 @@ import com.mbta.tid.mbta_app.model.response.TripResponse
 import com.mbta.tid.mbta_app.model.response.TripSchedulesResponse
 import com.mbta.tid.mbta_app.model.response.VehicleStreamDataResponse
 import com.mbta.tid.mbta_app.model.tripDetailsPage.TripData
+import com.mbta.tid.mbta_app.repositories.ErrorKey
 import com.mbta.tid.mbta_app.repositories.ErroringTripRepository
+import com.mbta.tid.mbta_app.repositories.ITripPredictionsRepository
 import com.mbta.tid.mbta_app.repositories.MockPinnedRoutesRepository
 import com.mbta.tid.mbta_app.repositories.MockTripPredictionsRepository
 import com.mbta.tid.mbta_app.repositories.MockTripRepository
@@ -233,6 +235,126 @@ class TripDetailsViewModelTest : KoinTest {
                 it.tripData?.tripFilter == filters && it.tripData.tripPredictions != null
             }
             assertTrue(predictionsLoaded)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun testLoadsTransferPredictions() = runTest {
+        val objects = TestData.clone()
+        val trip = objects.trip {}
+        val transferTrip = objects.trip {}
+
+        var connectCount = 0
+
+        val tripRepo =
+            MockTripRepository(
+                tripSchedulesResponse =
+                    TripSchedulesResponse.Schedules(
+                        listOf(objects.schedule { this.trip = trip }),
+                        listOf(
+                            TripSchedulesResponse.Schedules.SchedulesTransfer(
+                                transferTrip,
+                                "place-a",
+                                listOf(objects.schedule { this.trip = transferTrip }),
+                            ),
+                        ),
+                    ),
+                tripResponse = TripResponse(trip),
+            )
+        val predictionsResponse = PredictionsStreamDataResponse(objects)
+        val tripPredictionRepo =
+            MockTripPredictionsRepository(
+                onConnect = { connectCount += 1 },
+                response = predictionsResponse,
+            )
+
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        setUpKoin(objects, dispatcher) {
+            this.trip = tripRepo
+            tripPredictions = tripPredictionRepo
+        }
+
+        val viewModel: TripDetailsViewModel = get()
+        val filters = TripDetailsPageFilter(trip.id, null, Route.Id(""), 0, "", 0)
+        viewModel.setFilters(filters)
+        viewModel.setAlerts(AlertsStreamDataResponse(emptyMap()))
+
+        testViewModelFlow(viewModel).test {
+            awaitItemSatisfying {
+                it.tripData?.tripFilter == filters &&
+                    it.tripData.transferPredictions == mapOf(transferTrip.id to predictionsResponse)
+            }
+            assertEquals(2, connectCount)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun testUpdatesTransferPredictions() = runTest {
+        val objects = TestData.clone()
+        val trip = objects.trip {}
+        val transferTrip = objects.trip {}
+
+        val callbacks = mutableMapOf<String, (ApiResult<PredictionsStreamDataResponse>) -> Unit>()
+        val tripPredictionRepo =
+            object : ITripPredictionsRepository {
+                override fun connect(
+                    tripId: String,
+                    errorKey: ErrorKey,
+                    onReceive: (ApiResult<PredictionsStreamDataResponse>) -> Unit,
+                ) {
+                    callbacks[tripId] = onReceive
+                    onReceive(
+                        ApiResult.Ok(
+                            PredictionsStreamDataResponse(emptyMap(), emptyMap(), emptyMap()),
+                        ),
+                    )
+                }
+
+                override var lastUpdated: EasternTimeInstant? = null
+
+                override fun shouldForgetPredictions(predictionCount: Int) = false
+
+                override fun disconnect() {}
+            }
+
+        val tripRepo =
+            MockTripRepository(
+                tripSchedulesResponse =
+                    TripSchedulesResponse.Schedules(
+                        listOf(objects.schedule { this.trip = trip }),
+                        listOf(
+                            TripSchedulesResponse.Schedules.SchedulesTransfer(
+                                transferTrip,
+                                "place-a",
+                                listOf(objects.schedule { this.trip = transferTrip }),
+                            ),
+                        ),
+                    ),
+                tripResponse = TripResponse(trip),
+            )
+
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        setUpKoin(objects, dispatcher) {
+            this.trip = tripRepo
+            tripPredictions = tripPredictionRepo
+        }
+
+        val viewModel: TripDetailsViewModel = get()
+        val filters = TripDetailsPageFilter(trip.id, null, Route.Id(""), 0, "", 0)
+        viewModel.setFilters(filters)
+        viewModel.setAlerts(AlertsStreamDataResponse(emptyMap()))
+
+        val updated = PredictionsStreamDataResponse(objects)
+        testViewModelFlow(viewModel).test {
+            awaitItemSatisfying {
+                it.tripData?.transferPredictions?.containsKey(transferTrip.id) == true
+            }
+            checkNotNull(callbacks[transferTrip.id])(ApiResult.Ok(updated))
+            awaitItemSatisfying {
+                it.tripData?.transferPredictions?.get(transferTrip.id) == updated
+            }
             cancelAndIgnoreRemainingEvents()
         }
     }

@@ -150,7 +150,8 @@ fun MorePage(
                                             Settings.DevDebugMode,
                                             Settings.HideMaps,
                                             Settings.SearchRouteResults,
-                                            Settings.TimeOrderedDepartures -> {}
+                                            Settings.TimeOrderedDepartures,
+                                            Settings.InSeatTransfers -> {}
                                         }
                                     },
                                 )

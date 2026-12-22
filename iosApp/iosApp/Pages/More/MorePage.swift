@@ -100,7 +100,8 @@ struct MorePage: View {
                                                 locale: NSLocalizedString("key/current_locale", comment: "")
                                             )
                                         }
-                                    case .devDebugMode, .hideMaps, .searchRouteResults, .timeOrderedDepartures:
+                                    case .devDebugMode, .hideMaps, .searchRouteResults, .timeOrderedDepartures,
+                                         .inSeatTransfers:
                                         break
                                     }
                                 }

@@ -138,6 +138,7 @@ class TripDetailsStopListTest {
             patternIdsByStop: Map<String, List<String>> = emptyMap(),
             trip: Trip? = null,
             isLastTrip: Boolean = false,
+            transferPredictions: Map<String, PredictionsStreamDataResponse> = emptyMap(),
         ): TripDetailsStopList? {
             val actualTrip = trip ?: _trip ?: defaultTrip()
             return TripDetailsStopList.fromPieces(
@@ -148,6 +149,7 @@ class TripDetailsStopListTest {
                 AlertsStreamDataResponse(objects),
                 globalData(patternIdsByStop),
                 isLastTrip,
+                transferPredictions,
             )
         }
 
@@ -859,6 +861,217 @@ class TripDetailsStopListTest {
     }
 
     @Test
+    fun `fromPieces includes schedule transfers starting after the transfer stop`() = test {
+        val route = objects.route {}
+        val mainTrip = trip { routeId = route.id.idText }
+        val sched1 = schedule("A", 10, routeId = route.id)
+        val sched2 = schedule("B", 20, routeId = route.id)
+
+        val transferTrip1 = trip { routeId = route.id.idText }
+        val transferSched1 = schedule("B", 1, routeId = route.id)
+        val transferSched2 = schedule("C", 2, routeId = route.id)
+        val transferSched3 = schedule("D", 3, routeId = route.id)
+
+        val transferTrip2 = trip { routeId = route.id.idText }
+        val transferSched4 = schedule("D", 1, routeId = route.id)
+        val transferSched5 = schedule("E", 2, routeId = route.id)
+
+        assertEquals(
+            TripDetailsStopList(
+                mainTrip,
+                listOf(entry("A", 10, schedule = sched1), entry("B", 20, schedule = sched2)),
+                entry("A", 10, schedule = sched1),
+                transfers =
+                    listOf(
+                        TripDetailsStopList(
+                            transferTrip1,
+                            listOf(
+                                entry("C", 2, schedule = transferSched2),
+                                entry("D", 3, schedule = transferSched3),
+                            ),
+                        ),
+                        TripDetailsStopList(
+                            transferTrip2,
+                            listOf(entry("E", 2, schedule = transferSched5)),
+                        ),
+                    ),
+            ),
+            fromPieces(
+                TripSchedulesResponse.Schedules(
+                    listOf(sched1, sched2),
+                    listOf(
+                        TripSchedulesResponse.Schedules.SchedulesTransfer(
+                            transferTrip1,
+                            "B",
+                            listOf(transferSched1, transferSched2, transferSched3),
+                        ),
+                        TripSchedulesResponse.Schedules.SchedulesTransfer(
+                            transferTrip2,
+                            "D",
+                            listOf(transferSched4, transferSched5),
+                        ),
+                    ),
+                ),
+                null,
+                trip = mainTrip,
+            ),
+        )
+    }
+
+    @Test
+    fun `fromPieces includes stop ID transfers starting after the transfer stop`() = test {
+        val route = objects.route {}
+        val mainTrip = trip { routeId = route.id.idText }
+        val transferTrip = trip {
+            routeId = route.id.idText
+            stopIds = listOf(stop("B").id, stop("C").id, stop("D").id)
+        }
+        val transferTripWithoutStops = trip { routeId = route.id.idText }
+
+        assertEquals(
+            TripDetailsStopList(
+                mainTrip,
+                listOf(entry("A", 998), entry("B", 999)),
+                entry("A", 998),
+                transfers =
+                    listOf(
+                        TripDetailsStopList(transferTrip, listOf(entry("C", 998), entry("D", 999))),
+                    ),
+            ),
+            fromPieces(
+                TripSchedulesResponse.StopIds(
+                    listOf(stop("A").id, stop("B").id),
+                    listOf(
+                        TripSchedulesResponse.StopIds.StopIdsTransfer(transferTrip, "B"),
+                        TripSchedulesResponse.StopIds.StopIdsTransfer(
+                            transferTripWithoutStops,
+                            "D",
+                        ),
+                    ),
+                ),
+                null,
+                trip = mainTrip,
+            ),
+        )
+    }
+
+    @Test
+    fun `fromPieces includes predictions and vehicle for transfer trips`() = test {
+        val route = objects.route {}
+        val mainTrip = trip { routeId = route.id.idText }
+        val sched1 = schedule("A", 10, routeId = route.id)
+        val sched2 = schedule("B", 20, routeId = route.id)
+
+        val transferTrip = trip { routeId = route.id.idText }
+        val transferSched1 = schedule("B", 1, routeId = route.id)
+        val transferSched2 = schedule("C", 2, routeId = route.id)
+        val transferSched3 = schedule("D", 3, routeId = route.id)
+        val transferPred2 = objects.prediction {
+            stopId = stop("C").id
+            stopSequence = 2
+            routeId = route.id.idText
+            trip = transferTrip
+        }
+        val transferPred3 = objects.prediction {
+            stopId = stop("D").id
+            stopSequence = 3
+            routeId = route.id.idText
+            trip = transferTrip
+        }
+        val vehicle = objects.vehicle {
+            tripId = transferTrip.id
+            currentStatus = Vehicle.CurrentStatus.InTransitTo
+            currentStopSequence = 2
+        }
+
+        val result =
+            fromPieces(
+                TripSchedulesResponse.Schedules(
+                    listOf(sched1, sched2),
+                    listOf(
+                        TripSchedulesResponse.Schedules.SchedulesTransfer(
+                            transferTrip,
+                            "B",
+                            listOf(transferSched1, transferSched2, transferSched3),
+                        ),
+                    ),
+                ),
+                PredictionsStreamDataResponse(emptyMap(), emptyMap(), emptyMap()),
+                vehicle = vehicle,
+                trip = mainTrip,
+                transferPredictions =
+                    mapOf(
+                        transferTrip.id to
+                            PredictionsStreamDataResponse(
+                                mapOf(
+                                    transferPred2.id to transferPred2,
+                                    transferPred3.id to transferPred3,
+                                ),
+                                mapOf(transferTrip.id to transferTrip),
+                                mapOf(vehicle.id to vehicle),
+                            ),
+                    ),
+            )
+
+        assertEquals(
+            listOf(
+                entry(
+                    "C",
+                    2,
+                    schedule = transferSched2,
+                    prediction = transferPred2,
+                    vehicle = vehicle,
+                ),
+                entry(
+                    "D",
+                    3,
+                    schedule = transferSched3,
+                    prediction = transferPred3,
+                    vehicle = vehicle,
+                ),
+            ),
+            result?.transfers?.single()?.stops,
+        )
+        assertEquals(
+            listOf(entry("A", 10, schedule = sched1), entry("B", 20, schedule = sched2)),
+            result?.stops,
+        )
+    }
+
+    @Test
+    fun `fromPieces does not mark transfers as last trip`() = test {
+        val route = objects.route {}
+        val mainTrip = trip { routeId = route.id.idText }
+        val sched1 = schedule("A", 10, routeId = route.id)
+        val transferTrip = trip { routeId = route.id.idText }
+        val transferSched1 = schedule("A", 1, routeId = route.id)
+        val transferSched2 = schedule("B", 2, routeId = route.id)
+
+        val result =
+            fromPieces(
+                TripSchedulesResponse.Schedules(
+                    listOf(sched1),
+                    listOf(
+                        TripSchedulesResponse.Schedules.SchedulesTransfer(
+                            transferTrip,
+                            "A",
+                            listOf(transferSched1, transferSched2),
+                        ),
+                    ),
+                ),
+                null,
+                trip = mainTrip,
+                isLastTrip = true,
+            )
+
+        assertEquals(listOf(true), result?.stops?.map { it.isLastTrip })
+        assertEquals(
+            listOf(false),
+            result?.transfers?.single()?.stops?.map { it.isLastTrip },
+        )
+    }
+
+    @Test
     fun `splitForTarget distinguishes duplicate stop IDs by stop sequence`() = test {
         val list = stopListOf(entry("A", 10), entry("B", 20), entry("C", 30), entry("A", 40))
 
@@ -1019,6 +1232,84 @@ class TripDetailsStopListTest {
             ),
             list.splitForTarget("D", 40, globalData()),
         )
+    }
+
+    @Test
+    fun `splitForTarget includes transfers after following stops`() = test {
+        val entryA = entry("A", 10)
+        val entryB = entry("B", 20)
+        val transfer1 =
+            TripDetailsStopList(
+                trip { id = "transfer1" },
+                listOf(entry("C", 1), entry("D", 2)),
+            )
+        val transfer2 = TripDetailsStopList(trip { id = "transfer2" }, listOf(entry("E", 1)))
+        val list =
+            TripDetailsStopList(
+                Trip("main", 0, "", Route.Id("")),
+                listOf(entryA, entryB),
+                entryA,
+                transfers = listOf(transfer1, transfer2),
+            )
+
+        assertEquals(
+            TripDetailsStopList.TargetSplit(
+                firstStop = null,
+                collapsedStops = emptyList(),
+                targetStop = entryA,
+                followingStops = listOf(entryB),
+                followingTransfers = listOf(transfer1, transfer2),
+            ),
+            list.splitForTarget("A", 10, globalData()),
+        )
+    }
+
+    @Test
+    fun `splitForTarget ends transfers at a loop back to the target`() = test {
+        val entryA = entry("A", 10)
+        val entryB = entry("B", 20)
+        val transfer1 = TripDetailsStopList(trip { id = "transfer1" }, listOf(entry("C", 1)))
+        val transfer2 =
+            TripDetailsStopList(
+                trip { id = "transfer2" },
+                listOf(entry("D", 1), entry("A2", 2), entry("B", 3)),
+            )
+        val transfer3 = TripDetailsStopList(trip { id = "transfer3" }, listOf(entry("E", 1)))
+        val list =
+            TripDetailsStopList(
+                Trip("main", 0, "", Route.Id("")),
+                listOf(entryA, entryB),
+                entryA,
+                transfers = listOf(transfer1, transfer2, transfer3),
+            )
+
+        assertEquals(
+            listOf(
+                transfer1,
+                transfer2.copy(stops = transfer2.stops.take(2)),
+            ),
+            list.splitForTarget("A", 10, globalData()).followingTransfers,
+        )
+    }
+
+    @Test
+    fun `splitForTarget omits transfers when truncated by an alert`() = test {
+        val shuttleAlert = alert(Alert.Effect.Shuttle)
+        val entryA = entry("A", 10)
+        val entryB = entry("B", 20, alert = shuttleAlert)
+        val entryC = entry("C", 30, alert = shuttleAlert)
+        val list =
+            TripDetailsStopList(
+                Trip("main", 0, "", Route.Id("")),
+                listOf(entryA, entryB, entryC),
+                entryA,
+                transfers =
+                    listOf(
+                        TripDetailsStopList(trip { id = "transfer" }, listOf(entry("D", 1))),
+                    ),
+            )
+
+        assertEquals(emptyList(), list.splitForTarget("A", 10, globalData()).followingTransfers)
     }
 
     @Test
