@@ -215,6 +215,7 @@
     <string name="is_stops_away_from">%1$s nan %2$d arè anvan li rive nan %3$s</string>
     <string name="last">Dènye</string>
     <string name="last_trip">Dènye vwayaj la</string>
+    <string name="later_predictions_not_available_yet">Prediksyon pou pita yo poko disponib</string>
     <string name="later_today">pita jodi a</string>
     <string name="less_common_stop">Arè ki mwens komen</string>
     <string name="less_common_stops">&lt;b&gt;%1$d&lt;/b&gt; arè ki pa twò komen yo</string>

@@ -215,6 +215,7 @@
     <string name="is_stops_away_from">%1$s está a %2$d paradas de %3$s</string>
     <string name="last">Último</string>
     <string name="last_trip">Última viagem</string>
+    <string name="later_predictions_not_available_yet">Previsões posteriores ainda não estão disponíveis</string>
     <string name="later_today">mais tarde hoje</string>
     <string name="less_common_stop">Parada menos comum</string>
     <string name="less_common_stops">&lt;b&gt;%1$d&lt;/b&gt; paradas menos comuns</string>

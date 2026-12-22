@@ -212,6 +212,7 @@
     <string name="is_stops_away_from">%1$s cách %3$s %2$d điểm dừng</string>
     <string name="last">Chuyến cuối</string>
     <string name="last_trip">Chuyến cuối cùng</string>
+    <string name="later_predictions_not_available_yet">Chưa có dự đoán trễ chuyến</string>
     <string name="later_today">trong ngày hôm nay</string>
     <string name="less_common_stop">Điểm dừng ít phổ biến hơn</string>
     <string name="less_common_stops">&lt;b&gt;%1$d&lt;/b&gt; điểm dừng ít phổ biến hơn</string>

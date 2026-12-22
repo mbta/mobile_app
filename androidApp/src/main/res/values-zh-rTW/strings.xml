@@ -212,6 +212,7 @@
     <string name="is_stops_away_from">%1$s距離 %3$s 還有 %2$d 站</string>
     <string name="last">末班車</string>
     <string name="last_trip">末班車</string>
+    <string name="later_predictions_not_available_yet">尚無後續班次的預估時間</string>
     <string name="later_today">今天稍晚</string>
     <string name="less_common_stop">較少車次停靠的站點</string>
     <string name="less_common_stops">&lt;b&gt;%1$d&lt;/b&gt; 個站點不會每班車都停</string>
