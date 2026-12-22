@@ -5494,6 +5494,60 @@ class RouteCardDataTest {
     }
 
     @Test
+    fun `downstream alerts exclude alerts with a blocklisted stop`() = runBlocking {
+        val objects = ObjectCollectionBuilder()
+        val route = objects.route { type = RouteType.HEAVY_RAIL }
+        val target = objects.stop { id = "target" }
+        val unblocked = objects.stop { id = "unblocked" }
+        val blocked = objects.stop { id = "blocked" }
+
+        val pattern =
+            objects.routePattern(route) {
+                canonical = true
+                typicality = RoutePattern.Typicality.Typical
+                directionId = 0
+                representativeTrip {
+                    directionId = 0
+                    stopIds = listOf(target.id, unblocked.id, blocked.id)
+                }
+            }
+        val unblockedAlert = objects.alert {
+            effect = Alert.Effect.Suspension
+            informedEntity(route = route.id.idText, stop = unblocked.id)
+        }
+        val blockedAlert = objects.alert {
+            effect = Alert.Effect.Suspension
+            informedEntity(route = route.id.idText, stop = blocked.id)
+        }
+        val now = EasternTimeInstant.now()
+        val patternIdsByStop = mapOf(target.id to listOf(pattern.id))
+
+        suspend fun downstreamAlerts(alert: Alert, blocklist: List<String>): List<Alert> {
+            val global = GlobalResponse(objects, patternIdsByStop, stopBlocklist = blocklist)
+            val cards =
+                RouteCardData.routeCardsForStopList(
+                    stopIds = listOf(target.id),
+                    globalData = global,
+                    sortByDistanceFrom = null,
+                    schedules = ScheduleResponse(objects),
+                    predictions = PredictionsStreamDataResponse(objects),
+                    alerts = AlertsStreamDataResponse(mapOf(alert.id to alert)),
+                    now = now,
+                    context = RouteCardData.Context.RouteStop,
+                )
+            return checkNotNull(cards)
+                .single()
+                .stopData
+                .single()
+                .data
+                .single()
+                .alertsDownstream(null, null)
+        }
+        assertEquals(listOf(unblockedAlert), downstreamAlerts(unblockedAlert, listOf(blocked.id)))
+        assertEquals(emptyList(), downstreamAlerts(blockedAlert, listOf(blocked.id)))
+    }
+
+    @Test
     fun `subway downstream alerts only consider canonical patterns`() = runBlocking {
         val objects = ObjectCollectionBuilder()
         val route = objects.route { type = RouteType.HEAVY_RAIL }

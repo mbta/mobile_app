@@ -6,6 +6,7 @@ import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
 import com.mbta.tid.mbta_app.model.response.PredictionsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.ScheduleResponse
+import com.mbta.tid.mbta_app.model.response.isStopBlocklisted
 import com.mbta.tid.mbta_app.model.routeStopPage.TileData
 import com.mbta.tid.mbta_app.model.routeStopPage.TileGroups
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
@@ -1157,7 +1158,11 @@ public data class RouteCardData(
 
                     val downstreamAlerts =
                         Alert.alertsDownstreamForPatterns(
-                            activeRelevantAlerts,
+                            activeRelevantAlerts.filter {
+                                it.informedEntity.all { ie ->
+                                    ie.stop == null || !globalData.isStopBlocklisted(ie.stop)
+                                }
+                            },
                             leafBuilder.routePatterns.orEmpty().filter {
                                 !routeType.isSubway() || it.canonical
                             },

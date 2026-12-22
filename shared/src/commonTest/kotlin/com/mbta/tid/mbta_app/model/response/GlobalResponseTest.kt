@@ -24,6 +24,35 @@ import kotlinx.datetime.Month
 
 class GlobalResponseTest {
     @Test
+    fun `isStopBlocklisted matches a stop directly even when it is absent from global data`() {
+        val objects = ObjectCollectionBuilder()
+        val stop = objects.stop { id = "blocked" }
+        val otherStop = objects.stop { id = "other" }
+        val global = GlobalResponse(objects, emptyMap(), stopBlocklist = listOf(stop.id))
+
+        assertTrue(global.isStopBlocklisted(stop.id))
+        assertFalse(global.isStopBlocklisted(otherStop.id))
+    }
+
+    @Test
+    fun `isStopBlocklisted matches a blocklisted parent but not siblings of a blocklisted child`() {
+        val objects = ObjectCollectionBuilder()
+        val parent = objects.stop { id = "parent" }
+        val child = objects.stop {
+            id = "child"
+            parentStationId = parent.id
+        }
+        val sibling = objects.stop {
+            id = "sibling"
+            parentStationId = parent.id
+        }
+        val parentBlocked = GlobalResponse(objects, emptyMap(), stopBlocklist = listOf(parent.id))
+
+        assertTrue(parentBlocked.isStopBlocklisted(parent.id))
+        assertTrue(parentBlocked.isStopBlocklisted(child.id))
+    }
+
+    @Test
     fun `withRealtimeAlertsByStop properly maps alerts`() {
         val objects = ObjectCollectionBuilder()
         val stop = objects.stop { id = "1" }

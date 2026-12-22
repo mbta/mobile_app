@@ -76,6 +76,7 @@ class RouteStopDeparturesViewTest {
             name = "Sample Route Pattern"
             routeId = "route_1"
             representativeTripId = "trip_1"
+            canonical = true
         }
     val routePatternTwo =
         builder.routePattern(route) {
@@ -84,6 +85,7 @@ class RouteStopDeparturesViewTest {
             name = "Sample Route Pattern Two"
             routeId = "route_1"
             representativeTripId = "trip_1"
+            canonical = true
         }
     val downstreamStop = builder.stop {
         id = "stop_2"
@@ -650,7 +652,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tripFilter = TripDetailsFilter(trip.id, null, null),
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = alertResponse,

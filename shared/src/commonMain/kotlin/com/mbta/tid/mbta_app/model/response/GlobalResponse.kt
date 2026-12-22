@@ -226,4 +226,5 @@ internal constructor(
 @OptIn(ExperimentalObjCRefinement::class)
 @ShouldRefineInSwift
 public fun GlobalResponse?.isStopBlocklisted(stopId: String): Boolean =
-    stopId in (this?.stopBlocklist.orEmpty())
+    stopId in (this?.stopBlocklist.orEmpty()) ||
+        this?.stops?.get(stopId)?.parentStationId in (this?.stopBlocklist.orEmpty())
