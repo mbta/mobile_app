@@ -3263,11 +3263,69 @@ class RouteCardDataLeafTest {
         assertEquals(listOf(generalAlert), leaf.alertsHere(tripId = trip3.id))
         assertEquals(
             listOf(generalAlert, trip1Alert, trip2Alert),
-            leaf.alertsDownstream(tripId = null),
+            leaf.alertsDownstream(routeId = null, tripId = null),
         )
-        assertEquals(listOf(generalAlert, trip1Alert), leaf.alertsDownstream(tripId = trip1.id))
-        assertEquals(listOf(generalAlert, trip2Alert), leaf.alertsDownstream(tripId = trip2.id))
-        assertEquals(listOf(generalAlert), leaf.alertsDownstream(tripId = trip3.id))
+        assertEquals(
+            listOf(generalAlert, trip1Alert),
+            leaf.alertsDownstream(routeId = null, tripId = trip1.id),
+        )
+        assertEquals(
+            listOf(generalAlert, trip2Alert),
+            leaf.alertsDownstream(routeId = null, tripId = trip2.id),
+        )
+        assertEquals(listOf(generalAlert), leaf.alertsDownstream(routeId = null, tripId = trip3.id))
+    }
+
+    @Test
+    fun `alertsDownstream route match`() {
+        val objects = ObjectCollectionBuilder()
+        val route1 = objects.route()
+        val route2 = objects.route()
+        val route3 = objects.route()
+        val stop = objects.stop()
+        val generalAlert = objects.alert {
+            informedEntity(listOf(Alert.InformedEntity.Activity.Board))
+        }
+        val route1Alert = objects.alert {
+            informedEntity(
+                listOf(Alert.InformedEntity.Activity.Board),
+                route = route1.id.idText,
+            )
+        }
+        val route2Alert = objects.alert {
+            informedEntity(
+                listOf(Alert.InformedEntity.Activity.Board),
+                route = route2.id.idText,
+            )
+        }
+        val leaf =
+            RouteCardData.Leaf(
+                LineOrRoute.Route(route1),
+                stop,
+                direction = Direction(0, route1),
+                routePatterns = emptyList(),
+                stopIds = emptySet(),
+                upcomingTrips = listOf(),
+                alertsHere = listOf(),
+                hasSchedulesToday = true,
+                allDataLoaded = true,
+                subwayServiceStartTime = null,
+                alertsDownstream = listOf(generalAlert, route1Alert, route2Alert),
+                context = RouteCardData.Context.RouteStop,
+            )
+
+        assertEquals(
+            listOf(generalAlert, route1Alert, route2Alert),
+            leaf.alertsDownstream(routeId = null),
+        )
+        assertEquals(
+            listOf(generalAlert, route1Alert),
+            leaf.alertsDownstream(routeId = route1.id),
+        )
+        assertEquals(
+            listOf(generalAlert, route2Alert),
+            leaf.alertsDownstream(routeId = route2.id),
+        )
     }
 
     /**

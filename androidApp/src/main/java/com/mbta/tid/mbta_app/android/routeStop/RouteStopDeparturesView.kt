@@ -126,21 +126,26 @@ fun RouteStopDeparturesView(
         SettingsCache.get(Settings.StationAccessibility) && !global.isStopBlocklisted(stopId)
     val showParking = SettingsCache.get(Settings.ParkingAlerts) && !global.isStopBlocklisted(stopId)
 
+    val selectedTrip = tripFilter?.let { filter ->
+        leaf.upcomingTrips.firstOrNull { it.trip.id == filter.tripId }
+    }
+
+    val downstreamAlerts =
+        leaf.alertsDownstream(
+            selectedTrip?.routeId ?: (lineOrRoute as? LineOrRoute.Route)?.id,
+            tripFilter?.tripId,
+        )
+
     val displayAlerts =
         DisplayAlerts.forAlertsAtStop(
             leaf.alertsHere(tripFilter?.tripId),
-            leaf.alertsDownstream(tripFilter?.tripId),
+            downstreamAlerts,
             showStationAccessibility,
             showParking,
             now,
         )
 
-    val downstreamAlerts: List<Alert> = leaf.alertsDownstream(tripId = tripFilter?.tripId)
-
-    val selectedTripIsCancelled =
-        if (tripFilter != null)
-            leaf.upcomingTrips.any { it.trip.id == tripFilter.tripId && it.isCancelled }
-        else false
+    val selectedTripIsCancelled = selectedTrip?.isCancelled == true
 
     val routeAccents = TripRouteAccents(lineOrRoute.sortRoute)
 

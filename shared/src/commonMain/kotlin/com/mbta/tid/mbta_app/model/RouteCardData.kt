@@ -193,10 +193,11 @@ public data class RouteCardData(
             )
         }
 
-        public fun alertsDownstream(tripId: String? = null): List<Alert> =
+        public fun alertsDownstream(routeId: Route.Id?, tripId: String? = null): List<Alert> =
             alertsDownstream.filter { alert ->
                 alert.anyInformedEntityMatches(
                     tripId = tripId?.let { Matcher.Data(it) } ?: Matcher.Wildcard(),
+                    routeId = routeId?.let { Matcher.Data(it) } ?: Matcher.Wildcard(),
                 )
             }
 
