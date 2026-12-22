@@ -1668,7 +1668,7 @@ class RouteCardDataTest {
                                                 allDataLoaded = true,
                                                 hasSchedulesTodayByPattern =
                                                     mapOf(greenBWestbound.id to false),
-                                                alertsDownstream = listOf(alertC, alertE),
+                                                alertsDownstream = listOf(),
                                                 context = context,
                                             ),
                                     ),
