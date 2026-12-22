@@ -5494,6 +5494,84 @@ class RouteCardDataTest {
     }
 
     @Test
+    fun `subway downstream alerts only consider canonical patterns`() = runBlocking {
+        val objects = ObjectCollectionBuilder()
+        val route = objects.route { type = RouteType.HEAVY_RAIL }
+        val target = objects.stop { id = "target" }
+        val canonicalDownstream = objects.stop { id = "canonical_downstream" }
+        val atypicalDownstream = objects.stop { id = "atypical_downstream" }
+
+        val canonicalPattern =
+            objects.routePattern(route) {
+                canonical = true
+                typicality = RoutePattern.Typicality.Typical
+                directionId = 0
+                representativeTrip {
+                    directionId = 0
+                    stopIds = listOf(target.id, canonicalDownstream.id)
+                }
+            }
+        val atypicalPattern =
+            objects.routePattern(route) {
+                canonical = false
+                typicality = RoutePattern.Typicality.Atypical
+                directionId = 0
+                representativeTrip {
+                    directionId = 0
+                    stopIds = listOf(target.id, atypicalDownstream.id)
+                }
+            }
+
+        val canonicalAlert = objects.alert {
+            effect = Alert.Effect.Suspension
+            informedEntity(
+                listOf(Alert.InformedEntity.Activity.Exit),
+                route = route.id.idText,
+                stop = canonicalDownstream.id,
+            )
+        }
+        val atypicalAlert = objects.alert {
+            effect = Alert.Effect.Suspension
+            informedEntity(
+                listOf(Alert.InformedEntity.Activity.Exit),
+                route = route.id.idText,
+                stop = atypicalDownstream.id,
+            )
+        }
+
+        val global =
+            GlobalResponse(
+                objects,
+                mapOf(
+                    target.id to listOf(canonicalPattern.id, atypicalPattern.id),
+                    canonicalDownstream.id to listOf(canonicalPattern.id),
+                    atypicalDownstream.id to listOf(atypicalPattern.id),
+                ),
+            )
+        val now = EasternTimeInstant.now()
+        val routeCards =
+            RouteCardData.routeCardsForStopList(
+                stopIds = listOf(target.id),
+                globalData = global,
+                sortByDistanceFrom = null,
+                schedules = ScheduleResponse(objects),
+                predictions = PredictionsStreamDataResponse(objects),
+                alerts =
+                    AlertsStreamDataResponse(
+                        mapOf(
+                            canonicalAlert.id to canonicalAlert,
+                            atypicalAlert.id to atypicalAlert,
+                        ),
+                    ),
+                now = now,
+                context = RouteCardData.Context.RouteStop,
+            )
+
+        val leaf = checkNotNull(routeCards).single().stopData.single().data.single()
+        assertEquals(listOf(canonicalAlert), leaf.alertsDownstream(null, null))
+    }
+
+    @Test
     fun `RouteCardData routeCardsForStopList returns alertsHere and downstream alerts`() =
         runBlocking() {
             val context = RouteCardData.Context.NearbyTransit
@@ -5508,6 +5586,7 @@ class RouteCardDataTest {
             val braintree = objects.stop { id = "braintree" }
             val routePatternAshmont =
                 objects.routePattern(route) {
+                    canonical = true
                     typicality = RoutePattern.Typicality.Typical
                     directionId = 0
                     representativeTrip {
@@ -5518,6 +5597,7 @@ class RouteCardDataTest {
                 }
             val routePatternBraintree =
                 objects.routePattern(route) {
+                    canonical = true
                     typicality = RoutePattern.Typicality.Typical
                     directionId = 0
                     representativeTrip {

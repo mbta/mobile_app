@@ -1158,7 +1158,9 @@ public data class RouteCardData(
                     val downstreamAlerts =
                         Alert.alertsDownstreamForPatterns(
                             activeRelevantAlerts,
-                            leafBuilder.routePatterns.orEmpty(),
+                            leafBuilder.routePatterns.orEmpty().filter {
+                                !routeType.isSubway() || it.canonical
+                            },
                             routeType,
                             leafBuilder.stopIds.orEmpty(),
                             globalData.trips,
