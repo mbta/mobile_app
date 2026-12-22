@@ -10,6 +10,60 @@ import ViewInspector
 import XCTest
 
 final class StopOverviewRoutesViewTests: XCTestCase {
+    @MainActor func testFavoritesReachFilterPills() throws {
+        let objects = ObjectCollectionBuilder()
+        let stop = objects.stop { _ in }
+        let routes = [objects.route(), objects.route()]
+        let now = EasternTimeInstant.now()
+        let cards = routes.map { route in
+            RouteCardData(
+                lineOrRoute: .route(route),
+                stopData: [.init(route: route, stop: stop, data: [
+                    RouteCardData.Leaf(
+                        lineOrRoute: .route(route),
+                        stop: stop,
+                        direction: .init(directionId: 0, route: route),
+                        routePatterns: [],
+                        stopIds: [stop.id],
+                        upcomingTrips: [],
+                        alertsHere: [],
+                        allDataLoaded: true,
+                        hasSchedulesToday: true,
+                        subwayServiceStartTime: nil,
+                        alertsDownstream: [],
+                        context: .stopOverview
+                    ),
+                ])],
+                at: now
+            )
+        }
+        let global = GlobalResponse(objects: objects)
+        loadKoinMocks(objects: objects)
+        let sut = StopOverviewRoutesView(
+            stop: stop,
+            departureGroupingMode: .byTime,
+            data: .init(
+                filteredWith: .init(stopId: stop.id),
+                routeCards: cards,
+                timeOrdered: TimeOrderedDepartures.companion.build(
+                    routeCards: cards, selectedRouteIds: [], favoriteRouteIds: [], globalData: global, now: now
+                )
+            ),
+            servedRoutes: PillFilter.companion.fromRouteCards(routeCardData: cards, global: global),
+            errorBannerVM: MockErrorBannerViewModel(),
+            now: now,
+            globalData: global,
+            favorites: .init(routeStopDirection: [
+                RouteStopDirection(route: routes[1].id, stop: stop.id, direction: 0): FavoriteSettings(),
+            ]),
+            navCallbacks: .companion.empty,
+            navManager: .init()
+        ).withFixedSettings([:])
+        let pills = try sut.inspect().find(StopOverviewFilterPills.self).findAll(RoutePill.self)
+        XCTAssertEqual(try pills[0].actualView().route, routes[1])
+        XCTAssertEqual(try pills.map { try $0.actualView().isFavorite }, [true, false])
+    }
+
     @MainActor func testFilterPillCallbacks() throws {
         let objects = ObjectCollectionBuilder()
         let route1 = objects.route { $0.shortName = "57" }

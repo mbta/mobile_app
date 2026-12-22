@@ -106,6 +106,10 @@ public class MoreViewModel(
                             label = SharedString.ParkingAlerts,
                             settings = Settings.ParkingAlerts,
                         ),
+                        MoreItem.Toggle(
+                            label = SharedString.InSeatTransfers,
+                            settings = Settings.InSeatTransfers,
+                        ),
                         MoreItem.Action(
                             label = SharedString.Crash,
                             action = {

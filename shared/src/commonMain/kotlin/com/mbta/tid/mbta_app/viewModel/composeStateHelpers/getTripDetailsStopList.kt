@@ -39,6 +39,7 @@ public fun getTripDetailsStopList(
                     allAlerts,
                     globalResponse,
                     tripFilter.isLastTrip,
+                    tripData.transferPredictions,
                 )
             } else {
                 null

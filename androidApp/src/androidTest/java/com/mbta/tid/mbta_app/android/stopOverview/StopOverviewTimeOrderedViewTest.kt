@@ -5,17 +5,21 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.mbta.tid.mbta_app.android.loadKoinMocks
 import com.mbta.tid.mbta_app.android.testUtils.waitUntilExactlyOneExistsDefaultTimeout
+import com.mbta.tid.mbta_app.model.Alert
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.Direction
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.RouteCardData
+import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.RouteType
@@ -104,12 +108,13 @@ class StopOverviewTimeOrderedViewTest {
     private fun setContent(
         vm: MockStopCentricViewModel,
         updatePageFilters: (RouteStopPageFilters) -> Unit = {},
+        isFavorite: (RouteStopDirection) -> Boolean? = { false },
     ) {
         composeTestRule.setContent {
             StopOverviewView(
                 stopId = stop.id,
                 now = now,
-                isFavorite = { false },
+                isFavorite = isFavorite,
                 navCallbacks = NavigationCallbacks.empty,
                 updatePageFilters = updatePageFilters,
                 openModal = {},
@@ -162,7 +167,7 @@ class StopOverviewTimeOrderedViewTest {
                 ),
             )
         var openedFilters: RouteStopPageFilters? = null
-        setContent(vm) { openedFilters = it }
+        setContent(vm, updatePageFilters = { openedFilters = it })
 
         composeTestRule.waitUntilExactlyOneExistsDefaultTimeout(hasText("Watertown Yard"))
         composeTestRule.onNodeWithText("3 min").assertExists()
@@ -243,5 +248,65 @@ class StopOverviewTimeOrderedViewTest {
         composeTestRule.onNodeWithText("3 min").assertExists()
         composeTestRule.onNodeWithText("No upcoming departures").assertExists()
         composeTestRule.onNodeWithText("Service ended").assertExists()
+    }
+
+    @Test
+    fun testFavoriteAndWarningScopedToDirection() {
+        val reverseTrip = builder.trip {
+            routeId = route.id.idText
+            directionId = 1
+            headsign = "Kenmore"
+        }
+        val reversePrediction = builder.prediction {
+            trip = reverseTrip
+            stopId = stop.id
+            departureTime = now.plus(5.minutes)
+        }
+        fun leaf(directionId: Int, trip: UpcomingTrip, alertsDownstream: List<Alert>) =
+            RouteCardData.Leaf(
+                lineOrRoute,
+                stop,
+                Direction(directionId, route),
+                emptyList(),
+                setOf(stop.id),
+                listOf(trip),
+                alertsHere = emptyList(),
+                allDataLoaded = true,
+                hasSchedulesToday = true,
+                subwayServiceStartTime = null,
+                alertsDownstream = alertsDownstream,
+                context = RouteCardData.Context.StopOverview,
+            )
+        val warning = builder.alert { effect = Alert.Effect.Detour }
+        val outboundLeaf = leaf(0, UpcomingTrip(departureTrip, prediction), listOf(warning))
+        val reverseLeaf = leaf(1, UpcomingTrip(reverseTrip, reversePrediction), emptyList())
+        val cards =
+            listOf(
+                RouteCardData(
+                    lineOrRoute,
+                    listOf(
+                        RouteCardData.RouteStopData(route, stop, listOf(outboundLeaf, reverseLeaf)),
+                    ),
+                    now,
+                ),
+            )
+        val vm =
+            MockStopCentricViewModel(
+                StopCentricViewModel.State(
+                    StopCentricViewModel.RouteData.StopOverview(
+                        StopOverviewPageFilters(stop.id),
+                        cards,
+                        TimeOrderedDepartures.build(cards, emptySet(), emptySet(), global, now),
+                    ),
+                    departureGroupingMode = DepartureGroupingMode.ByTime,
+                ),
+            )
+        setContent(vm, isFavorite = { it == outboundLeaf.routeStopDirection })
+
+        composeTestRule.onNodeWithText("Kenmore").assertExists()
+        composeTestRule
+            .onAllNodes(hasContentDescription("favorite stop 57 bus"))
+            .assertCountEquals(1)
+        composeTestRule.onAllNodes(hasContentDescription("Alert")).assertCountEquals(1)
     }
 }

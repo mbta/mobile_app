@@ -89,6 +89,9 @@ internal fun getTripData(
     var trip: Trip? by remember { mutableStateOf(null) }
     var tripSchedules: TripSchedulesResponse? by remember { mutableStateOf(null) }
     var tripPredictions: PredictionsStreamDataResponse? by remember { mutableStateOf(null) }
+    var transferPredictions: Map<String, PredictionsStreamDataResponse> by remember {
+        mutableStateOf(emptyMap())
+    }
     var vehicleResponse: VehicleSubscriptionResponse? by remember { mutableStateOf(null) }
     var tripLoading: Boolean by remember { mutableStateOf(true) }
 
@@ -103,6 +106,7 @@ internal fun getTripData(
         trip = null
         tripSchedules = null
         tripPredictions = null
+        transferPredictions = emptyMap()
         vehicleResponse = null
         tripLoading = true
     }
@@ -156,6 +160,17 @@ internal fun getTripData(
             )
         else null
 
+    val transferTripIds =
+        remember(tripSchedules) { tripSchedules?.transfers?.map { it.trip.id }.orEmpty() }
+    transferPredictions =
+        subscribeToTransferPredictions(
+            tripFilter,
+            if (shouldTryLoadingTrip) transferTripIds else emptyList(),
+            errorKey,
+            active,
+            errorBannerRepository,
+        )
+
     vehicleResponse =
         subscribeToVehicle(
             tripFilter?.vehicleId,
@@ -187,7 +202,15 @@ internal fun getTripData(
         }
     }
 
-    LaunchedEffect(tripFilter, trip, tripSchedules, tripPredictions, vehicleResponse, context) {
+    LaunchedEffect(
+        tripFilter,
+        trip,
+        tripSchedules,
+        tripPredictions,
+        transferPredictions,
+        vehicleResponse,
+        context,
+    ) {
         val resolvedTrip = trip
         result =
             if (
@@ -204,6 +227,7 @@ internal fun getTripData(
                     tripSchedules,
                     tripPredictions,
                     vehicleResponse?.vehicle,
+                    transferPredictions,
                 )
             } else if (tripFilter != null && vehicleResponse?.vehicle != null && !tripLoading) {
                 TripData(tripFilter, null, null, null, vehicleResponse?.vehicle)

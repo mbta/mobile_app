@@ -13,7 +13,7 @@ struct PredictionRowView: View {
     @ObserveInjection var inject
     enum PillDecoration {
         case none
-        case onRow(route: Route)
+        case onRow(route: Route, isFavorite: Bool = false, warningAlertIconName: String? = nil)
         case onDirectionDestination(route: Route)
     }
 
@@ -34,9 +34,14 @@ struct PredictionRowView: View {
     var body: some View {
         HStack(spacing: 0) {
             HStack(spacing: 0) {
-                if case let .onRow(route) = pillDecoration {
-                    RoutePill(route: route, type: .fixed, warningAlertIconName: predictions.warningAlert?.iconName)
-                        .padding(.trailing, 8)
+                if case let .onRow(route, isFavorite, warningAlertIconName) = pillDecoration {
+                    RoutePill(
+                        route: route,
+                        type: .fixed,
+                        isFavorite: isFavorite,
+                        warningAlertIconName: predictions.warningAlert?.iconName ?? warningAlertIconName
+                    )
+                    .padding(.trailing, 8)
                 } else {
                     if let warningAlert = predictions.warningAlert {
                         warningIcon(warningAlert.iconName)

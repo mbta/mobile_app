@@ -17,17 +17,27 @@ struct StopOverviewFilterPills: View {
     var filter: RouteStopFilter?
     var setFilter: (RouteStopFilter?) -> Void
     var multiSelection: Set<LineOrRoute.Id>?
+    var routeCards: [RouteCardData] = []
+    var favorites: Favorites?
+
+    private var favoriteIds: Set<LineOrRoute.Id> {
+        PillFilter.companion.favoriteIds(routeCards: routeCards, isFavorite: {
+            KotlinBoolean(bool: favorites?.isFavorite($0) ?? false)
+        })
+    }
 
     private var selectedIds: Set<LineOrRoute.Id> {
         multiSelection ?? Set([filter?.routeId].compactMap { $0 })
     }
 
     var body: some View {
+        let favoriteIds = favoriteIds
+        let sortedRoutes = PillFilter.companion.favoritesFirst(pills: servedRoutes, favoriteIds: favoriteIds)
         HStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
-                        ForEach(servedRoutes, id: \.id) { filterBy in
+                        ForEach(sortedRoutes, id: \.id) { filterBy in
                             let isSelected = selectedIds.contains(filterBy.id)
                             let isActive = selectedIds.isEmpty || isSelected
                             let routePillHint = isSelected
@@ -39,7 +49,8 @@ struct StopOverviewFilterPills: View {
                                     route: route.route,
                                     line: nil,
                                     type: .flex,
-                                    isActive: isActive
+                                    isActive: isActive,
+                                    isFavorite: favoriteIds.contains(filterBy.id)
                                 )
                                 .accessibilityAddTraits(isSelected ? [.isSelected] : [])
                                 .accessibilityAddTraits(.isButton)
@@ -51,7 +62,8 @@ struct StopOverviewFilterPills: View {
                                     route: nil,
                                     line: line.line,
                                     type: .flex,
-                                    isActive: isActive
+                                    isActive: isActive,
+                                    isFavorite: favoriteIds.contains(filterBy.id)
                                 )
                                 .accessibilityAddTraits(isSelected ? [.isSelected] : [])
                                 .accessibilityAddTraits(.isButton)

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -23,6 +24,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -57,6 +60,7 @@ fun RoutePill(
     warningAlertIconName: String? = null,
     modifier: Modifier = Modifier,
     border: BorderStroke? = null,
+    isFavorite: Boolean = false,
 ) {
 
     RoutePill(
@@ -67,6 +71,7 @@ fun RoutePill(
         warningAlertIconName,
         modifier,
         border,
+        isFavorite,
     )
 }
 
@@ -79,6 +84,7 @@ fun RoutePill(
     warningAlertIconName: String? = null,
     modifier: Modifier = Modifier,
     border: BorderStroke? = null,
+    isFavorite: Boolean = false,
 ) {
     val textColor = Color.fromHex(spec.textColor)
     val routeColor = Color.fromHex(spec.routeColor)
@@ -111,15 +117,22 @@ fun RoutePill(
             RoutePillHeight.Medium -> 24.dp
             RoutePillHeight.Large -> if (spec.width == RoutePillWidth.Circle) 32.dp else 24.dp
         }
+    val starSize = pillHeight * 0.75f
+
+    val pillWidth =
+        when (spec.width) {
+            RoutePillWidth.Fixed -> (pillHeight + 1.dp) * 2
+            RoutePillWidth.Circle -> pillHeight
+            RoutePillWidth.Flex -> pillHeight * 1.5f + 12.dp
+        }
 
     fun Modifier.withSizePadding() =
-        when (spec.width) {
-            RoutePillWidth.Fixed -> size(width = (pillHeight + 1.dp) * 2, height = pillHeight)
-            RoutePillWidth.Circle -> size(pillHeight)
-            RoutePillWidth.Flex ->
-                height(pillHeight)
-                    .padding(horizontal = pillHeight / 2)
-                    .widthIn(min = pillHeight / 2 + 12.dp)
+        when {
+            isFavorite ->
+                height(pillHeight).widthIn(min = pillWidth).padding(start = 6.dp, end = 8.dp)
+            spec.width == RoutePillWidth.Flex ->
+                height(pillHeight).widthIn(min = pillWidth).padding(horizontal = pillHeight / 2)
+            else -> size(width = pillWidth, height = pillHeight)
         }
 
     fun Modifier.withColor() =
@@ -138,22 +151,27 @@ fun RoutePill(
     val contentDescription =
         spec.contentDescription?.text ?: routeModeLabel(LocalResources.current, line, route)
 
+    val favoriteDescription = stringResource(R.string.favorite_stop)
     val finalModifier =
         modifier
             .placeholderIfLoading()
             .withColor()
             .withSizePadding()
             .wrapContentHeight(Alignment.CenterVertically)
-            .semantics { this.contentDescription = contentDescription }
+            .semantics {
+                this.contentDescription =
+                    "${if(isFavorite) "$favoriteDescription " else ""}$contentDescription"
+            }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(-8.dp)) {
+    @Composable
+    fun PillContent(contentModifier: Modifier) {
         when (pillContent) {
             RoutePillSpec.Content.Empty -> {}
             is RoutePillSpec.Content.Text ->
                 BasicText(
                     if (route?.type == RouteType.COMMUTER_RAIL) pillContent.text
                     else pillContent.text.uppercase(),
-                    modifier = finalModifier,
+                    modifier = contentModifier,
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(8.sp, fontSize, 0.25.sp),
                     style =
@@ -171,10 +189,30 @@ fun RoutePill(
                 Icon(
                     painter = painter,
                     contentDescription = null,
-                    modifier = finalModifier.size(pillHeight),
+                    modifier = contentModifier.size(pillHeight),
                     tint = if (isActive) textColor else LocalContentColor.current,
                 )
             }
+        }
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(-8.dp)) {
+        if (isFavorite) {
+            Row(
+                modifier = finalModifier,
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    painterResource(R.drawable.tab_star),
+                    contentDescription = null,
+                    modifier = Modifier.size(starSize).offset(y = (-1).dp),
+                    tint = if (isActive) textColor else colorResource(R.color.text),
+                )
+                PillContent(Modifier)
+            }
+        } else {
+            PillContent(finalModifier)
         }
         warningAlertIconName?.let { iconName -> warningIcon(iconName) }
     }

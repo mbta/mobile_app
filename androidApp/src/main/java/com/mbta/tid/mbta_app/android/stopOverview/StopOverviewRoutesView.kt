@@ -135,6 +135,8 @@ fun StopOverviewRoutesView(
                         onTapRoutePill = pillCallbacks.onTapRoutePill,
                         onClearFilter = pillCallbacks.onClearFilter,
                         multiSelection = pillCallbacks.multiSelection,
+                        routeCards = data.routeCards,
+                        isFavorite = isFavorite,
                     )
                 }
             }
@@ -219,7 +221,7 @@ fun StopOverviewRoutesView(
                         }
                     }
                     DepartureGroupingMode.ByTime -> {
-                        timeOrderedDepartureItems(data.timeOrdered, onTapRow)
+                        timeOrderedDepartureItems(data.timeOrdered, onTapRow, isFavorite)
                     }
                 }
             }

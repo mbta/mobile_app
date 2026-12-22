@@ -16,10 +16,15 @@ import androidx.compose.ui.test.onParent
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.mbta.tid.mbta_app.android.testUtils.assertCanBeDisplayed
+import com.mbta.tid.mbta_app.model.Direction
+import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
+import com.mbta.tid.mbta_app.model.RouteCardData
+import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteType
 import com.mbta.tid.mbta_app.model.stopOverviewPage.PillFilter
+import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Rule
@@ -107,6 +112,66 @@ class StopOverviewFilterPillsTest {
             .assert(onClickLabelContains("Apply"))
             .performClick()
         assertTrue(filter.value?.routeId == route3.id)
+    }
+
+    @Test
+    fun testFavoritePillsShownFirst() {
+        val objects = ObjectCollectionBuilder()
+        val stop = objects.stop()
+        val routeA = objects.route {
+            type = RouteType.BUS
+            shortName = "A"
+        }
+        val routeB = objects.route {
+            type = RouteType.BUS
+            shortName = "B"
+        }
+        val routeCards =
+            listOf(routeA, routeB).map { route ->
+                val lineOrRoute = LineOrRoute.Route(route)
+                val leaf =
+                    RouteCardData.Leaf(
+                        lineOrRoute,
+                        stop,
+                        Direction(0, route),
+                        emptyList(),
+                        setOf(stop.id),
+                        emptyList(),
+                        alertsHere = emptyList(),
+                        allDataLoaded = true,
+                        hasSchedulesToday = true,
+                        subwayServiceStartTime = null,
+                        alertsDownstream = emptyList(),
+                        context = RouteCardData.Context.StopOverview,
+                    )
+                RouteCardData(
+                    lineOrRoute,
+                    listOf(RouteCardData.RouteStopData(route, stop, listOf(leaf))),
+                    EasternTimeInstant.now(),
+                )
+            }
+
+        composeTestRule.setContent {
+            StopOverviewFilterPills(
+                servedRoutes =
+                    listOf(PillFilter.ByRoute(routeA, null), PillFilter.ByRoute(routeB, null)),
+                filter = null,
+                onTapRoutePill = {},
+                onClearFilter = null,
+                routeCards = routeCards,
+                isFavorite = { it == RouteStopDirection(routeB.id, stop.id, 0) },
+            )
+        }
+
+        val pillA = composeTestRule.onNodeWithText("A").assertContentDescriptionEquals("A bus")
+        val pillB =
+            composeTestRule
+                .onNodeWithText("B")
+                .assertContentDescriptionEquals("favorite stop B bus")
+        assertTrue(
+            pillB.fetchSemanticsNode().boundsInRoot.left <
+                pillA.fetchSemanticsNode().boundsInRoot.left,
+        )
     }
 
     fun onClickLabelContains(text: String) =
