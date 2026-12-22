@@ -72,6 +72,7 @@ fun RouteStopView(
     openSheetRoute: (SheetRoutes) -> Unit,
     errorBannerViewModel: IErrorBannerViewModel,
     stopCentricViewModel: IStopCentricViewModel = koinInject(),
+    predictionsNotYetAvailable: Boolean = false,
 ) {
     val state by stopCentricViewModel.models.collectAsState()
     val global: GlobalResponse? =
@@ -154,6 +155,7 @@ fun RouteStopView(
                     isFavorite = false,
                     openModal = {},
                     openSheetRoute = {},
+                    predictionsNotYetAvailable = predictionsNotYetAvailable,
                 )
             }
         }
@@ -216,6 +218,7 @@ fun RouteStopView(
                             isFavorite = isFavorite(rsd) ?: false,
                             openModal = openModal,
                             openSheetRoute = openSheetRoute,
+                            predictionsNotYetAvailable = predictionsNotYetAvailable,
                         )
                     } else {
                         LoadingDepartures()

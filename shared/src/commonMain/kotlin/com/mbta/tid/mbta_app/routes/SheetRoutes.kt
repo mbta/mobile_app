@@ -1,5 +1,6 @@
 package com.mbta.tid.mbta_app.routes
 
+import co.touchlab.skie.configuration.annotations.DefaultArgumentInterop
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
@@ -20,10 +21,13 @@ public sealed class SheetRoutes {
     @Serializable public data class StopOverview(val stopId: String) : SheetRoutes()
 
     @Serializable
-    public data class RouteStop(
+    public data class RouteStop
+    @DefaultArgumentInterop.Enabled
+    constructor(
         val stopId: String,
         val routeStopFilter: RouteStopFilter,
         val tripFilter: TripDetailsFilter?,
+        val predictionsNotYetAvailable: Boolean = false,
     ) : SheetRoutes()
 
     @Serializable

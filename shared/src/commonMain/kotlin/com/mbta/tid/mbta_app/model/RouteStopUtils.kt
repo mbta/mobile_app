@@ -58,6 +58,23 @@ public object RouteStopUtils {
         )
     }
 
+    /** Whether the route stop page is showing the predictions not yet available tile. */
+    internal fun showsPredictionsNotYetAvailable(
+        routeCardData: List<RouteCardData>,
+        routeStopFilter: RouteStopFilter,
+        now: EasternTimeInstant,
+        globalData: GlobalResponse?,
+    ): Boolean {
+        val route = routeCardData.find { it.lineOrRoute.id == routeStopFilter.routeId }
+        val leaf =
+            route?.stopData?.singleOrNull()?.data?.find {
+                it.direction.id == routeStopFilter.directionId
+            } ?: return false
+        return leaf
+            .groupTiles(leaf.format(now, globalData), leaf.direction.destination)
+            .showPredictionsNotYetAvailable
+    }
+
     public class ScreenReaderContext(
         public val routeType: RouteType,
         public val destination: String?,

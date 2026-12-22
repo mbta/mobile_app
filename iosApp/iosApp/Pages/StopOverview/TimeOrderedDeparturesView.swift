@@ -31,10 +31,18 @@ struct TimeOrderedDeparturesView: View {
                             route: departure.route,
                             filters: departure.routeStopPageFilters
                         )
-                        .padding(.horizontal, 16)
                         .padding(.vertical, 10)
-                        // TODO: Add accessibility description for the row and translation
-                        .accessibilityHint(Text(verbatim: "Open for trip details"))
+                        .accessibilityHint(Text(
+                            "displays more information about this trip",
+                            comment: "Screen reader hint for tapping a departure card in stop details"
+                        ))
+                        if departure.showLaterPredictionsUnavailable {
+                            HaloSeparator()
+                            predictionsUnavailableLink(departure)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 10)
+                                .background(Color.fill2)
+                        }
                         if index < data.departures.count - 1 {
                             HaloSeparator()
                         }
@@ -45,14 +53,6 @@ struct TimeOrderedDeparturesView: View {
                 .padding(.top, 2)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 14)
-            }
-
-            if data.laterPredictionsUnavailable {
-                Text("Later predictions not available yet")
-                    .font(Typography.footnote)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 14)
             }
 
             if !data.noDepartures.isEmpty {
@@ -93,6 +93,41 @@ struct TimeOrderedDeparturesView: View {
         .enableInjection()
     }
 
+    private func predictionsUnavailableLink(_ departure: TimeOrderedDepartures.Departure) -> some View {
+        let filters = departure.routeStopPageFilters
+        return SheetNavigationLink(
+            value: .routeStop(
+                stopId: filters.stopId,
+                routeStopFilter: filters.routeStopFilter,
+                tripFilter: nil,
+                predictionsNotYetAvailable: true
+            ),
+            action: onTapRow,
+            showChevron: false
+        ) {
+            HStack(spacing: 8) {
+                RoutePill(
+                    route: departure.route,
+                    type: .fixed,
+                    isFavorite: favorites?.isFavorite(filters.routeStopDirection) ?? false
+                )
+                Text("Later predictions not available yet")
+                    .font(Typography.footnote)
+                    .multilineTextAlignment(.leading)
+                Spacer()
+                Image(.faCircleInfo)
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(Color.text)
+        }
+        .accessibilityHint(Text(
+            "displays more information about later trips",
+            comment: "Screen reader hint for tapping the predictions not available yet tile in stop details"
+        ))
+    }
+
     private func row(
         headsign: String,
         predictions: UpcomingFormat,
@@ -107,7 +142,6 @@ struct TimeOrderedDeparturesView: View {
             filters: filters,
             warningAlertIconName: warningAlertIconName
         )
-        .padding(.horizontal, 16)
         .padding(.bottom, 14)
         .accessibilityHint(Text("Open for more arrivals"))
     }
@@ -141,6 +175,8 @@ struct TimeOrderedDeparturesView: View {
             )
         }
         .tint(.fill3)
+        .padding(.leading, 16)
+        .padding(.trailing, 11)
     }
 }
 

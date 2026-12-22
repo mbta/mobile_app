@@ -17,13 +17,10 @@ struct StopOverviewFilterPills: View {
     var filter: RouteStopFilter?
     var setFilter: (RouteStopFilter?) -> Void
     var multiSelection: Set<LineOrRoute.Id>?
-    var routeCards: [RouteCardData] = []
-    var favorites: Favorites?
+    var filterOptions: [TimeOrderedDepartures.FilterOption] = []
 
     private var favoriteIds: Set<LineOrRoute.Id> {
-        PillFilter.companion.favoriteIds(routeCards: routeCards, isFavorite: {
-            KotlinBoolean(bool: favorites?.isFavorite($0) ?? false)
-        })
+        Set(filterOptions.filter(\.isFavorite).map(\.lineOrRoute.id))
     }
 
     private var selectedIds: Set<LineOrRoute.Id> {

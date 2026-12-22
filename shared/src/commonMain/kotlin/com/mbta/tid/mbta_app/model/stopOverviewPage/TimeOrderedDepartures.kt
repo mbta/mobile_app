@@ -5,6 +5,7 @@ import com.mbta.tid.mbta_app.model.LeafFormat
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.Route
 import com.mbta.tid.mbta_app.model.RouteCardData
+import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.Stop
@@ -22,11 +23,6 @@ public data class TimeOrderedDepartures(
     /** Every route serving this stop, for the filter pills, with favorites sorted first. */
     val filterOptions: List<FilterOption>,
     val selectedRouteIds: Set<LineOrRoute.Id>,
-    /**
-     * Whether any shown subway route has scheduled trips later than its last predicted departure,
-     * for the "Later predictions not available yet" chip.
-     */
-    val laterPredictionsUnavailable: Boolean,
 ) {
     public data class Departure(
         val lineOrRoute: LineOrRoute,
@@ -37,6 +33,7 @@ public data class TimeOrderedDepartures(
         val headsign: String,
         val formatted: UpcomingFormat.Some.FormattedTrip,
         val warningAlert: UpcomingFormat.WarningAlert?,
+        val showLaterPredictionsUnavailable: Boolean = false,
     ) {
         val id: String = "${stop.id}-${formatted.id}"
 
@@ -75,18 +72,24 @@ public data class TimeOrderedDepartures(
 
         /**
          * @param selectedRouteIds the routes selected in the filter pills; empty means show all.
-         * @param favoriteRouteIds routes that should be sorted to the front of [filterOptions].
+         * @param favorites routes with a favorite at this stop are sorted to the front of
+         *   [filterOptions].
          */
         public fun build(
             routeCards: List<RouteCardData>,
             selectedRouteIds: Set<LineOrRoute.Id>,
-            favoriteRouteIds: Set<LineOrRoute.Id>,
+            favorites: Set<RouteStopDirection>,
             globalData: GlobalResponse?,
             now: EasternTimeInstant,
         ): TimeOrderedDepartures {
             val filterOptions =
                 routeCards
-                    .map { FilterOption(it.lineOrRoute, it.lineOrRoute.id in favoriteRouteIds) }
+                    .map { card ->
+                        FilterOption(
+                            card.lineOrRoute,
+                            isFavorite = card.routeStopDirections.any { it in favorites },
+                        )
+                    }
                     .sortedByDescending { it.isFavorite }
 
             // Ignore any selections for routes which don't serve this stop
@@ -100,7 +103,6 @@ public data class TimeOrderedDepartures(
 
             val departures = mutableListOf<Departure>()
             val noDepartures = mutableListOf<NoDepartures>()
-            var laterPredictionsUnavailable = false
 
             for (leaf in leaves) {
                 val format = leaf.format(now, globalData)
@@ -118,11 +120,11 @@ public data class TimeOrderedDepartures(
                         ),
                     )
                 } else {
-                    departures.addAll(leafDepartures)
-                    val lastShownTime =
-                        leafDepartures.mapNotNull { it.formatted.trip.time }.maxOrNull()
-                    if (leaf.hasLaterTripsWithoutPredictions(lastShownTime)) {
-                        laterPredictionsUnavailable = true
+                    val last = leafDepartures.maxWith(compareBy { it.formatted.trip.time })
+                    val hasLaterTrips =
+                        leaf.hasLaterTripsWithoutPredictions(last.formatted.trip.time)
+                    leafDepartures.mapTo(departures) {
+                        it.copy(showLaterPredictionsUnavailable = hasLaterTrips && it == last)
                     }
                 }
             }
@@ -132,13 +134,12 @@ public data class TimeOrderedDepartures(
                 noDepartures,
                 filterOptions,
                 activeSelection,
-                laterPredictionsUnavailable,
             )
         }
 
         /** Convenience for testing */
         public fun empty(): TimeOrderedDepartures {
-            return TimeOrderedDepartures(emptyList(), emptyList(), emptyList(), emptySet(), false)
+            return TimeOrderedDepartures(emptyList(), emptyList(), emptyList(), emptySet())
         }
 
         public fun toggledRouteFilter(

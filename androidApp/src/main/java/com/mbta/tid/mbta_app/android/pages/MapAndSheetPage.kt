@@ -269,6 +269,7 @@ fun MapAndSheetPage(
                     currentNavEntry.stopId,
                     currentNavEntry.routeStopFilter,
                     currentNavEntry.tripFilter,
+                    currentNavEntry.predictionsNotYetAvailable,
                 )
             is SheetRoutes.TripDetails ->
                 RouteStopPageFilters(
@@ -724,7 +725,12 @@ fun MapAndSheetPage(
     fun RouteStopSheetContents(backStackEntry: NavBackStackEntry) {
         val navRoute: SheetRoutes.RouteStop = backStackEntry.toRoute()
         val filters =
-            RouteStopPageFilters(navRoute.stopId, navRoute.routeStopFilter, navRoute.tripFilter)
+            RouteStopPageFilters(
+                navRoute.stopId,
+                navRoute.routeStopFilter,
+                navRoute.tripFilter,
+                navRoute.predictionsNotYetAvailable,
+            )
 
         LaunchedEffect(navRoute) {
             if (navBarVisible) {

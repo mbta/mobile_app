@@ -85,5 +85,6 @@ fun RouteStopPage(
         openSheetRoute,
         errorBannerViewModel,
         stopCentricViewModel,
+        predictionsNotYetAvailable = filters.predictionsNotYetAvailable,
     )
 }

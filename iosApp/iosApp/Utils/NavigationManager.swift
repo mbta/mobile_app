@@ -21,7 +21,7 @@ class NavigationManager: ObservableObject {
                 switch navEntry {
                 case let .stopOverview(stopId: stopId):
                     try await visitHistoryUsecase.visitStopOverview(stopId: stopId)
-                case let .routeStop(stopId: stopId, routeStopFilter: routeStopFilter, tripFilter: _):
+                case let .routeStop(stopId, routeStopFilter, _, _):
                     let action = try await visitHistoryUsecase.visitRouteStop(
                         routeId: routeStopFilter.routeId,
                         stopId: stopId
@@ -128,7 +128,7 @@ class NavigationManager: ObservableObject {
         }
         let currentEntry = navigationStack.lastSafe()
         switch (entry, currentEntry) {
-        case let (.routeStop(_, newFilter, _), .routeStop(_, lastFilter, _)):
+        case let (.routeStop(_, newFilter, _, _), .routeStop(_, lastFilter, _, _)):
             // When the stop filter changes, we want a new entry to be added (i.e. no pop) only when
             // you're on the overview (lastFilter == nil) page, but if there is already a filter,
             // the entry with the old filter should be popped and replaced with the new value.
@@ -136,7 +136,7 @@ class NavigationManager: ObservableObject {
                 _ = navigationStack.popLast()
             }
             navigationStack.append(entry)
-        case let (.routeStop(_, newFilter, _), .stopOverview(_)):
+        case let (.routeStop(_, newFilter, _, _), .stopOverview(_)):
             // When the stop filter changes, we want a new entry to be added (i.e. no pop) only when
             // you're on the overview (lastFilter == nil) page, but if there is already a filter,
             // the entry with the old filter should be popped and replaced with the new value.
@@ -144,7 +144,7 @@ class NavigationManager: ObservableObject {
                 _ = navigationStack.popLast()
             }
             navigationStack.append(entry)
-        case let (.stopOverview(_), .routeStop(_, lastFilter, _)):
+        case let (.stopOverview(_), .routeStop(_, lastFilter, _, _)):
             // When the stop filter changes, we want a new entry to be added (i.e. no pop) only when
             // you're on the overview (lastFilter == nil) page, but if there is already a filter,
             // the entry with the old filter should be popped and replaced with the new value.
@@ -228,7 +228,7 @@ class NavigationManager: ObservableObject {
         switch navigationStack.last {
         case .nearby: nil
         case let .stopOverview(stopId: stopId): global.getStop(stopId: stopId)
-        case let .routeStop(stopId: stopId, _, _): global.getStop(stopId: stopId)
+        case let .routeStop(stopId, _, _, _): global.getStop(stopId: stopId)
         default: nil
         }
     }

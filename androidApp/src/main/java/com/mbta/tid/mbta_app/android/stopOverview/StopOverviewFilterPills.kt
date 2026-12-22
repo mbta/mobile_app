@@ -37,24 +37,23 @@ import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.contrast
 import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 import com.mbta.tid.mbta_app.model.LineOrRoute
-import com.mbta.tid.mbta_app.model.RouteCardData
-import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.stopOverviewPage.PillFilter
+import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun StopOverviewFilterPills(
     servedRoutes: List<PillFilter>,
+    filterOptions: List<TimeOrderedDepartures.FilterOption>,
     filter: RouteStopFilter? = null,
     onTapRoutePill: (PillFilter) -> Unit,
     onClearFilter: (() -> Unit)?,
     multiSelection: Set<LineOrRoute.Id>? = null,
-    routeCards: List<RouteCardData> = emptyList(),
-    isFavorite: (RouteStopDirection) -> Boolean? = { false },
 ) {
     val selectedIds = multiSelection ?: setOfNotNull(filter?.routeId)
-    val favoriteIds = PillFilter.favoriteIds(routeCards, isFavorite)
+    val favoriteIds =
+        filterOptions.filter { it.isFavorite }.mapTo(mutableSetOf()) { it.lineOrRoute.id }
     val sortedRoutes = PillFilter.favoritesFirst(servedRoutes, favoriteIds)
 
     @Composable

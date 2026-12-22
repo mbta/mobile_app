@@ -27,6 +27,7 @@ import com.mbta.tid.mbta_app.android.R
 import com.mbta.tid.mbta_app.android.component.HeadsignRowView
 import com.mbta.tid.mbta_app.android.component.NavDrilldownRow
 import com.mbta.tid.mbta_app.android.component.PillDecoration
+import com.mbta.tid.mbta_app.android.component.PredictionsNotAvailableYetRow
 import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
@@ -97,33 +98,33 @@ fun LazyListScope.timeOrderedDepartureItems(
             ) {
                 departures.departures.forEach { departure ->
                     val routeStopDirection = departure.routeStopPageFilters.routeStopDirection
+                    val isFavorited = isFavorite(routeStopDirection) == true
                     NavDrilldownRow(
                         onClick = {
                             openRouteStop(departure.routeStopPageFilters)
                         },
-                        // TODO: Add accessibility description for the row and translation
-                        onClickLabel = "Open for trip details",
+                        onClickLabel = stringResource(R.string.departure_tile_on_click_label),
                         modifier = Modifier.padding(vertical = 10.dp, horizontal = 16.dp),
                     ) { modifier ->
                         HeadsignRowView(
                             departure.headsign,
                             UpcomingFormat.Some(departure.formatted, departure.warningAlert),
                             modifier,
-                            pillDecoration =
-                                PillDecoration.OnRow(
-                                    departure.route,
-                                    isFavorite(routeStopDirection) == true,
-                                ),
+                            pillDecoration = PillDecoration.OnRow(departure.route, isFavorited),
                         )
+                    }
+                    if (departure.showLaterPredictionsUnavailable) {
+                        PredictionsNotAvailableYetRow(departure.route, isFavorited) {
+                            openRouteStop(
+                                departure.routeStopPageFilters.copy(
+                                    tripFilter = null,
+                                    predictionsNotYetAvailable = true,
+                                ),
+                            )
+                        }
                     }
                 }
             }
-        }
-    }
-
-    if (departures.laterPredictionsUnavailable) {
-        item(key = "later-predictions-unavailable") {
-            Text("Later predictions not available yet", style = Typography.footnote)
         }
     }
 

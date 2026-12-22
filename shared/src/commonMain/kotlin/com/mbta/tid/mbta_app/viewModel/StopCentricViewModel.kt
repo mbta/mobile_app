@@ -2,6 +2,7 @@ package com.mbta.tid.mbta_app.viewModel
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +26,7 @@ import com.mbta.tid.mbta_app.repositories.IPredictionsRepository
 import com.mbta.tid.mbta_app.repositories.ISchedulesRepository
 import com.mbta.tid.mbta_app.repositories.ISentryRepository
 import com.mbta.tid.mbta_app.routes.SheetRoutes
+import com.mbta.tid.mbta_app.usecases.FavoritesUsecases
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.viewModel.composeStateHelpers.getDepartureData
 import com.mbta.tid.mbta_app.viewModel.composeStateHelpers.getGlobalData
@@ -61,6 +63,7 @@ public class StopCentricViewModel(
     private val sentryRepository: ISentryRepository,
     private val schedulesRepository: ISchedulesRepository,
     private val departureGroupingPreferencesRepository: IDepartureGroupingPreferencesRepository,
+    private val favoritesUsecases: FavoritesUsecases,
     private val coroutineDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) :
     MoleculeViewModel<StopCentricViewModel.Event, StopCentricViewModel.State>(),
@@ -115,6 +118,7 @@ public class StopCentricViewModel(
         }
 
         var active: Boolean by remember { mutableStateOf(true) }
+        val favorites by favoritesUsecases.state.collectAsState()
         val errorKey =
             ErrorKey(
                 setOf(SheetRoutes.StopOverview::class, SheetRoutes.RouteStop::class),
@@ -179,6 +183,10 @@ public class StopCentricViewModel(
             departureGroupingMode = departureGroupingPreferencesRepository.getMode()
         }
 
+        LaunchedEffect(Unit) {
+            favoritesUsecases.getRouteStopDirectionFavorites()
+        }
+
         LaunchedEffect(
             stopIds,
             globalData,
@@ -188,6 +196,7 @@ public class StopCentricViewModel(
             filters,
             departureGroupingMode,
             timeOrderedRouteFilter,
+            favorites,
         ) {
             val resolvedFilters = filters
             val responses = stopIds?.let { departureData.matchingResponses(it.toSet(), now) }
@@ -239,8 +248,7 @@ public class StopCentricViewModel(
                                 TimeOrderedDepartures.build(
                                     routeCards,
                                     timeOrderedRouteFilter,
-                                    // TODO: Get favorites so they can be sorted first
-                                    favoriteRouteIds = emptySet(),
+                                    favorites?.keys.orEmpty(),
                                     globalData,
                                     now,
                                 ),
@@ -258,6 +266,20 @@ public class StopCentricViewModel(
             if (routeCardDataContext != currentFilters.routeCardContext) return
 
             val currentRouteStopFilters = currentFilters as? RouteStopPageFilters
+
+            // Only select a trip in place of the predictions not yet available tile once there are
+            // no later trips without predictions
+            if (
+                currentRouteStopFilters?.predictionsNotYetAvailable == true &&
+                    RouteStopUtils.showsPredictionsNotYetAvailable(
+                        routeCardData,
+                        currentRouteStopFilters.routeStopFilter,
+                        now,
+                        globalData,
+                    )
+            ) {
+                return
+            }
 
             val autoTripFilter =
                 RouteStopUtils.autoTripFilter(

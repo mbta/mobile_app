@@ -94,7 +94,7 @@ class TimeOrderedDeparturesTest {
     private fun build(
         cards: List<RouteCardData>,
         selected: Set<LineOrRoute.Id> = emptySet(),
-        favorites: Set<LineOrRoute.Id> = emptySet(),
+        favorites: Set<RouteStopDirection> = emptySet(),
     ) = TimeOrderedDepartures.build(cards, selected, favorites, GlobalResponse(objects), now)
 
     @Test
@@ -280,7 +280,7 @@ class TimeOrderedDeparturesTest {
                 TimeOrderedDepartures.FilterOption(LineOrRoute.Route(bus), true),
                 TimeOrderedDepartures.FilterOption(LineOrRoute.Route(red), false),
             ),
-            build(cards, favorites = setOf(bus.id)).filterOptions,
+            build(cards, favorites = setOf(RouteStopDirection(bus.id, stop.id, 0))).filterOptions,
         )
     }
 
@@ -304,7 +304,12 @@ class TimeOrderedDeparturesTest {
                 RouteStopDirection(red.id, stop.id, 1),
                 lineLeaf.routeStopDirection,
             )
-        val favoriteIds = PillFilter.favoriteIds(cards) { it in favorites }
+        val favoriteIds =
+            build(cards, favorites = favorites)
+                .filterOptions
+                .filter { it.isFavorite }
+                .map { it.lineOrRoute.id }
+                .toSet()
         val redPill = PillFilter.ByRoute(red, null)
         val linePill = PillFilter.ByLine(line)
 
@@ -319,10 +324,35 @@ class TimeOrderedDeparturesTest {
     fun `flags later subway trips without predictions`() {
         val withLater =
             build(listOf(card(red, leaf(red, 0, listOf(predicted(red, 2), scheduled(red, 20))))))
-        assertTrue(withLater.laterPredictionsUnavailable)
+        assertTrue(withLater.departures.single().showLaterPredictionsUnavailable)
 
         val withoutLater = build(listOf(card(red, leaf(red, 0, listOf(predicted(red, 2))))))
-        assertFalse(withoutLater.laterPredictionsUnavailable)
+        assertFalse(withoutLater.departures.single().showLaterPredictionsUnavailable)
+    }
+
+    @Test
+    fun `later predictions marker follows the last predicted trip in each direction`() {
+        val early = predicted(red, 2)
+        val late = predicted(red, 8)
+        val otherDirection = predicted(red, 5)
+        val result =
+            build(
+                listOf(
+                    card(
+                        red,
+                        leaf(red, 0, listOf(early, late, scheduled(red, 20))),
+                        leaf(red, 1, listOf(otherDirection, scheduled(red, 25))),
+                    ),
+                ),
+            )
+
+        assertEquals(
+            setOf(late.id, otherDirection.id),
+            result.departures
+                .filter { it.showLaterPredictionsUnavailable }
+                .map { it.formatted.id }
+                .toSet(),
+        )
     }
 
     @Test

@@ -52,12 +52,10 @@ final class StopOverviewFilterPillsTests: XCTestCase {
             filter: nil,
             setFilter: { _ in },
             multiSelection: [routes[0].id, line.id],
-            routeCards: cards,
-            favorites: .init(routeStopDirection: [
-                RouteStopDirection(route: routes[1].id, stop: stop.id, direction: 0): FavoriteSettings(),
-                RouteStopDirection(route: line.id, stop: stop.id, direction: 0): FavoriteSettings(),
-                RouteStopDirection(route: routes[3].id, stop: "another-stop", direction: 0): FavoriteSettings(),
-            ])
+            filterOptions: [
+                .init(lineOrRoute: lineOrRoutes[1], isFavorite: true),
+                .init(lineOrRoute: lineOrRoutes[2], isFavorite: true),
+            ]
         )
 
         let pills = try sut.inspect().findAll(RoutePill.self)

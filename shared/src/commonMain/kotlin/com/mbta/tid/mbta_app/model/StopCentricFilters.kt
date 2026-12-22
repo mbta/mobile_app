@@ -60,10 +60,13 @@ public sealed class StopCentricPageFilters {
 public data class StopOverviewPageFilters(override val stopId: String) : StopCentricPageFilters()
 
 @Serializable
-public data class RouteStopPageFilters(
+public data class RouteStopPageFilters
+@DefaultArgumentInterop.Enabled
+constructor(
     override val stopId: String,
     val routeStopFilter: RouteStopFilter,
     val tripFilter: TripDetailsFilter?,
+    val predictionsNotYetAvailable: Boolean = false,
 ) : StopCentricPageFilters() {
     public val routeStopDirection: RouteStopDirection =
         RouteStopDirection(routeStopFilter.routeId, stopId, routeStopFilter.directionId)

@@ -4,7 +4,6 @@ import com.mbta.tid.mbta_app.model.Line
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.Route
 import com.mbta.tid.mbta_app.model.RouteCardData
-import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
 
 public sealed class PillFilter {
@@ -21,15 +20,6 @@ public sealed class PillFilter {
     }
 
     public companion object {
-        public fun favoriteIds(
-            routeCards: List<RouteCardData>,
-            isFavorite: (RouteStopDirection) -> Boolean?,
-        ): Set<LineOrRoute.Id> =
-            routeCards
-                .filter { card -> card.routeStopDirections.any { isFavorite(it) == true } }
-                .map { it.lineOrRoute.id }
-                .toSet()
-
         public fun favoritesFirst(
             pills: List<PillFilter>,
             favoriteIds: Set<LineOrRoute.Id>,

@@ -132,11 +132,10 @@ fun StopOverviewRoutesView(
                 ) {
                     StopOverviewFilterPills(
                         servedRoutes = servedRoutes,
+                        filterOptions = data.timeOrdered.filterOptions,
                         onTapRoutePill = pillCallbacks.onTapRoutePill,
                         onClearFilter = pillCallbacks.onClearFilter,
                         multiSelection = pillCallbacks.multiSelection,
-                        routeCards = data.routeCards,
-                        isFavorite = isFavorite,
                     )
                 }
             }

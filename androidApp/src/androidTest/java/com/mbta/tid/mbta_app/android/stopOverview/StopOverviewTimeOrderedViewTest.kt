@@ -176,9 +176,9 @@ class StopOverviewTimeOrderedViewTest {
         composeTestRule
             .onNodeWithText("Watertown Yard")
             .assert(
-                SemanticsMatcher("has open for trip details click label") { node ->
+                SemanticsMatcher("has trip information click label") { node ->
                     node.config.getOrNull(SemanticsActions.OnClick)?.label ==
-                        "Open for trip details"
+                        "display more information about this trip"
                 },
             )
         composeTestRule.onNodeWithText("Watertown Yard").performClick()
@@ -248,6 +248,76 @@ class StopOverviewTimeOrderedViewTest {
         composeTestRule.onNodeWithText("3 min").assertExists()
         composeTestRule.onNodeWithText("No upcoming departures").assertExists()
         composeTestRule.onNodeWithText("Service ended").assertExists()
+    }
+
+    @Test
+    fun testLaterPredictionsRowOpensInfoTile() {
+        val subway = builder.route {
+            id = "Red"
+            type = RouteType.HEAVY_RAIL
+            longName = "Red Line"
+        }
+        val trip = builder.trip { routeId = subway.id.idText }
+        val predicted = builder.prediction {
+            this.trip = trip
+            stopId = stop.id
+            departureTime = now.plus(2.minutes)
+        }
+        val laterTrip = builder.trip { routeId = subway.id.idText }
+        val schedule = builder.schedule {
+            this.trip = laterTrip
+            stopId = stop.id
+            departureTime = now.plus(20.minutes)
+        }
+        val subwayLine = LineOrRoute.Route(subway)
+        val leaf =
+            RouteCardData.Leaf(
+                subwayLine,
+                stop,
+                Direction(0, subway),
+                emptyList(),
+                setOf(stop.id),
+                listOf(UpcomingTrip(trip, predicted), UpcomingTrip(laterTrip, schedule)),
+                alertsHere = emptyList(),
+                allDataLoaded = true,
+                hasSchedulesToday = true,
+                subwayServiceStartTime = null,
+                alertsDownstream = emptyList(),
+                context = RouteCardData.Context.StopOverview,
+            )
+        val cards =
+            listOf(
+                RouteCardData(
+                    subwayLine,
+                    listOf(RouteCardData.RouteStopData(subway, stop, listOf(leaf))),
+                    now,
+                ),
+            )
+        val vm =
+            MockStopCentricViewModel(
+                StopCentricViewModel.State(
+                    StopCentricViewModel.RouteData.StopOverview(
+                        StopOverviewPageFilters(stop.id),
+                        cards,
+                        TimeOrderedDepartures.build(
+                            cards,
+                            emptySet(),
+                            emptySet(),
+                            GlobalResponse(builder),
+                            now,
+                        ),
+                    ),
+                    departureGroupingMode = DepartureGroupingMode.ByTime,
+                ),
+            )
+        var opened: RouteStopPageFilters? = null
+        setContent(vm, updatePageFilters = { opened = it })
+
+        composeTestRule.onNodeWithText("Later predictions not available yet").performClick()
+        assertEquals(
+            RouteStopPageFilters(stop.id, RouteStopFilter(subway.id, 0), null, true),
+            opened,
+        )
     }
 
     @Test
