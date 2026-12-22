@@ -131,10 +131,16 @@ fun RouteStopDeparturesView(
     }
 
     val downstreamAlerts =
-        leaf.alertsDownstream(
-            selectedTrip?.routeId ?: (lineOrRoute as? LineOrRoute.Route)?.id,
-            tripFilter?.tripId,
-        )
+        if (tripFilter == null && leaf.upcomingTrips.isNotEmpty()) {
+            // the auto-applied trip filter hasn't been set yet. Don't show any downstream alerts
+            // until we know which trip is selected
+            emptyList()
+        } else {
+            leaf.alertsDownstream(
+                selectedTrip?.routeId ?: (lineOrRoute as? LineOrRoute.Route)?.id,
+                tripFilter?.tripId,
+            )
+        }
 
     val displayAlerts =
         DisplayAlerts.forAlertsAtStop(
