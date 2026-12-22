@@ -22,8 +22,10 @@ If the request includes `--plan`, stop after step 3.
 ## 1. Find uncommitted files
 
 - `git diff HEAD` for staged and unstaged changes.
+- `git ls-files --others --exclude-standard` for new files, which `git diff` leaves
+  out. Read each relevant one in full.
 
-If it's empty, say so and stop.
+If both are empty, say so and stop.
 
 ## 2. Select tests
 
@@ -141,7 +143,8 @@ alone does not show this.
 | iOS | `xcodebuild` output; search case-insensitively for `test case\|TEST (SUCCEEDED\|FAILED)` |
 
 If a new Swift test file did not run, check that it is listed in
-`iosApp/iosApp.xcodeproj/project.pbxproj`.
+`iosApp/iosApp.xcodeproj/project.pbxproj`. That project is generated and not in git:
+if the file is missing, run `bin/generate-xcodeproj.sh` and run the test again.
 
 - List anything skipped and why.
 - Don't edit code or tests to make failures pass unless asked.

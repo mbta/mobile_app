@@ -9,7 +9,15 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 dry_run=false
-[[ "${1:-}" == "--dry-run" ]] && dry_run=true
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) dry_run=true ;;
+    *)
+      echo "Unknown argument: $arg" >&2
+      echo "Usage: bin/local-tests.sh [--dry-run]" >&2
+      exit 2 ;;
+  esac
+done
 
 sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 adb="$sdk/platform-tools/adb"
@@ -61,8 +69,10 @@ trap 'echo; echo "Stopping..."; exit 130' INT TERM HUP
 
 # --- Choose suites -----------------------------------------------------------
 
+# --no-renames lists both the old and new path of a moved file, so moving a file
+# out of shared/ still runs the shared tests.
 shared=false android=false ios=false
-while IFS= read -r file; do
+while IFS= read -r -d '' file; do
   case "$file" in
     androidApp/*) android=true ;;
     iosApp/*) ios=true ;;
@@ -70,8 +80,8 @@ while IFS= read -r file; do
       shared=true android=true ios=true ;;
   esac
 done < <(
-  git diff --name-only HEAD
-  git ls-files --others --exclude-standard
+  git diff -z --no-renames --name-only HEAD
+  git ls-files -z --others --exclude-standard
 )
 
 if ! $shared && ! $android && ! $ios; then
@@ -162,7 +172,11 @@ run_step() {
   if ((status == 0)); then
     echo "  PASSED $name ($took)"
     passed+=("$name")
-    [[ -n "$summary" ]] && echo "$summary"
+    if [[ -n "$summary" ]]; then
+      echo "$summary"
+    elif [[ "$results" != none ]]; then
+      echo "    Warning: no test results found, so tests may not have run. Log: $log"
+    fi
   else
     echo "  FAILED $name ($took)"
     failed+=("$name")
