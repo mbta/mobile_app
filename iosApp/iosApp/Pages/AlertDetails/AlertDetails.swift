@@ -26,7 +26,13 @@ struct AlertDetails: View {
     @State var areStopsExpanded = false
 
     private var routeLabel: String? {
-        line?.longName ?? routes?.first?.label
+        if let routes, routes.count == 1 {
+            routes.first?.label
+        } else if let line, let routes, routes.count > 1 {
+            line.longName
+        } else {
+            nil
+        }
     }
 
     private var stopLabel: String? {

@@ -159,7 +159,12 @@ fun RouteStopDeparturesView(
         when (lineOrRoute) {
             is LineOrRoute.Line -> {
                 lineId = lineOrRoute.id
-                routeIds = lineOrRoute.routes.map { it.id }
+                routeIds =
+                    lineOrRoute.routes
+                        .map { it.id }
+                        .toSet()
+                        .intersect(alert.informedEntity.mapNotNull { it.route }.toSet())
+                        .toList()
             }
             is LineOrRoute.Route -> {
                 lineId = null

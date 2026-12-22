@@ -13,6 +13,28 @@ import ViewInspector
 import XCTest
 
 final class AlertDetailsTests: XCTestCase {
+    func testLineLabelForMultipleRoutes() throws {
+        let objects = ObjectCollectionBuilder()
+        let now = EasternTimeInstant.now()
+        let line = objects.line { line in line.longName = "Green Line" }
+        let routeB = objects.route { route in route.shortName = "Green B" }
+        let routeE = objects.route { route in route.shortName = "Green E" }
+        let alert = objects.alert { alert in
+            alert.effect = .suspension
+            alert.effectName = "Suspension"
+        }
+
+        let sut = AlertDetails(
+            alert: alert,
+            line: line,
+            routes: [routeB, routeE],
+            affectedStops: [],
+            now: now
+        )
+
+        XCTAssertNotNil(try sut.inspect().find(text: "Green Line Suspension"))
+    }
+
     func testBasicAlertDetails() throws {
         let objects = ObjectCollectionBuilder()
 
