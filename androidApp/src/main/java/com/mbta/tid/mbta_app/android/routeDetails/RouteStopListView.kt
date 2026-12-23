@@ -481,7 +481,7 @@ private fun LineRoutePicker(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RoutePill(route, line, RoutePillType.Fixed)
+                    RoutePill(route, line = null, RoutePillType.Fixed)
                     Text(
                         route.directionDestinations[selectedDirection] ?: "",
                         style = Typography.title3Semibold,

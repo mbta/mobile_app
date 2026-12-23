@@ -184,6 +184,12 @@ class RoutePickerViewTest {
             shortName = "71"
             longName = "Watertown Square - Harvard Station"
             type = RouteType.BUS
+            lineId = "line-SLWaterfront"
+        }
+
+        objects.line {
+            id = "line-SLWaterfront"
+            longName = "Silver Line Waterfront"
         }
         objects.route {
             id = "741"
@@ -213,9 +219,7 @@ class RoutePickerViewTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Harvard Square - Nubian Station").assertCanBeDisplayed()
         composeTestRule.onNodeWithText("Watertown Square - Harvard Station").assertCanBeDisplayed()
-        composeTestRule
-            .onNodeWithText("Logan Airport Terminals - South Station")
-            .assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Silver Line Waterfront").assertCanBeDisplayed()
         composeTestRule.onNodeWithText("Mattapan Line").assertIsNotDisplayed()
     }
 
@@ -232,6 +236,12 @@ class RoutePickerViewTest {
             shortName = "SL1"
             longName = "Logan Airport Terminals - South Station"
             type = RouteType.BUS
+            lineId = "line-SLWaterfront"
+        }
+
+        objects.line {
+            id = "line-SLWaterfront"
+            longName = "Silver Line Waterfront"
         }
 
         loadKoinMocks(objects) { global = MockGlobalRepository(GlobalResponse(objects)) }
@@ -250,9 +260,7 @@ class RoutePickerViewTest {
 
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Harvard Square - Nubian Station").assertIsNotDisplayed()
-        composeTestRule
-            .onNodeWithText("Logan Airport Terminals - South Station")
-            .assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Silver Line Waterfront").assertCanBeDisplayed()
     }
 
     @Test

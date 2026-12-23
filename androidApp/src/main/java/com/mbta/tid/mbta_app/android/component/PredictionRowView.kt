@@ -20,6 +20,7 @@ import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.containsWrappableText
 import com.mbta.tid.mbta_app.android.util.modifiers.DestinationPredictionBalance
 import com.mbta.tid.mbta_app.model.Alert
+import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.MapStopRoute
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder.Single.alert
@@ -33,7 +34,7 @@ import kotlinx.datetime.Month
 
 sealed interface PillDecoration {
     data class OnRow(
-        val route: Route,
+        val lineOrRoute: LineOrRoute,
         val isFavorite: Boolean = false,
         val warningAlertIconName: String? = null,
     ) : PillDecoration
@@ -56,8 +57,8 @@ fun PredictionRowView(
         if (pillDecoration is PillDecoration.OnRow) {
             Row(Modifier.padding(end = 8.dp)) {
                 RoutePill(
-                    pillDecoration.route,
-                    line = null,
+                    (pillDecoration.lineOrRoute as? LineOrRoute.Route)?.route,
+                    line = (pillDecoration.lineOrRoute as? LineOrRoute.Line)?.line,
                     RoutePillType.Fixed,
                     warningAlertIconName =
                         predictions.warningAlert?.iconName ?: pillDecoration.warningAlertIconName,
@@ -199,7 +200,7 @@ private fun PredictionRowViewPreview() {
                     ),
                     null,
                 ),
-                pillDecoration = PillDecoration.OnRow(greenB),
+                pillDecoration = PillDecoration.OnRow(LineOrRoute.Route(greenB)),
             ) {
                 Text("Destination")
             }
