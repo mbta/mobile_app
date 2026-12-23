@@ -24,6 +24,7 @@ import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.RouteType
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
+import com.mbta.tid.mbta_app.model.TileFilter
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
 import com.mbta.tid.mbta_app.model.UpcomingTrip
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
@@ -315,7 +316,11 @@ class StopOverviewTimeOrderedViewTest {
 
         composeTestRule.onNodeWithText("Later predictions not available yet").performClick()
         assertEquals(
-            RouteStopPageFilters(stop.id, RouteStopFilter(subway.id, 0), null, true),
+            RouteStopPageFilters(
+                stop.id,
+                RouteStopFilter(subway.id, 0),
+                TileFilter.PredictionsNotYetAvailable,
+            ),
             opened,
         )
     }

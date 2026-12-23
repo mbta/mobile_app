@@ -32,6 +32,15 @@ constructor(
     }
 }
 
+/**
+ * The tile selected on the route stop page: either a trip ([TripDetailsFilter]) or an informational
+ * tile. At most one tile can be selected at a time.
+ */
+@Serializable
+public sealed class TileFilter {
+    @Serializable public data object PredictionsNotYetAvailable : TileFilter()
+}
+
 @Serializable
 public data class TripDetailsFilter
 @DefaultArgumentInterop.Enabled
@@ -43,7 +52,7 @@ constructor(
     // a vehicle selected from the map, even after the prediction for that vehicle isn't displayed
     val selectionLock: Boolean = false,
     val isLastTrip: Boolean = false,
-)
+) : TileFilter()
 
 public sealed class StopCentricPageFilters {
     public abstract val stopId: String
@@ -60,14 +69,14 @@ public sealed class StopCentricPageFilters {
 public data class StopOverviewPageFilters(override val stopId: String) : StopCentricPageFilters()
 
 @Serializable
-public data class RouteStopPageFilters
-@DefaultArgumentInterop.Enabled
-constructor(
+public data class RouteStopPageFilters(
     override val stopId: String,
     val routeStopFilter: RouteStopFilter,
-    val tripFilter: TripDetailsFilter?,
-    val predictionsNotYetAvailable: Boolean = false,
+    val tileFilter: TileFilter?,
 ) : StopCentricPageFilters() {
+    public val tripFilter: TripDetailsFilter?
+        get() = tileFilter as? TripDetailsFilter
+
     public val routeStopDirection: RouteStopDirection =
         RouteStopDirection(routeStopFilter.routeId, stopId, routeStopFilter.directionId)
 }

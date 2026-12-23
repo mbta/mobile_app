@@ -155,7 +155,12 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
             .routeStop(
                 stopId: stop.id,
                 routeStopFilter: .init(routeId: bus.id, directionId: 0),
-                tripFilter: .init(tripId: busTrip.trip.id, vehicleId: nil, stopSequence: 4, selectionLock: false)
+                tileFilter: TripDetailsFilter(
+                    tripId: busTrip.trip.id,
+                    vehicleId: nil,
+                    stopSequence: 4,
+                    selectionLock: false
+                )
             )
         )
     }
@@ -232,8 +237,7 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
             .routeStop(
                 stopId: stop.id,
                 routeStopFilter: .init(routeId: red.id, directionId: 0),
-                tripFilter: nil,
-                predictionsNotYetAvailable: true
+                tileFilter: TileFilter.PredictionsNotYetAvailable()
             )
         )
     }

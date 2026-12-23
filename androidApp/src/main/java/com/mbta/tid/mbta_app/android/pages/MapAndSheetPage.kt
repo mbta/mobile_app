@@ -215,7 +215,7 @@ fun MapAndSheetPage(
     }
 
     fun updateTripFilter(stopId: String, tripFilter: TripDetailsFilter?) {
-        nearbyTabViewModel.setTripFilter(
+        nearbyTabViewModel.setTileFilter(
             currentNavEntry,
             stopId,
             tripFilter,
@@ -268,8 +268,7 @@ fun MapAndSheetPage(
                 RouteStopPageFilters(
                     currentNavEntry.stopId,
                     currentNavEntry.routeStopFilter,
-                    currentNavEntry.tripFilter,
-                    currentNavEntry.predictionsNotYetAvailable,
+                    currentNavEntry.tileFilter,
                 )
             is SheetRoutes.TripDetails ->
                 RouteStopPageFilters(
@@ -728,8 +727,7 @@ fun MapAndSheetPage(
             RouteStopPageFilters(
                 navRoute.stopId,
                 navRoute.routeStopFilter,
-                navRoute.tripFilter,
-                navRoute.predictionsNotYetAvailable,
+                navRoute.tileFilter,
             )
 
         LaunchedEffect(navRoute) {

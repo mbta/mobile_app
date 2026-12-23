@@ -6,7 +6,7 @@ import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopFilter.Companion.shouldPopLastStopEntry
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
-import com.mbta.tid.mbta_app.model.TripDetailsFilter
+import com.mbta.tid.mbta_app.model.TileFilter
 import com.mbta.tid.mbta_app.routes.SheetRoutes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,21 +40,17 @@ class NearbyTransitTabViewModel : ViewModel() {
         popLastNavEntry: () -> Unit,
         pushNavEntry: (SheetRoutes) -> Unit,
     ) {
-        val newNavEntry =
-            SheetRoutes.RouteStop(
-                filters.stopId,
-                filters.routeStopFilter,
-                filters.tripFilter,
-                filters.predictionsNotYetAvailable,
-            )
-        if (lastNavEntry == newNavEntry) return
-
         if (lastNavEntry is SheetRoutes.RouteStop && filters.stopId == lastNavEntry.stopId) {
             if (lastNavEntry.routeStopFilter == filters.routeStopFilter) {
-                popLastNavEntry()
-                pushNavEntry(newNavEntry)
+                setTileFilter(
+                    lastNavEntry,
+                    filters.stopId,
+                    filters.tileFilter,
+                    popLastNavEntry,
+                    pushNavEntry,
+                )
                 return
-            } else if (lastNavEntry.tripFilter == filters.tripFilter) {
+            } else if (lastNavEntry.tileFilter == filters.tileFilter) {
                 setRouteStopFilter(
                     lastNavEntry,
                     filters.stopId,
@@ -79,7 +75,9 @@ class NearbyTransitTabViewModel : ViewModel() {
             }
         }
 
-        pushNavEntry(newNavEntry)
+        pushNavEntry(
+            SheetRoutes.RouteStop(filters.stopId, filters.routeStopFilter, filters.tileFilter),
+        )
     }
 
     fun setRouteStopFilter(
@@ -122,20 +120,20 @@ class NearbyTransitTabViewModel : ViewModel() {
         }
     }
 
-    fun setTripFilter(
+    fun setTileFilter(
         lastNavEntry: SheetRoutes?,
         stopId: String,
-        tripFilter: TripDetailsFilter?,
+        tileFilter: TileFilter?,
         popLastNavEntry: () -> Unit,
         pushNavEntry: (SheetRoutes) -> Unit,
     ) {
         if (
             lastNavEntry is SheetRoutes.RouteStop &&
                 lastNavEntry.stopId == stopId &&
-                lastNavEntry.tripFilter != tripFilter
+                lastNavEntry.tileFilter != tileFilter
         ) {
             popLastNavEntry()
-            pushNavEntry(SheetRoutes.RouteStop(stopId, lastNavEntry.routeStopFilter, tripFilter))
+            pushNavEntry(SheetRoutes.RouteStop(stopId, lastNavEntry.routeStopFilter, tileFilter))
         }
     }
 

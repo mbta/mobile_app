@@ -8,7 +8,7 @@ import androidx.navigation.toRoute
 import com.mbta.tid.mbta_app.json
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.RouteStopFilter
-import com.mbta.tid.mbta_app.model.TripDetailsFilter
+import com.mbta.tid.mbta_app.model.TileFilter
 import com.mbta.tid.mbta_app.model.TripDetailsPageFilter
 import com.mbta.tid.mbta_app.model.routeDetailsPage.RouteDetailsContext
 import com.mbta.tid.mbta_app.model.routeDetailsPage.RoutePickerPath
@@ -29,7 +29,7 @@ val SheetRoutes.Companion.typeMap
             typeOf<RouteDetailsContext>() to RouteDetailsContextParameterType,
             typeOf<RoutePickerPath>() to RoutePickerPathParameterType,
             typeOf<RouteStopFilter>() to RouteStopFilterParameterType,
-            typeOf<TripDetailsFilter?>() to TripFilterParameterType,
+            typeOf<TileFilter?>() to TileFilterParameterType,
             typeOf<TripDetailsPageFilter>() to TripPageFilterParameterType,
         )
 
@@ -75,5 +75,5 @@ val RouteDetailsContextParameterType =
 
 val RoutePickerPathParameterType = jsonNavType<RoutePickerPath>(default = RoutePickerPath.Root)
 val RouteStopFilterParameterType = jsonNavType<RouteStopFilter>()
-val TripFilterParameterType = jsonNavType<TripDetailsFilter?>()
+val TileFilterParameterType = jsonNavType<TileFilter?>()
 val TripPageFilterParameterType = jsonNavType<TripDetailsPageFilter>()

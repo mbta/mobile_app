@@ -73,7 +73,7 @@ fun RouteStopPage(
         modifier,
         stopId,
         filters.routeStopFilter,
-        filters.tripFilter,
+        filters.tileFilter,
         allAlerts,
         now,
         ::isFavorite,
@@ -85,6 +85,5 @@ fun RouteStopPage(
         openSheetRoute,
         errorBannerViewModel,
         stopCentricViewModel,
-        predictionsNotYetAvailable = filters.predictionsNotYetAvailable,
     )
 }
