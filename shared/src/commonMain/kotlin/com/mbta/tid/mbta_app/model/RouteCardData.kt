@@ -221,7 +221,9 @@ public data class RouteCardData(
         ): Set<PotentialService> {
             val potentialService: MutableMap<Pair<Route.Id, String>, MutableSet<String>> =
                 mutableMapOf()
-            val isBus = representativeRoute.type == RouteType.BUS
+            val isBus =
+                representativeRoute.type == RouteType.BUS &&
+                    !representativeRoute.shortName.startsWith("SL")
             // if any trip will be shown, discard trips that will be hidden,
             // but if all trips will be hidden, keep them
             val tripsShown = tripsUpcoming.filter { it.format != null }.ifEmpty { tripsUpcoming }
@@ -685,7 +687,9 @@ public data class RouteCardData(
             val countTripsToDisplay =
                 when {
                     context == Context.RouteStop -> null
-                    isBranching && routeType != RouteType.BUS -> BRANCHING_LEAF_ROWS
+                    isBranching &&
+                        (lineOrRoute is LineOrRoute.Line || (routeType != RouteType.BUS)) ->
+                        BRANCHING_LEAF_ROWS
                     else -> TYPICAL_LEAF_ROWS
                 }
             val tripsToShow =
@@ -1370,7 +1374,7 @@ public data class RouteCardData(
             globalData: GlobalResponse,
         ): Boolean {
             if (this.allDataLoaded == false && showAllPatternsWhileLoading) return true
-            val isBus = lineOrRoute.type == RouteType.BUS
+            val isBus = lineOrRoute.type == RouteType.BUS && !(lineOrRoute is LineOrRoute.Line)
 
             // Filter out trips in the past unless vehicle is at the stop or prediction has status
             // and only take the next 2 (if bus) or 3 upcoming trips into account, since more than

@@ -225,4 +225,82 @@ class DirectionTest {
             Direction.getDirectionsForLine(global, magoun, listOf(routePatternE1, routePatternE2)),
         )
     }
+
+    @Test
+    fun `getDirectionsForLine at different stops along the SL Waterfront`() {
+        val objects = TestData.clone()
+        val sl1 = listOf("741-_-0", "741-_-1").map(objects::getRoutePattern)
+        val sl2 = listOf("742-3-0", "742-3-1").map(objects::getRoutePattern)
+        val sl3 = listOf("743-_-0", "743-_-1").map(objects::getRoutePattern)
+        val slw = listOf("746-_-0", "746-_-1").map(objects::getRoutePattern)
+        val global = GlobalResponse(objects)
+
+        for (stopId in listOf("place-sstat", "place-crtst", "place-wtcst", "place-conrd")) {
+            assertEquals(
+                listOf(
+                    Direction("Outbound", "Airport/Design Center/Chelsea", 0),
+                    Direction("Inbound", "South Station", 1),
+                ),
+                Direction.getDirectionsForLine(
+                    global,
+                    objects.getStop(stopId),
+                    sl1 + sl2 + sl3 + slw,
+                ),
+                stopId,
+            )
+        }
+
+        for ((stopId, patterns, destination) in
+            listOf(
+                Triple("17091", sl1, "Logan Airport Terminals"),
+                Triple("247", sl2, "Design Center"),
+                Triple("place-aport", sl3, "Chelsea Station"),
+                Triple("place-chels", sl3, "Chelsea Station"),
+            )) {
+            assertEquals(
+                listOf(
+                    Direction("Outbound", destination, 0),
+                    Direction("Inbound", "South Station", 1),
+                ),
+                Direction.getDirectionsForLine(global, objects.getStop(stopId), patterns),
+                stopId,
+            )
+        }
+    }
+
+    @Test
+    fun `getDirectionsForLine at different stops along the SL Washington`() {
+        val objects = TestData.clone()
+        val sl4 = listOf("751-_-0", "751-_-1").map(objects::getRoutePattern)
+        val sl5 = listOf("749-_-0", "749-_-1").map(objects::getRoutePattern)
+        val global = GlobalResponse(objects)
+
+        for (stopId in listOf("place-nubn", "3", "5093", "6565")) {
+            assertEquals(
+                listOf(
+                    Direction("Outbound", "Nubian Station", 0),
+                    Direction("Inbound", "South Station/Downtown Crossing", 1),
+                ),
+                Direction.getDirectionsForLine(global, objects.getStop(stopId), sl4 + sl5),
+                stopId,
+            )
+        }
+
+        for ((stopId, patterns, destination) in
+            listOf(
+                Triple("6537", sl4, "South Station"),
+                Triple("6538", sl4, "South Station"),
+                Triple("6567", sl5, "Temple Place"),
+                Triple("49001", sl5, "Temple Place"),
+            )) {
+            assertEquals(
+                listOf(
+                    Direction("Outbound", "Nubian Station", 0),
+                    Direction("Inbound", destination, 1),
+                ),
+                Direction.getDirectionsForLine(global, objects.getStop(stopId), patterns),
+                stopId,
+            )
+        }
+    }
 }
