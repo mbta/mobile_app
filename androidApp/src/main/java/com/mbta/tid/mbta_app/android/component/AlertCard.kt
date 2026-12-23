@@ -52,7 +52,7 @@ private fun TakeoverAlertCard(
 ) {
     val isPresenceOfWhalesAlert = alert.cause == Alert.Cause.PresenceOfWhales
     val alertState = alert.alertState
-    val omitAlertIconColor = isPresenceOfWhalesAlert || alertState == StopAlertState.Elevator
+    val omitAlertIconColor = isPresenceOfWhalesAlert || alertState.hasColoredIcon
     val iconSize = 48.dp
     val formattedAlert = FormattedAlert(alert, alertSummaryEntity)
 
@@ -152,7 +152,7 @@ fun AlertCard(
                     cardSpec in setOf(AlertCardSpec.Elevator, AlertCardSpec.Parking) -> 36.dp
                 else -> 20.dp
             }
-        val omitAlertIconColor = isPresenceOfWhalesAlert || alertState == StopAlertState.Elevator
+        val omitAlertIconColor = isPresenceOfWhalesAlert || alertState.hasColoredIcon
 
         Column(
             modifier =

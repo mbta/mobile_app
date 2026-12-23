@@ -27,7 +27,13 @@ class DrawableByNameTest {
 
     @Test
     fun `all secondary alert icon names are defined`() {
-        for (alertEffect in Alert.Effect.entries - Alert.Effect.ElevatorClosure) {
+        val excludedEffects =
+            setOf(
+                Alert.Effect.ElevatorClosure,
+                Alert.Effect.ParkingClosure,
+                Alert.Effect.ParkingIssue,
+            )
+        for (alertEffect in Alert.Effect.entries - excludedEffects) {
             val alert = alert { effect = alertEffect }
             for (route in MapStopRoute.entries + null) {
                 val icon = UpcomingFormat.WarningAlert(alert, route)

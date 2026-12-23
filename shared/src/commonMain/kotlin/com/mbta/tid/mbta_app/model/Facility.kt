@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 public data class Facility
 internal constructor(
     override val id: String,
-    @SerialName("long_name") internal val longName: String? = null,
+    @SerialName("long_name") val longName: String? = null,
     @SerialName("short_name") val shortName: String? = null,
     val type: Type = Type.Other,
 ) : BackendObject<String> {

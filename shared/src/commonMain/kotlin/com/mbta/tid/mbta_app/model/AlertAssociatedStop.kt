@@ -86,11 +86,15 @@ public class AlertAssociatedStop internal constructor(internal val stop: Stop) {
 @Serializable
 public enum class StopAlertState {
     Elevator,
+    Parking,
     Issue,
     Normal,
     Shuttle,
     Suspension,
-    AllClear,
+    AllClear;
+
+    public val hasColoredIcon: Boolean
+        get() = this == Elevator || this == Parking
 }
 
 private fun getServiceAlerts(alerts: List<Alert>, atTime: EasternTimeInstant): List<Alert> {

@@ -33,6 +33,7 @@ struct AlertIcon: View {
     private static func icon(alertState: StopAlertState) -> Image? {
         switch alertState {
         case .elevator: Image(.accessibilityIconAlert)
+        case .parking: Image(.parkingIcon)
         case .issue: Image(.alertBorderlessIssue)
         case .shuttle: Image(.alertBorderlessShuttle)
         case .suspension: Image(.alertBorderlessSuspension)

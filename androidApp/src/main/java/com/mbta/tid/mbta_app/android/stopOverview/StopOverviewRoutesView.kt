@@ -45,6 +45,7 @@ import com.mbta.tid.mbta_app.model.AlertSignificance
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.Direction
 import com.mbta.tid.mbta_app.model.LineOrRoute
+import com.mbta.tid.mbta_app.model.Matcher
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.Prediction
 import com.mbta.tid.mbta_app.model.RouteCardData
@@ -174,7 +175,12 @@ fun StopOverviewRoutesView(
                                             { modifier ->
                                                 AlertCard(
                                                     alert,
-                                                    null,
+                                                    alert.summary(
+                                                        Matcher.Wildcard(),
+                                                        Matcher.Data(stop.id),
+                                                        Matcher.Wildcard(),
+                                                        Matcher.Wildcard(),
+                                                    ),
                                                     spec,
                                                     TripRouteAccents(
                                                         color = Color.Unspecified,

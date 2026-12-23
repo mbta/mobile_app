@@ -31,7 +31,7 @@ private struct TakeoverAlertCard: View {
                     // Override alert state and icon size in the case of all clear
                     let alertState = alert.allClear(atTime: now) ? .allClear : alert.alertState
                     let isPresenceOfWhalesAlert = alert.cause == .presenceOfWhales
-                    let preservesOriginalColors = isPresenceOfWhalesAlert || alertState == .elevator
+                    let preservesOriginalColors = isPresenceOfWhalesAlert || alertState.hasColoredIcon
                     AlertIcon(
                         alertState: alertState,
                         color: routeAccents.color,
@@ -133,7 +133,7 @@ struct AlertCard: View {
             HStack {
                 let alertState = alert.allClear(atTime: now) ? StopAlertState.allClear : alert.alertState
                 let isPresenceOfWhalesAlert = alert.cause == .presenceOfWhales
-                let preservesOriginalColors: Bool = isPresenceOfWhalesAlert || alertState == .elevator
+                let preservesOriginalColors: Bool = isPresenceOfWhalesAlert || alertState.hasColoredIcon
                 let iconSize =
                     if isPresenceOfWhalesAlert { 32.0 }
                     else if alertState == .allClear || spec == .elevator || spec == .parking { elevatorIconSize }
