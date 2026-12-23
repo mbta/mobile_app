@@ -90,7 +90,7 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
         ]
         let global = GlobalResponse(objects: objects)
         let data = TimeOrderedDepartures.companion.build(
-            routeCards: cards, selectedRouteIds: [], favoriteRouteIds: [], globalData: global, now: now
+            routeCards: cards, selectedRouteIds: [], favorites: [], globalData: global, now: now
         )
         let favorites = Favorites(routeStopDirection: [
             RouteStopDirection(route: route.id, stop: stop.id, direction: 0): FavoriteSettings(),
@@ -139,7 +139,7 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
                 ),
             ],
             selectedRouteIds: [],
-            favoriteRouteIds: [],
+            favorites: [],
             globalData: GlobalResponse(objects: objects),
             now: now
         )
@@ -148,7 +148,6 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
 
         XCTAssertEqual(try sut.inspect().findAll(HeadsignRowView.self).map { try $0.actualView().headsign },
                        ["Harvard", "Harvard 2"])
-        XCTAssertFalse(data.laterPredictionsUnavailable)
 
         try sut.inspect().find(text: "Harvard").find(ViewType.Button.self, relation: .parent).tap()
         XCTAssertEqual(
@@ -181,7 +180,7 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
                      ]),
             ],
             selectedRouteIds: [],
-            favoriteRouteIds: [],
+            favorites: [],
             globalData: GlobalResponse(objects: objects),
             now: now
         )
@@ -200,6 +199,7 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
         let red = objects.route {
             $0.id = "Red"
             $0.type = .heavyRail
+            $0.longName = "Red Line"
             $0.directionDestinations = ["Ashmont", "Alewife"]
         }
 
@@ -218,13 +218,23 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
                      leaves: [leaf(stop: stop, route: red, upcomingTrips: [predicted, scheduled])]),
             ],
             selectedRouteIds: [],
-            favoriteRouteIds: [],
+            favorites: [],
             globalData: GlobalResponse(objects: objects),
             now: now
         )
-        let sut = TimeOrderedDeparturesView(data: data) { _ in }
+        var opened: SheetNavigationStackEntry?
+        let sut = TimeOrderedDeparturesView(data: data) { opened = $0 }
 
-        XCTAssertTrue(data.laterPredictionsUnavailable)
-        XCTAssertNotNil(try sut.inspect().find(text: "Later predictions not available yet"))
+        try sut.inspect().find(text: "Later predictions not available yet")
+            .find(ViewType.Button.self, relation: .parent).tap()
+        XCTAssertEqual(
+            opened,
+            .routeStop(
+                stopId: stop.id,
+                routeStopFilter: .init(routeId: red.id, directionId: 0),
+                tripFilter: nil,
+                predictionsNotYetAvailable: true
+            )
+        )
     }
 }

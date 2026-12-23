@@ -138,8 +138,7 @@ struct StopOverviewRoutesView: View {
                             filter: nil,
                             setFilter: pillCallbacks.onClearFilter ?? { _ in },
                             multiSelection: pillCallbacks.multiSelection,
-                            routeCards: data?.routeCards ?? [],
-                            favorites: favorites
+                            filterOptions: data?.timeOrdered.filterOptions ?? []
                         )
                     }
                 }

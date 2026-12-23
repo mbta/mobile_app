@@ -559,7 +559,7 @@ final class StopOverviewViewTests: XCTestCase {
                     timeOrdered: TimeOrderedDepartures.companion.build(
                         routeCards: cards,
                         selectedRouteIds: selection,
-                        favoriteRouteIds: [],
+                        favorites: [],
                         globalData: global,
                         now: now
                     )
@@ -660,7 +660,7 @@ final class StopOverviewViewTests: XCTestCase {
                     timeOrdered: TimeOrderedDepartures.companion.build(
                         routeCards: cards,
                         selectedRouteIds: [],
-                        favoriteRouteIds: [],
+                        favorites: [],
                         globalData: global,
                         now: now
                     )

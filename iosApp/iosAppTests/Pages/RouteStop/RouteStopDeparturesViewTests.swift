@@ -1278,7 +1278,8 @@ final class RouteStopDeparturesViewTests: XCTestCase {
     }
 
     private func makePredictionsNotAvailableYetSut(
-        includeLaterSchedule: Bool
+        includeLaterSchedule: Bool,
+        initiallySelected: Bool = false
     ) -> RouteStopDeparturesView {
         let objects = ObjectCollectionBuilder()
         let now = EasternTimeInstant.now()
@@ -1307,6 +1308,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
             tripFilter: nil,
+            predictionsNotYetAvailable: initiallySelected,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -1318,6 +1320,14 @@ final class RouteStopDeparturesViewTests: XCTestCase {
             stopCentricVM: MockStopCentricViewModel(),
             navManager: .init(),
         )
+    }
+
+    func testPredictionsNotAvailableYetInitiallySelected() throws {
+        let sut = makePredictionsNotAvailableYetSut(includeLaterSchedule: true, initiallySelected: true)
+            .environmentObject(ViewportProvider()).withFixedSettings([:])
+        XCTAssertTrue(try sut.inspect().find(PredictionsNotAvailableYetTile.self).actualView().isSelected)
+        XCTAssertNotNil(try sut.inspect().find(text:
+            "We don’t have predictions for later trips yet, but they’ll appear here closer to the time of service."))
     }
 
     @MainActor

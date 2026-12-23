@@ -70,6 +70,8 @@ import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
+private const val PREDICTIONS_NOT_YET_AVAILABLE_TILE_ID = "_predictionsNotYetAvailable"
+
 /**
  * A selected tile that shows an informational card instead of trip details. At most one tile is
  * selected at a time, so selecting one of these clears the trip selection and vice versa.
@@ -95,6 +97,7 @@ fun RouteStopDeparturesView(
     openModal: (ModalRoutes) -> Unit,
     openSheetRoute: (SheetRoutes) -> Unit,
     analytics: Analytics = koinInject(),
+    predictionsNotYetAvailable: Boolean = false,
 ) {
     val global =
         getGlobalData(
@@ -108,8 +111,13 @@ fun RouteStopDeparturesView(
         remember(leaf, leafFormat, selectedDirection) {
             leaf.groupTiles(leafFormat, selectedDirection.destination)
         }
-
-    var tappedInfoTile: InfoTileSelection? by remember(routeStopFilter) { mutableStateOf(null) }
+    var tappedInfoTile: InfoTileSelection? by
+        remember(routeStopFilter, predictionsNotYetAvailable) {
+            mutableStateOf(
+                if (predictionsNotYetAvailable) InfoTileSelection.PredictionsNotYetAvailable
+                else null,
+            )
+        }
     val selectedInfoTile =
         when (val selection = tappedInfoTile) {
             InfoTileSelection.PredictionsNotYetAvailable ->
@@ -155,7 +163,7 @@ fun RouteStopDeparturesView(
 
     val routeAccents = TripRouteAccents(lineOrRoute.sortRoute)
 
-    // keys are trip IDs
+    // keys are tile IDs
     val bringIntoViewRequesters = remember { mutableStateMapOf<String, BringIntoViewRequester>() }
 
     fun openAlertDetails(alert: Alert, spec: AlertCardSpec) {
@@ -192,8 +200,14 @@ fun RouteStopDeparturesView(
         )
     }
 
-    LaunchedEffect(tripFilter) {
-        val selectedTileId = tileData.firstOrNull { it.isSelected(tripFilter) }?.id
+    LaunchedEffect(tripFilter, selectedInfoTile) {
+        val selectedTileId =
+            when (selectedInfoTile) {
+                InfoTileSelection.PredictionsNotYetAvailable ->
+                    PREDICTIONS_NOT_YET_AVAILABLE_TILE_ID
+                is InfoTileSelection.ServiceGap -> null
+                null -> tileData.firstOrNull { it.isSelected(tripFilter) }?.id
+            }
         if (selectedTileId != null) {
             bringIntoViewRequesters[selectedTileId]?.bringIntoView()
         }
@@ -446,6 +460,13 @@ private fun DepartureTiles(
             PredictionsNotYetAvailableTile(
                 onTap = { selectInfoTile(InfoTileSelection.PredictionsNotYetAvailable) },
                 isSelected = selectedInfoTile == InfoTileSelection.PredictionsNotYetAvailable,
+                modifier =
+                    Modifier.bringIntoViewRequester(
+                        bringIntoViewRequesters.getOrPut(
+                            PREDICTIONS_NOT_YET_AVAILABLE_TILE_ID,
+                            ::BringIntoViewRequester,
+                        ),
+                    ),
             )
         }
         for (tileData in tileGroups.trailing) Tile(tileData, isLastTrip = true)

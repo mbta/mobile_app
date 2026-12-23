@@ -20,6 +20,7 @@ struct RouteStopDeparturesView: View {
     var stopId: String
     var routeStopFilter: RouteStopFilter
     var tripFilter: TripDetailsFilter?
+    var predictionsNotYetAvailable: Bool
     var setRouteStopFilter: (RouteStopFilter) -> Void
     var setTripFilter: (TripDetailsFilter?) -> Void
 
@@ -116,6 +117,7 @@ struct RouteStopDeparturesView: View {
         stopId: String,
         routeStopFilter: RouteStopFilter,
         tripFilter: TripDetailsFilter?,
+        predictionsNotYetAvailable: Bool = false,
         setRouteStopFilter: @escaping (RouteStopFilter) -> Void,
         setTripFilter: @escaping (TripDetailsFilter?) -> Void,
         leaf: RouteCardData.Leaf,
@@ -131,6 +133,8 @@ struct RouteStopDeparturesView: View {
         self.stopId = stopId
         self.routeStopFilter = routeStopFilter
         self.tripFilter = tripFilter
+        self.predictionsNotYetAvailable = predictionsNotYetAvailable
+        _tappedInfoTile = State(initialValue: predictionsNotYetAvailable ? .predictionsNotAvailableYet : nil)
         self.setRouteStopFilter = setRouteStopFilter
         self.setTripFilter = setTripFilter
         self.leaf = leaf
@@ -152,9 +156,18 @@ struct RouteStopDeparturesView: View {
                 if !isAllServiceDisrupted, !tiles.isEmpty || !tileGroups.serviceGaps.isEmpty {
                     departureTiles(view, tileGroups, selectedInfoTile)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                        .onAppear { if let id = tiles.first(where: { $0.isSelected(tripFilter: tripFilter) })?.id {
-                            view.scrollTo(id)
-                        } }
+                        .onAppear {
+                            if selectedInfoTile == .predictionsNotAvailableYet {
+                                view.scrollTo(predictionsNotAvailableYetTileId)
+                            } else if let id = tiles.first(where: { $0.isSelected(tripFilter: tripFilter) })?.id {
+                                view.scrollTo(id)
+                            }
+                        }
+                        .onChange(of: selectedInfoTile) { selection in
+                            if selection == .predictionsNotAvailableYet {
+                                view.scrollTo(predictionsNotAvailableYetTileId)
+                            }
+                        }
                         .onChange(of: tripFilter) { filter in
                             if let id = tiles.first(where: { $0.isSelected(tripFilter: filter) })?.id {
                                 view.scrollTo(id)
@@ -256,7 +269,12 @@ struct RouteStopDeparturesView: View {
             loadNextScheduleForStatus(keys.noPredictionStatus, keys.selectedDirection)
         }
         .onChange(of: selectedTripIsCancelled) { if $0 { setViewportToStop() } }
-        .onChange(of: routeStopFilter) { _ in tappedInfoTile = nil }
+        .onChange(of: routeStopFilter) { _ in
+            tappedInfoTile = predictionsNotYetAvailable ? .predictionsNotAvailableYet : nil
+        }
+        .onChange(of: predictionsNotYetAvailable) { selected in
+            tappedInfoTile = selected ? .predictionsNotAvailableYet : nil
+        }
         .onChange(of: tripFilter) { tripFilter in
             selectedDepartureFocus = tiles.first { $0.isSelected(tripFilter: tripFilter) }?.id ?? cardFocusId
         }

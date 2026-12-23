@@ -3,26 +3,34 @@ package com.mbta.tid.mbta_app.viewModel
 import app.cash.turbine.Event
 import app.cash.turbine.test
 import app.cash.turbine.turbineScope
+import com.mbta.tid.mbta_app.analytics.Analytics
+import com.mbta.tid.mbta_app.analytics.MockAnalytics
 import com.mbta.tid.mbta_app.dependencyInjection.MockRepositories
 import com.mbta.tid.mbta_app.dependencyInjection.repositoriesModule
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
+import com.mbta.tid.mbta_app.model.FavoriteSettings
+import com.mbta.tid.mbta_app.model.Favorites
 import com.mbta.tid.mbta_app.model.Line
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.Route
+import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.PredictionsByStopJoinResponse
+import com.mbta.tid.mbta_app.model.response.PredictionsByStopMessageResponse
 import com.mbta.tid.mbta_app.model.response.ScheduleResponse
 import com.mbta.tid.mbta_app.repositories.IdleScheduleRepository
 import com.mbta.tid.mbta_app.repositories.MockDepartureGroupingPreferencesRepository
 import com.mbta.tid.mbta_app.repositories.MockErrorBannerStateRepository
+import com.mbta.tid.mbta_app.repositories.MockFavoritesRepository
 import com.mbta.tid.mbta_app.repositories.MockPinnedRoutesRepository
 import com.mbta.tid.mbta_app.repositories.MockPredictionsRepository
 import com.mbta.tid.mbta_app.repositories.MockScheduleRepository
+import com.mbta.tid.mbta_app.usecases.FavoritesUsecases
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.utils.TestData
 import kotlin.test.AfterTest
@@ -72,6 +80,7 @@ class StopCentricViewModelTest : KoinTest {
                         coroutineDispatcher
                     }
                     single<Clock> { Clock.System }
+                    single<Analytics> { MockAnalytics() }
                 },
                 testModule,
             )
@@ -364,6 +373,103 @@ class StopCentricViewModelTest : KoinTest {
             filterUpdatesTurbine.awaitItemSatisfying {
                 it?.tripFilter == TripDetailsFilter(trip.id, null, 0, false)
             }
+        }
+    }
+
+    @Test
+    fun testFavoritesChangesUpdateFilterOptions() = runTest {
+        val now = EasternTimeInstant.now()
+        val pattern = objects.getRoutePattern("87-2-1")
+        val trip = objects.getTrip(pattern.representativeTripId)
+        objects.prediction {
+            this.trip = trip
+            stopId = "2595"
+            departureTime = now.plus(5.minutes)
+        }
+        objects.schedule {
+            this.trip = trip
+            stopId = "2595"
+            departureTime = now.plus(5.minutes)
+        }
+        val repo = MockFavoritesRepository()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        setUpKoin(objects, dispatcher) { favorites = repo }
+        val viewModel: StopCentricViewModel = get()
+        viewModel.setFilters(StopOverviewPageFilters("2595"))
+        viewModel.setAlerts(AlertsStreamDataResponse(emptyMap()))
+        viewModel.setNow(now)
+
+        testViewModelFlow(viewModel).test {
+            awaitItemSatisfying {
+                (it.routeData as? StopCentricViewModel.RouteData.StopOverview)
+                    ?.timeOrdered
+                    ?.filterOptions
+                    ?.any { option -> option.lineOrRoute.id == Route.Id("87") } == true
+            }
+            repo.setFavorites(
+                Favorites(
+                    mapOf(RouteStopDirection(Route.Id("87"), "2595", 1) to FavoriteSettings()),
+                ),
+            )
+            get<FavoritesUsecases>().getRouteStopDirectionFavorites()
+            awaitItemSatisfying {
+                (it.routeData as? StopCentricViewModel.RouteData.StopOverview)
+                    ?.timeOrdered
+                    ?.filterOptions
+                    ?.any { option ->
+                        option.lineOrRoute.id == Route.Id("87") && option.isFavorite
+                    } == true
+            }
+        }
+    }
+
+    @Test
+    fun testInfoTileSelectionPreventsAutomaticTripSelectionUntilTileDisappears() = runTest {
+        val now = EasternTimeInstant.now()
+        val objects = objects.clone()
+        val platformId = "70006"
+        val pattern = objects.getRoutePattern("Orange-3-0")
+        val predictedTrip = objects.getTrip(pattern.representativeTripId)
+        objects.prediction {
+            trip = predictedTrip
+            stopId = platformId
+            departureTime = now.plus(5.minutes)
+        }
+        val laterSchedule = objects.schedule {
+            trip = objects.trip(pattern)
+            stopId = platformId
+            departureTime = now.plus(15.minutes)
+        }
+        val predictionRepo =
+            MockPredictionsRepository(connectV2Response = PredictionsByStopJoinResponse(objects))
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        setUpKoin(objects, dispatcher) { predictions = predictionRepo }
+        val viewModel: StopCentricViewModel = get()
+        val filters =
+            RouteStopPageFilters("place-jaksn", RouteStopFilter(Route.Id("Orange"), 0), null, true)
+
+        turbineScope {
+            val updates = viewModel.filterUpdates.testIn(backgroundScope)
+            val models = testViewModelFlow(viewModel).testIn(backgroundScope)
+            assertNull(updates.awaitItem())
+            viewModel.setFilters(filters)
+            viewModel.setAlerts(AlertsStreamDataResponse(emptyMap()))
+            viewModel.setNow(now)
+            models.awaitItemSatisfying { it.routeData?.filteredWith == filters }
+            advanceTimeBy(100.milliseconds)
+            updates.expectNoEvents()
+
+            // Once the later trip has a prediction, there's no tile left to keep selected
+            objects.prediction(laterSchedule) { departureTime = now.plus(15.minutes) }
+            predictionRepo.sendMessage(PredictionsByStopMessageResponse(objects, platformId))
+            updates.awaitItemSatisfying {
+                it ==
+                    filters.copy(
+                        tripFilter = TripDetailsFilter(predictedTrip.id, null, 0),
+                        predictionsNotYetAvailable = false,
+                    )
+            }
+            models.cancelAndIgnoreRemainingEvents()
         }
     }
 

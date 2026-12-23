@@ -40,20 +40,19 @@ class NearbyTransitTabViewModel : ViewModel() {
         popLastNavEntry: () -> Unit,
         pushNavEntry: (SheetRoutes) -> Unit,
     ) {
+        val newNavEntry =
+            SheetRoutes.RouteStop(
+                filters.stopId,
+                filters.routeStopFilter,
+                filters.tripFilter,
+                filters.predictionsNotYetAvailable,
+            )
+        if (lastNavEntry == newNavEntry) return
+
         if (lastNavEntry is SheetRoutes.RouteStop && filters.stopId == lastNavEntry.stopId) {
-            if (
-                lastNavEntry.routeStopFilter == filters.routeStopFilter &&
-                    lastNavEntry.tripFilter == filters.tripFilter
-            ) {
-                return
-            } else if (lastNavEntry.routeStopFilter == filters.routeStopFilter) {
-                setTripFilter(
-                    lastNavEntry,
-                    filters.stopId,
-                    filters.tripFilter,
-                    popLastNavEntry,
-                    pushNavEntry,
-                )
+            if (lastNavEntry.routeStopFilter == filters.routeStopFilter) {
+                popLastNavEntry()
+                pushNavEntry(newNavEntry)
                 return
             } else if (lastNavEntry.tripFilter == filters.tripFilter) {
                 setRouteStopFilter(
@@ -80,9 +79,7 @@ class NearbyTransitTabViewModel : ViewModel() {
             }
         }
 
-        pushNavEntry(
-            SheetRoutes.RouteStop(filters.stopId, filters.routeStopFilter, filters.tripFilter),
-        )
+        pushNavEntry(newNavEntry)
     }
 
     fun setRouteStopFilter(

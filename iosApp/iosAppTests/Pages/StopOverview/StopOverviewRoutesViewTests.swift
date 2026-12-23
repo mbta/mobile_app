@@ -46,7 +46,9 @@ final class StopOverviewRoutesViewTests: XCTestCase {
                 filteredWith: .init(stopId: stop.id),
                 routeCards: cards,
                 timeOrdered: TimeOrderedDepartures.companion.build(
-                    routeCards: cards, selectedRouteIds: [], favoriteRouteIds: [], globalData: global, now: now
+                    routeCards: cards, selectedRouteIds: [],
+                    favorites: [RouteStopDirection(route: routes[1].id, stop: stop.id, direction: 0)],
+                    globalData: global, now: now
                 )
             ),
             servedRoutes: PillFilter.companion.fromRouteCards(routeCardData: cards, global: global),
@@ -177,7 +179,7 @@ final class StopOverviewRoutesViewTests: XCTestCase {
         let departures = TimeOrderedDepartures.companion.build(
             routeCards: cards,
             selectedRouteIds: [],
-            favoriteRouteIds: [],
+            favorites: [],
             globalData: global,
             now: now
         )

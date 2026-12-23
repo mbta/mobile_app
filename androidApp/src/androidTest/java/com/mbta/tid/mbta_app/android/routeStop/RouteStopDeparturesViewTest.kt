@@ -8,6 +8,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -1451,7 +1453,10 @@ class RouteStopDeparturesViewTest {
         )
     }
 
-    private fun setLaterTripsContent(leaf: RouteCardData.Leaf) {
+    private fun setLaterTripsContent(
+        leaf: RouteCardData.Leaf,
+        predictionsNotYetAvailable: Boolean = false,
+    ) {
         composeTestRule.setContent {
             RouteStopDeparturesView(
                 stopId = leaf.stop.id,
@@ -1466,8 +1471,26 @@ class RouteStopDeparturesViewTest {
                 isFavorite = false,
                 openModal = {},
                 openSheetRoute = {},
+                predictionsNotYetAvailable = predictionsNotYetAvailable,
             )
         }
+    }
+
+    @Test
+    fun testPredictionsNotYetAvailableInitiallySelected() {
+        setLaterTripsContent(laterTripsLeaf(includeLaterSchedule = true), true)
+
+        composeTestRule
+            .onNode(
+                hasText("Predictions not\navailable yet", substring = true) and hasClickAction(),
+            )
+            .assertIsSelected()
+        composeTestRule
+            .onNodeWithText(
+                "We don’t have predictions for later trips yet, but they’ll appear here closer to the time of service.",
+                substring = true,
+            )
+            .assertExists()
     }
 
     @Test

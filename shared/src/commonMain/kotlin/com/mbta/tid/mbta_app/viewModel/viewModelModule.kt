@@ -61,6 +61,7 @@ public fun viewModelModule(): Module = module {
                 get(),
                 get(),
                 get(),
+                get(),
                 get(named("coroutineDispatcherIO")),
             )
         }
