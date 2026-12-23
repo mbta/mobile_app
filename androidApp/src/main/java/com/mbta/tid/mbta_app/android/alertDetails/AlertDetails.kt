@@ -84,14 +84,9 @@ fun AlertDetails(
     analytics: Analytics = koinInject(),
 ) {
     val routeId = line?.id ?: routes?.firstOrNull()?.id
-    val routeLabel =
-        if (routes?.size == 1) {
-            routes.first().label
-        } else if (line != null && routes != null && routes.size > 1) {
-            line.longName
-        } else {
-            null
-        }
+    val routeLabel = routes?.let {
+        if (it.size == 1) it.first().label else if (it.size > 1) line?.longName else null
+    }
 
     val stopLabel = stop?.name
     val formattedAlert = FormattedAlert(alert)
