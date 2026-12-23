@@ -191,11 +191,17 @@ class RoutePickerViewTest {
             id = "line-SLWaterfront"
             longName = "Silver Line Waterfront"
         }
+
+        objects.line {
+            id = "line-SLWaterfront"
+            longName = "Silver Line Waterfront"
+        }
         objects.route {
             id = "741"
             shortName = "SL1"
             longName = "Logan Airport Terminals - South Station"
             type = RouteType.BUS
+            lineId = "line-SLWaterfront"
         }
         objects.route {
             longName = "Mattapan Line"
@@ -286,7 +292,7 @@ class RoutePickerViewTest {
         }
 
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Providence/Stoughton Line").assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Providence / Stoughton Line").assertCanBeDisplayed()
     }
 
     @Test

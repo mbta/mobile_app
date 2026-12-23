@@ -574,4 +574,41 @@ class GlobalResponseTest {
             globalData.getLineOrRoute(route2.id),
         )
     }
+
+    @Test
+    fun `getLineOrRoute groups Silver Line routes into their respective lines`() {
+        val objects = ObjectCollectionBuilder()
+        val waterfront = objects.line {
+            id = "line-SLWaterfront"
+            longName = "Silver Line Waterfront"
+        }
+        val sl1 = objects.route {
+            id = "741"
+            lineId = waterfront.id.idText
+        }
+        val sl2 = objects.route {
+            id = "742"
+            lineId = waterfront.id.idText
+        }
+
+        val washington = objects.line {
+            id = "line-SLWashington"
+            longName = "Silver Line Washington"
+        }
+        val sl4 = objects.route {
+            id = "751"
+            lineId = washington.id.idText
+        }
+
+        val globalData = GlobalResponse(objects)
+
+        assertEquals(
+            LineOrRoute.Line(waterfront, setOf(sl1, sl2)),
+            globalData.getLineOrRoute(sl1.id),
+        )
+        assertEquals(
+            LineOrRoute.Line(washington, setOf(sl4)),
+            globalData.getLineOrRoute(sl4.id),
+        )
+    }
 }

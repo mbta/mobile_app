@@ -2,6 +2,7 @@ package com.mbta.tid.mbta_app.android.component
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import com.mbta.tid.mbta_app.android.testUtils.assertCanBeDisplayed
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.RouteType
@@ -22,6 +23,28 @@ class RoutePillTest {
 
         composeTestRule.setContent { RoutePill(busRoute, null, RoutePillType.Fixed) }
         composeTestRule.onNodeWithContentDescription("Harvard bus").assertCanBeDisplayed()
+    }
+
+    @Test
+    fun testSilverLineTypeText() {
+        val objects = ObjectCollectionBuilder()
+        val line = objects.line {
+            id = "line-SLWaterfront"
+            longName = "Silver Line Waterfront"
+            color = "7C878E"
+            textColor = "FFFFFF"
+        }
+        val route = objects.route {
+            id = "741"
+            type = RouteType.BUS
+            shortName = "SL1"
+            longName = "Logan Airport - South Station"
+            color = "7C878E"
+            textColor = "FFFFFF"
+        }
+
+        composeTestRule.setContent { RoutePill(route, line, RoutePillType.Fixed) }
+        composeTestRule.onNodeWithText("SL").assertCanBeDisplayed()
     }
 
     @Test
