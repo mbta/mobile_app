@@ -41,7 +41,7 @@ internal val platformModule = module {
 @Suppress("unused")
 internal object ProjectUtils {
     object TestDataFilters {
-        val lines = setOf("line-Green", "line-SLWaterfront", "line-SLWashington")
+        val lines = Line.groupedIds.map { it.idText }
         val routes =
             setOf(
                 "15",

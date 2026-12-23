@@ -40,5 +40,19 @@ public data class Line(
 
     internal companion object {
         val groupedIds = setOf(Id("line-Green"), Id("line-SLWaterfront"), Id("line-SLWashington"))
+
+        val routeToLineOverride: Map<Route.Id, Id> =
+            mapOf(
+                Pair(Route.Id("Green-B"), Id("line-Green")),
+                Pair(Route.Id("Green-C"), Id("line-Green")),
+                Pair(Route.Id("Green-D"), Id("line-Green")),
+                Pair(Route.Id("Green-E"), Id("line-Green")),
+                Pair(Route.Id("741"), Id("line-SLWaterfront")),
+                Pair(Route.Id("742"), Id("line-SLWaterfront")),
+                Pair(Route.Id("743"), Id("line-SLWaterfront")),
+                Pair(Route.Id("746"), Id("line-SLWaterfront")),
+                Pair(Route.Id("751"), Id("line-SLWashington")),
+                Pair(Route.Id("749"), Id("line-SLWashington")),
+            )
     }
 }
