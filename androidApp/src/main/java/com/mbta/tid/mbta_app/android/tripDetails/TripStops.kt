@@ -68,6 +68,7 @@ fun TripStops(
     route: Route,
     routeAccents: TripRouteAccents,
     openModal: (ModalRoutes) -> Unit = {},
+    showTransfers: Boolean = false,
 ) {
     val resources = LocalResources.current
 
@@ -97,6 +98,10 @@ fun TripStops(
 
     val lastStopSequence = stops.stops.lastOrNull()?.stopSequence
 
+    val transfers = if (showTransfers) splitStops.followingTransfers else emptyList()
+    val lastDisplayedEntry =
+        transfers.lastOrNull()?.stops?.lastOrNull() ?: splitStops.followingStops.lastOrNull()
+
     Box {
         Box(
             Modifier.matchParentSize()
@@ -104,11 +109,8 @@ fun TripStops(
                 .padding(
                     bottom =
                         if (
-                            splitStops.followingStops
-                                .lastOrNull()
-                                ?.disruption
-                                ?.alert
-                                ?.significance(now) == AlertSignificance.Major
+                            lastDisplayedEntry?.disruption?.alert?.significance(now) ==
+                                AlertSignificance.Major
                         )
                             4.dp
                         else 0.dp,
@@ -213,7 +215,7 @@ fun TripStops(
             StopList(
                 splitStops.followingStops,
                 trip,
-                lastStopSequence,
+                lastStopSequence.takeIf { transfers.isEmpty() },
                 now,
                 onTapLink,
                 onOpenAlertDetails,
@@ -223,6 +225,23 @@ fun TripStops(
                 openModal = openModal,
                 showDownstreamAlerts = true,
             )
+            transfers.forEachIndexed { index, transfer ->
+                StopList(
+                    transfer.stops,
+                    transfer.trip,
+                    transfer.stops.lastOrNull()?.stopSequence.takeIf {
+                        index == transfers.lastIndex
+                    },
+                    now,
+                    onTapLink,
+                    onOpenAlertDetails,
+                    global?.getRoute(transfer.trip.routeId) ?: route,
+                    routeAccents,
+                    global,
+                    openModal = openModal,
+                    showDownstreamAlerts = true,
+                )
+            }
         }
     }
 }

@@ -27,6 +27,7 @@ struct TripDetailsView: View {
 
     @ObservedObject var navManager: NavigationManager
 
+    @EnvironmentObject var settingsCache: SettingsCache
     @State var explainer: Explainer?
     @State var global: GlobalResponse?
     @State var tripDetailsVMState: TripDetailsViewModel.State?
@@ -210,7 +211,8 @@ struct TripDetailsView: View {
                     openExplainer: { type in explainer = .init(type: type, routeAccents: routeAccents) },
                     route: route,
                     routeAccents: routeAccents,
-                    global: global
+                    global: global,
+                    showTransfers: settingsCache.get(.inSeatTransfers)
                 )
                 .padding(.top, -56)
             }
