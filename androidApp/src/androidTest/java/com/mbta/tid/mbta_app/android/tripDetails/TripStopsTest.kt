@@ -1,7 +1,9 @@
 package com.mbta.tid.mbta_app.android.tripDetails
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import com.mbta.tid.mbta_app.android.testUtils.assertCanBeDisplayed
 import com.mbta.tid.mbta_app.android.util.TripRouteAccents
@@ -144,6 +146,105 @@ class TripStopsTest {
             .assertCanBeDisplayed()
         composeTestRule.onNodeWithText(stop3Target.name).assertCanBeDisplayed()
         composeTestRule.onNodeWithText(stop5.name).assertCanBeDisplayed()
+    }
+
+    private fun transferStopList(
+        objects: ObjectCollectionBuilder,
+    ): Pair<TripDetailsStopList, Map<String, Stop>> {
+        val route = objects.route()
+        val trip = objects.trip { routeId = route.id.idText }
+        val transferTrip1 = objects.trip { routeId = route.id.idText }
+        val transferTrip2 = objects.trip { routeId = route.id.idText }
+        val transferTrip3 = objects.trip { routeId = route.id.idText }
+        val stops =
+            listOf("A", "B", "C", "D", "E").associateWith { objects.stop { name = "Stop $it" } }
+
+        fun entry(stop: Stop, stopSequence: Int) =
+            TripDetailsStopList.Entry(
+                stop,
+                stopSequence,
+                disruption = null,
+                schedule = null,
+                prediction = null,
+                vehicle = null,
+                routes = emptyList(),
+            )
+
+        val stopList =
+            TripDetailsStopList(
+                trip,
+                listOf(entry(stops.getValue("A"), 1), entry(stops.getValue("B"), 2)),
+                transfers =
+                    listOf(
+                        TripDetailsStopList(transferTrip1, listOf(entry(stops.getValue("C"), 1))),
+                        TripDetailsStopList(
+                            transferTrip2,
+                            listOf(
+                                entry(stops.getValue("D"), 1),
+                                entry(stops.getValue("A"), 2),
+                                entry(stops.getValue("E"), 3),
+                            ),
+                        ),
+                        TripDetailsStopList(transferTrip3, listOf(entry(stops.getValue("E"), 1))),
+                    ),
+            )
+        return stopList to stops
+    }
+
+    @Test
+    fun testDisplaysTransfersUntilLoopBackToTarget() {
+        val objects = ObjectCollectionBuilder()
+        val (stopList, stops) = transferStopList(objects)
+        val route = objects.routes.values.single()
+
+        composeTestRule.setContent {
+            TripStops(
+                targetId = stops.getValue("A").id,
+                stopList,
+                stopSequence = 1,
+                TripHeaderSpec.NoVehicle,
+                EasternTimeInstant.now(),
+                onTapLink = {},
+                onOpenAlertDetails = {},
+                route = route,
+                routeAccents = TripRouteAccents(route),
+                global = GlobalResponse(objects),
+                showTransfers = true,
+            )
+        }
+
+        composeTestRule.onNodeWithText("Stop B").assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Stop C").assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Stop D").assertCanBeDisplayed()
+        composeTestRule.onAllNodesWithText("Stop A").assertCountEquals(2)
+        composeTestRule.onNodeWithText("Stop E").assertDoesNotExist()
+    }
+
+    @Test
+    fun testHidesTransfersWhenDisabled() {
+        val objects = ObjectCollectionBuilder()
+        val (stopList, stops) = transferStopList(objects)
+        val route = objects.routes.values.single()
+
+        composeTestRule.setContent {
+            TripStops(
+                targetId = stops.getValue("A").id,
+                stopList,
+                stopSequence = 1,
+                TripHeaderSpec.NoVehicle,
+                EasternTimeInstant.now(),
+                onTapLink = {},
+                onOpenAlertDetails = {},
+                route = route,
+                routeAccents = TripRouteAccents(route),
+                global = GlobalResponse(objects),
+            )
+        }
+
+        composeTestRule.onNodeWithText("Stop B").assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Stop C").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Stop D").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Stop E").assertDoesNotExist()
     }
 
     @Test

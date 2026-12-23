@@ -22,6 +22,7 @@ struct TripStops: View {
     let route: Route
     let routeAccents: TripRouteAccents
     let global: GlobalResponse?
+    let showTransfers: Bool
     let splitStops: TripDetailsStopList.TargetSplit
 
     @State private var stopsExpanded = false
@@ -45,7 +46,8 @@ struct TripStops: View {
         openExplainer: @escaping (ExplainerType) -> Void = { _ in },
         route: Route,
         routeAccents: TripRouteAccents,
-        global: GlobalResponse?
+        global: GlobalResponse?,
+        showTransfers: Bool = false
     ) {
         self.targetId = targetId
         self.stops = stops
@@ -58,6 +60,7 @@ struct TripStops: View {
         self.route = route
         self.routeAccents = routeAccents
         self.global = global
+        self.showTransfers = showTransfers
 
         splitStops = stops.splitForTarget(
             targetStopId: targetId,
@@ -77,21 +80,32 @@ struct TripStops: View {
         .trip(MatcherData(value: route.id), stops.trip.directionId, stops.trip.id)
     }
 
+    private var transfers: [TripDetailsStopList] { showTransfers ? splitStops.followingTransfers : [] }
+    private var lastDisplayedEntry: TripDetailsStopList.Entry? {
+        transfers.last?.stops.last ?? splitStops.followingStops.last
+    }
+
     @ViewBuilder
-    func stopList(list: [TripDetailsStopList.Entry], showDownstreamAlerts: Bool = false) -> some View {
+    func stopList(
+        list: [TripDetailsStopList.Entry],
+        trip: Trip? = nil,
+        route listRoute: Route? = nil,
+        lastStopSequence: Int32? = nil,
+        showDownstreamAlerts: Bool = false
+    ) -> some View {
         ForEach(list, id: \.stopSequence) { stop in
             TripStopRow(
                 stop: stop,
-                trip: stops.trip,
+                trip: trip ?? stops.trip,
                 now: now,
                 onTapLink: onTapLink,
                 onOpenAlertDetails: onOpenAlertDetails,
-                route: route,
+                route: listRoute ?? route,
                 routeAccents: routeAccents,
                 stopListContext: stopListContext,
                 globalData: global,
                 showDownstreamAlert: showDownstreamAlerts,
-                lastStop: stop.stopSequence == stops.stops.last?.stopSequence,
+                lastStop: stop.stopSequence == lastStopSequence,
                 background: Color.fill2
             )
         }
@@ -104,7 +118,7 @@ struct TripStops: View {
                 .padding(.horizontal, 6)
                 .padding(
                     .bottom,
-                    splitStops.followingStops.last?.disruption?.alert.significance(atTime: now) == .major ? 6 : 0
+                    lastDisplayedEntry?.disruption?.alert.significance(atTime: now) == .major ? 6 : 0
                 )
             VStack(alignment: .center, spacing: 0) {
                 if showFirstStopSeparately, let firstStop = splitStops.firstStop {
@@ -127,7 +141,7 @@ struct TripStops: View {
                         isExpanded: $stopsExpanded,
                         content: {
                             VStack(spacing: 0) {
-                                stopList(list: collapsedStops)
+                                stopList(list: collapsedStops, lastStopSequence: stops.stops.last?.stopSequence)
                             }
                         },
                         label: {
@@ -186,7 +200,20 @@ struct TripStops: View {
                         background: Color.fill3
                     )
                 }
-                stopList(list: splitStops.followingStops, showDownstreamAlerts: true)
+                stopList(
+                    list: splitStops.followingStops,
+                    lastStopSequence: transfers.isEmpty ? stops.stops.last?.stopSequence : nil,
+                    showDownstreamAlerts: true
+                )
+                ForEach(Array(transfers.enumerated()), id: \.offset) { index, transfer in
+                    stopList(
+                        list: transfer.stops,
+                        trip: transfer.trip,
+                        route: global?.getRoute(routeId: transfer.trip.routeId) ?? route,
+                        lastStopSequence: index == transfers.count - 1 ? transfer.stops.last?.stopSequence : nil,
+                        showDownstreamAlerts: true
+                    )
+                }
             }
             .padding(.top, 56)
             .overlay(alignment: .topLeading) {

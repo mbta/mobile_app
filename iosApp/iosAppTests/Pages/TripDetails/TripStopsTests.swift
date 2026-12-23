@@ -112,6 +112,86 @@ final class TripStopsTests: XCTestCase {
         XCTAssertNotNil(try sut.inspect().find(text: stop5.name))
     }
 
+    private func transferStopList(
+        _ objects: ObjectCollectionBuilder
+    ) -> (TripDetailsStopList, [String: Stop], Route) {
+        let route = objects.route { _ in }
+        let trip = objects.trip { $0.routeId = route.id.idText }
+        let transferTrip1 = objects.trip { $0.routeId = route.id.idText }
+        let transferTrip2 = objects.trip { $0.routeId = route.id.idText }
+        let transferTrip3 = objects.trip { $0.routeId = route.id.idText }
+        var stops: [String: Stop] = [:]
+        for name in ["A", "B", "C", "D", "E"] {
+            stops[name] = objects.stop { $0.name = "Stop \(name)" }
+        }
+
+        func entry(_ name: String, _ sequence: Int32) -> TripDetailsStopList.Entry {
+            .init(
+                stop: stops[name]!, stopSequence: sequence, disruption: nil, schedule: nil,
+                prediction: nil, vehicle: nil, routes: []
+            )
+        }
+
+        let stopList = TripDetailsStopList(
+            trip: trip,
+            stops: [entry("A", 1), entry("B", 2)],
+            transfers: [
+                .init(trip: transferTrip1, stops: [entry("C", 1)]),
+                .init(trip: transferTrip2, stops: [entry("D", 1), entry("A", 2), entry("E", 3)]),
+                .init(trip: transferTrip3, stops: [entry("E", 1)]),
+            ]
+        )
+        return (stopList, stops, route)
+    }
+
+    func testDisplaysTransfersUntilLoopBackToTarget() throws {
+        let objects = ObjectCollectionBuilder()
+        let (stopList, stops, route) = transferStopList(objects)
+
+        let sut = try TripStops(
+            targetId: XCTUnwrap(stops["A"]?.id),
+            stops: stopList,
+            stopSequence: 1,
+            headerSpec: .noVehicle,
+            now: EasternTimeInstant.now(),
+            onTapLink: { _ in },
+            onOpenAlertDetails: { _ in },
+            route: route,
+            routeAccents: .init(route: route),
+            global: .init(objects: objects),
+            showTransfers: true
+        ).withFixedSettings([:])
+
+        XCTAssertNotNil(try sut.inspect().find(text: "Stop B"))
+        XCTAssertNotNil(try sut.inspect().find(text: "Stop C"))
+        XCTAssertNotNil(try sut.inspect().find(text: "Stop D"))
+        XCTAssertEqual(try sut.inspect().findAll(ViewType.Text.self, where: { try $0.string() == "Stop A" }).count, 2)
+        XCTAssertThrowsError(try sut.inspect().find(text: "Stop E"))
+    }
+
+    func testHidesTransfersWhenDisabled() throws {
+        let objects = ObjectCollectionBuilder()
+        let (stopList, stops, route) = transferStopList(objects)
+
+        let sut = try TripStops(
+            targetId: XCTUnwrap(stops["A"]?.id),
+            stops: stopList,
+            stopSequence: 1,
+            headerSpec: .noVehicle,
+            now: EasternTimeInstant.now(),
+            onTapLink: { _ in },
+            onOpenAlertDetails: { _ in },
+            route: route,
+            routeAccents: .init(route: route),
+            global: .init(objects: objects)
+        ).withFixedSettings([:])
+
+        XCTAssertNotNil(try sut.inspect().find(text: "Stop B"))
+        XCTAssertThrowsError(try sut.inspect().find(text: "Stop C"))
+        XCTAssertThrowsError(try sut.inspect().find(text: "Stop D"))
+        XCTAssertThrowsError(try sut.inspect().find(text: "Stop E"))
+    }
+
     func testDisplaysUnsplitStops() throws {
         let now = EasternTimeInstant.now()
         let objects = ObjectCollectionBuilder()
