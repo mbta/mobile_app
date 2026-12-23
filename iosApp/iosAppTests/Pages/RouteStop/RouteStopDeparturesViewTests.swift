@@ -508,7 +508,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
+            tripFilter: TripDetailsFilter(tripId: trip.id, vehicleId: nil, stopSequence: nil),
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
