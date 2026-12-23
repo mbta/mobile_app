@@ -36,9 +36,13 @@ fun RoutePickerRow(route: LineOrRoute, onTap: () -> Unit) {
         ) {
             // Route pill TalkBack text is redundant except for bus
             Row(if (route.type != RouteType.BUS) Modifier.clearAndSetSemantics {} else Modifier) {
-                RoutePill(route.sortRoute, type = RoutePillType.Fixed)
+                RoutePill(
+                    route.sortRoute,
+                    line = (route as? LineOrRoute.Line)?.line,
+                    type = RoutePillType.Fixed,
+                )
             }
-            Text(route.sortRoute.longName)
+            Text(route.longName)
         }
         Image(
             painterResource(id = R.drawable.baseline_chevron_right_24),

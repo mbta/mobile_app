@@ -342,7 +342,7 @@ private fun FavoriteDepartures(
                                             modifier = Modifier.weight(1f),
                                             pillDecoration =
                                                 formatted.route?.let {
-                                                    PillDecoration.OnRow(it)
+                                                    PillDecoration.OnRow(LineOrRoute.Route(it))
                                                 },
                                         )
                                         rightContent()
@@ -382,14 +382,14 @@ private fun FavoriteDepartures(
 @Composable
 private fun BranchRows(formatted: LeafFormat.Branched) {
     for (branch in formatted.branchRows) {
-        val pillDecoration = branch.route?.let { PillDecoration.OnRow(it) }
+        val pillDecoration = branch.route?.let { PillDecoration.OnRow(LineOrRoute.Route(it)) }
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (pillDecoration is PillDecoration.OnRow) {
                 RoutePill(
-                    pillDecoration.route,
+                    route = (pillDecoration.lineOrRoute as? LineOrRoute.Route)?.route,
                     line = null,
                     RoutePillType.Flex,
                     modifier = Modifier.padding(end = 8.dp),

@@ -11,6 +11,7 @@ import com.mbta.tid.mbta_app.android.MyApplicationTheme
 import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.modifiers.placeholderIfLoading
 import com.mbta.tid.mbta_app.model.Alert
+import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.MapStopRoute
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder.Single.alert
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder.Single.route
@@ -104,14 +105,16 @@ fun HeadsignRowViewPreview() {
                 ),
                 pillDecoration =
                     PillDecoration.OnRow(
-                        route {
-                            id = "Green-E"
-                            shortName = "E"
-                            color = "00843D"
-                            type = RouteType.LIGHT_RAIL
-                            textColor = "FFFFFF"
-                            longName = "Green Line E"
-                        },
+                        LineOrRoute.Route(
+                            route {
+                                id = "Green-E"
+                                shortName = "E"
+                                color = "00843D"
+                                type = RouteType.LIGHT_RAIL
+                                textColor = "FFFFFF"
+                                longName = "Green Line E"
+                            },
+                        ),
                     ),
             )
             HeadsignRowView("Loading", UpcomingFormat.Loading)

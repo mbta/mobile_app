@@ -139,7 +139,8 @@ fun Departures(
                                 formatted.format,
                                 pillDecoration =
                                     PillDecoration.OnRow(
-                                        formatted.route ?: leaf.lineOrRoute.sortRoute,
+                                        formatted.route?.let { LineOrRoute.Route(it) }
+                                            ?: leaf.lineOrRoute,
                                     ),
                             )
                         }
@@ -165,7 +166,12 @@ fun Departures(
                                 HeadsignRowView(
                                     branch.headsign,
                                     branch.format,
-                                    pillDecoration = branch.route?.let { PillDecoration.OnRow(it) },
+                                    pillDecoration =
+                                        branch.route?.let {
+                                            PillDecoration.OnRow(
+                                                LineOrRoute.Route(it),
+                                            )
+                                        },
                                 )
                             }
                         }

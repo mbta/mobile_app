@@ -43,10 +43,12 @@ public data class Route(
 
     override fun compareTo(other: Route): Int = sortOrder.compareTo(other.sortOrder)
 
+    val longNameCleaned: String = longName.replace("/", " / ")
+
     val label: String =
         when (type) {
             RouteType.BUS -> shortName
-            RouteType.COMMUTER_RAIL -> longName.replace("/", " / ")
+            RouteType.COMMUTER_RAIL -> longNameCleaned
             else -> longName
         }
 

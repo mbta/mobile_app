@@ -119,13 +119,12 @@ public class SearchViewModel(
                 if (routes.isEmpty()) return null
                 val routePills =
                     routes.sorted().map { route ->
-                        val line: Line? = globalData.getLine(route.lineId)
                         val context: RoutePillSpec.Context =
                             if (isStation) RoutePillSpec.Context.SearchStation
                             else RoutePillSpec.Context.Default
                         RoutePillSpec(
                             route,
-                            line,
+                            line = null,
                             RoutePillSpec.Type.FlexCompact,
                             RoutePillSpec.Height.Small,
                             context,

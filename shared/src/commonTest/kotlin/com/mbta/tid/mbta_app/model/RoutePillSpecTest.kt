@@ -311,4 +311,28 @@ class RoutePillSpecTest {
             glPill,
         )
     }
+
+    @Test
+    fun `line content takes precedence over route content`() {
+        val silverLine =
+            ObjectCollectionBuilder.Single.line {
+                id = "line-SLWaterfront"
+                color = "7C878E"
+                longName = "Silver Line"
+                textColor = "FFFFFF"
+            }
+        val sl1 =
+            ObjectCollectionBuilder.Single.route {
+                id = "741"
+                type = RouteType.BUS
+                color = "7C878E"
+                longName = "Logan Airport Terminals - South Station"
+                shortName = "SL1"
+                textColor = "FFFFFF"
+            }
+
+        val pill = RoutePillSpec(sl1, silverLine, RoutePillSpec.Type.Fixed)
+
+        assertEquals(RoutePillSpec.Content.Text("SL"), pill.content)
+    }
 }

@@ -116,7 +116,10 @@ fun Departures(
                                 HeadsignRowView(
                                     branch.headsign,
                                     branch.format,
-                                    pillDecoration = branch.route?.let { PillDecoration.OnRow(it) },
+                                    pillDecoration =
+                                        branch.route?.let {
+                                            PillDecoration.OnRow(LineOrRoute.Route(it))
+                                        },
                                 )
                             }
                         }

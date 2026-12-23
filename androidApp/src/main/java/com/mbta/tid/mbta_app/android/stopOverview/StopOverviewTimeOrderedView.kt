@@ -31,6 +31,7 @@ import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.LeafFormat
+import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
@@ -111,7 +112,7 @@ fun LazyListScope.timeOrderedDepartureItems(
                             modifier,
                             pillDecoration =
                                 PillDecoration.OnRow(
-                                    departure.route,
+                                    LineOrRoute.Route(departure.route),
                                     isFavorite(routeStopDirection) == true,
                                 ),
                         )
@@ -149,7 +150,8 @@ fun LazyListScope.timeOrderedDepartureItems(
                         modifier,
                         pillDecoration =
                             PillDecoration.OnRow(
-                                format.route ?: defaultRoute,
+                                format.route?.let { LineOrRoute.Route(it) }
+                                    ?: noDepartures.lineOrRoute,
                                 isFavorite = isFavorited,
                             ),
                     )
@@ -161,7 +163,8 @@ fun LazyListScope.timeOrderedDepartureItems(
                             modifier,
                             pillDecoration =
                                 PillDecoration.OnRow(
-                                    branch.route ?: defaultRoute,
+                                    branch.route?.let { LineOrRoute.Route(it) }
+                                        ?: noDepartures.lineOrRoute,
                                     isFavorite = isFavorited,
                                     warningAlertIconName = format.warningAlert?.iconName,
                                 ),

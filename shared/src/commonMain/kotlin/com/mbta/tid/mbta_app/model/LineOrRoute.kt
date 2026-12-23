@@ -67,6 +67,13 @@ public sealed class LineOrRoute {
                 is Route -> this.route.label
             }
 
+    public val longName: String
+        get() =
+            when (this) {
+                is Line -> this.line.longName
+                is Route -> this.route.longNameCleaned
+            }
+
     public val type: RouteType
         get() =
             when (this) {

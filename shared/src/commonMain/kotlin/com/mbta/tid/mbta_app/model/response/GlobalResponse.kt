@@ -14,7 +14,6 @@ import com.mbta.tid.mbta_app.model.RoutePattern
 import com.mbta.tid.mbta_app.model.RouteType
 import com.mbta.tid.mbta_app.model.Stop
 import com.mbta.tid.mbta_app.model.Trip
-import com.mbta.tid.mbta_app.model.greenRoutes
 import com.mbta.tid.mbta_app.model.routeDetailsPage.RoutePickerPath
 import com.mbta.tid.mbta_app.model.silverRoutes
 import kotlin.experimental.ExperimentalObjCRefinement
@@ -129,7 +128,7 @@ internal constructor(
                 }
             }
             .mapNotNull { route ->
-                if (route.id in greenRoutes) {
+                if (route.lineId in Line.groupedIds) {
                     this.getLine(route.lineId)?.let { line ->
                         LineOrRoute.Line(
                             line,

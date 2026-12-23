@@ -3,6 +3,7 @@ package com.mbta.tid.mbta_app.model.response
 import com.mbta.tid.mbta_app.map.MapTestDataHelper.global
 import com.mbta.tid.mbta_app.model.Alert
 import com.mbta.tid.mbta_app.model.GlobalMapData
+import com.mbta.tid.mbta_app.model.Line
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.MapStopRoute
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
@@ -11,7 +12,6 @@ import com.mbta.tid.mbta_app.model.RouteType
 import com.mbta.tid.mbta_app.model.Stop
 import com.mbta.tid.mbta_app.model.StopAlertState
 import com.mbta.tid.mbta_app.model.routeDetailsPage.RoutePickerPath
-import com.mbta.tid.mbta_app.model.silverRoutes
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.utils.TestData
 import kotlin.test.Test
@@ -406,11 +406,11 @@ class GlobalResponseTest {
 
         val busRoutes = global.getRoutesForPicker(RoutePickerPath.Bus)
         val silverEnd =
-            busRoutes.takeLast(busRoutes.size - busRoutes.indexOfFirst { it.id in silverRoutes })
+            busRoutes.takeLast(busRoutes.size - busRoutes.indexOfFirst { it.id in Line.groupedIds })
 
         assertTrue(busRoutes.all { it.type == RouteType.BUS })
         assertTrue(silverEnd.isNotEmpty() && silverEnd.size != busRoutes.size)
-        assertTrue(silverEnd.all { it.id in silverRoutes })
+        assertTrue(silverEnd.all { it.id in Line.groupedIds })
     }
 
     @Test
@@ -425,7 +425,7 @@ class GlobalResponseTest {
 
         val slRoutes = global.getRoutesForPicker(RoutePickerPath.Silver)
         assertTrue(slRoutes.isNotEmpty())
-        assertTrue(slRoutes.all { it.id in silverRoutes })
+        assertTrue(slRoutes.all { it.id in Line.groupedIds })
     }
 
     @Test
