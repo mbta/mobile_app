@@ -6,6 +6,7 @@ import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
 import com.mbta.tid.mbta_app.model.response.PredictionsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.ScheduleResponse
+import com.mbta.tid.mbta_app.model.response.isStopBlocklisted
 import com.mbta.tid.mbta_app.model.routeStopPage.TileData
 import com.mbta.tid.mbta_app.model.routeStopPage.TileGroups
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
@@ -193,10 +194,11 @@ public data class RouteCardData(
             )
         }
 
-        public fun alertsDownstream(tripId: String? = null): List<Alert> =
+        public fun alertsDownstream(routeId: Route.Id?, tripId: String? = null): List<Alert> =
             alertsDownstream.filter { alert ->
                 alert.anyInformedEntityMatches(
                     tripId = tripId?.let { Matcher.Data(it) } ?: Matcher.Wildcard(),
+                    routeId = routeId?.let { Matcher.Data(it) } ?: Matcher.Wildcard(),
                 )
             }
 
@@ -1154,30 +1156,20 @@ public data class RouteCardData(
                         Alert.parkingAlerts(activeRelevantAlerts, leafBuilder.stopIds.orEmpty())
                     val alertsHere = (applicableAlerts + elevatorAlerts + parkingAlerts).distinct()
 
-                    // If the routes here are on the GL,
-                    // include alerts on other branches as downstream alerts
-                    val isGL = leafBuilder.routePatterns?.any { it.routeId in greenRoutes } ?: false
                     val downstreamAlerts =
                         Alert.alertsDownstreamForPatterns(
-                            activeRelevantAlerts,
-                            leafBuilder.routePatterns.orEmpty(),
+                            activeRelevantAlerts.filter {
+                                it.informedEntity.all { ie ->
+                                    ie.stop == null || !globalData.isStopBlocklisted(ie.stop)
+                                }
+                            },
+                            leafBuilder.routePatterns.orEmpty().filter {
+                                !routeType.isSubway() || it.canonical
+                            },
                             routeType,
                             leafBuilder.stopIds.orEmpty(),
                             globalData.trips,
-                        ) +
-                            if (isGL)
-                                Alert.applicableAlerts(
-                                        activeRelevantAlerts,
-                                        path.directionId,
-                                        greenRoutes.minus(routes.toSet()).toList(),
-                                        routeType,
-                                        leafBuilder.stopIds,
-                                        null,
-                                    )
-                                    .filterNot { otherBranchAlert ->
-                                        alertsHere.any { it.id == otherBranchAlert.id }
-                                    }
-                            else emptyList()
+                        )
 
                     leafBuilder.alertsHere = alertsHere
                     leafBuilder.alertsDownstream = downstreamAlerts

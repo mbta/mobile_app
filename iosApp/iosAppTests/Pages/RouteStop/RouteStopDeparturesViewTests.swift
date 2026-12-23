@@ -508,7 +508,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
+            tripFilter: TripDetailsFilter(tripId: trip.id, vehicleId: nil, stopSequence: nil),
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -836,6 +836,98 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         try await ViewHosting.host(sut.environmentObject(ViewportProvider()).withFixedSettings([:])) {
             await fulfillment(of: [exp], timeout: 3)
         }
+    }
+
+    @MainActor
+    func testDoesntShowDownstreamAlertDifferentRouteThanSelectedTrip() {
+        let objects = Shared.TestData.clone()
+        let now = EasternTimeInstant.now()
+        let line = objects.getLine(id: "line-Green")
+        let copley = objects.getStop(id: "place-coecl")
+        let pru = objects.getStop(id: "place-prmnl")
+        let greenE = objects.getRoute(id: "Green-E")
+        let greenB = objects.getRoute(id: "Green-B")
+
+        let downstreamAlert = objects.alert { alert in
+            alert.effect = .suspension
+            alert.informedEntity(
+                directionId: 0,
+                facility: nil,
+                route: greenE.id.idText,
+                stop: copley.id,
+                trip: nil
+            )
+            alert.summaries = [.init(summary: "Green E downstream suspension")]
+        }
+        let otherDownstreamAlert = objects.alert { alert in
+            alert.effect = .suspension
+            alert.informedEntity(
+                directionId: 0,
+                facility: nil,
+                route: greenB.id.idText,
+                stop: pru.id,
+                trip: nil
+            )
+            alert.summaries = [.init(summary: "Green B downstream suspension")]
+        }
+
+        let selectedTrip = objects.trip { trip in
+            trip.id = "trip_1"
+            trip.routeId = greenE.id.idText
+            trip.directionId = 0
+            trip.routePatternId = "Green-E-886-0"
+            trip.stopIds = objects.getTrip(id: "canonical-Green-E-C1-0").stopIds
+        }
+        let prediction = objects.prediction { prediction in
+            prediction.id = "prediction_1"
+            prediction.stopId = copley.childStopIds.first!
+            prediction.tripId = selectedTrip.id
+            prediction.routeId = greenE.id.idText
+            prediction.directionId = 0
+            prediction.stopSequence = 14
+            prediction.departureTime = now.plus(minutes: 10)
+        }
+
+        let upcomingTrip = UpcomingTrip(trip: selectedTrip, prediction: prediction)
+        let leaf = makeLeaf(
+            line: line,
+            routes: [greenB, greenE],
+            stop: copley,
+            patterns: [
+                objects.getRoutePattern(id: "Green-E-886-0"),
+                objects.getRoutePattern(id: "Green-B-812-0"),
+            ],
+            upcomingTrips: [upcomingTrip],
+            alertsDownstream: [downstreamAlert, otherDownstreamAlert],
+            objects: objects
+        )
+
+        loadKoinMocks(objects: objects)
+
+        let sut = RouteStopDeparturesView(
+            stopId: copley.id,
+            routeStopFilter: .init(routeId: line.id, directionId: 0),
+            tripFilter: .init(tripId: selectedTrip.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
+            setRouteStopFilter: { _ in },
+            setTripFilter: { _ in },
+            leaf: leaf,
+            selectedDirection: .init(name: "Outbound", destination: "Westbound", id: 0),
+            favorite: false,
+            now: now,
+            errorBannerVM: MockErrorBannerViewModel(),
+            mapVM: MockMapViewModel(),
+            stopCentricVM: MockStopCentricViewModel(),
+            navManager: .init()
+        )
+
+        let exp = sut.inspection.inspect(after: 1) { view in
+            XCTAssertNotNil(try view.find(text: "Green E downstream suspension"))
+            XCTAssertThrowsError(try view.find(text: "Green B downstream suspension"))
+        }
+
+        ViewHosting.host(view: sut.environmentObject(ViewportProvider()).withFixedSettings([:]))
+        defer { ViewHosting.expel() }
+        wait(for: [exp], timeout: 2)
     }
 
     @MainActor func testLoadsNextTrip() {

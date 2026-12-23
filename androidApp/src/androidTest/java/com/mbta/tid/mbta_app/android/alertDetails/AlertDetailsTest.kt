@@ -26,6 +26,32 @@ class AlertDetailsTest {
     @get:Rule val composeTestRule = createComposeRule(effectContext = UnconfinedTestDispatcher())
 
     @Test
+    fun testLineLabelForMultipleRoutes() {
+        val objects = ObjectCollectionBuilder()
+        val now = EasternTimeInstant.now()
+        val line = objects.line { longName = "Green Line" }
+        val routeB = objects.route { shortName = "Green B" }
+        val routeE = objects.route { shortName = "Green E" }
+        val alert = objects.alert {
+            effect = Alert.Effect.Suspension
+            effectName = "Suspension"
+        }
+
+        composeTestRule.setContent {
+            AlertDetails(
+                alert,
+                line,
+                listOf(routeB, routeE),
+                stop = null,
+                affectedStops = emptyList(),
+                now = now,
+            )
+        }
+
+        composeTestRule.onNodeWithText("Green Line Suspension").assertCanBeDisplayed()
+    }
+
+    @Test
     fun testBasicAlertDetails() {
         val objects = ObjectCollectionBuilder()
 

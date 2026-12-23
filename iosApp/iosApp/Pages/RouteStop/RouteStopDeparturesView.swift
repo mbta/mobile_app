@@ -76,9 +76,23 @@ struct RouteStopDeparturesView: View {
     }
 
     var patternsHere: [RoutePattern] { leaf.routePatterns }
+    var downstreamAlerts: [Shared.Alert] {
+        if tripFilter == nil, !leaf.upcomingTrips.isEmpty {
+            // The auto-applied trip filter has not been set yet. Do not show downstream alerts
+            // until we know which trip is selected.
+            []
+        } else {
+            leaf.alertsDownstream(
+                routeId: selectedTrip?.routeId
+                    ?? (leaf.lineOrRoute as? LineOrRoute.Route)?.route.id,
+                tripId: tripFilter?.tripId
+            )
+        }
+    }
+
     var displayAlerts: Shared.DisplayAlerts {
         DisplayAlerts.companion.forAlertsAtStop(alertsHere: leaf.alertsHere(tripId: tripFilter?.tripId),
-                                                alertsDownstream: leaf.alertsDownstream(tripId: tripFilter?.tripId),
+                                                alertsDownstream: downstreamAlerts,
                                                 includeElevatorAlerts: settingsCache.get(.stationAccessibility),
                                                 includeParkingAlerts: settingsCache.get(.parkingAlerts),
                                                 now: now)
@@ -88,14 +102,10 @@ struct RouteStopDeparturesView: View {
 
     var routeAccents: TripRouteAccents { .init(route: leaf.lineOrRoute.sortRoute) }
 
+    var selectedTrip: UpcomingTrip? { leaf.upcomingTrips.first(where: { $0.trip.id == tripFilter?.tripId }) }
+
     var selectedTripIsCancelled: Bool {
-        if let tripFilter {
-            leaf.upcomingTrips.contains { upcoming in
-                upcoming.trip.id == tripFilter.tripId && upcoming.isCancelled
-            }
-        } else {
-            false
-        }
+        selectedTrip?.isCancelled == true
     }
 
     @AccessibilityFocusState private var selectedDepartureFocus: String?

@@ -44,6 +44,7 @@ import com.mbta.tid.mbta_app.repositories.Settings
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.utils.TestData
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -75,6 +76,7 @@ class RouteStopDeparturesViewTest {
             name = "Sample Route Pattern"
             routeId = "route_1"
             representativeTripId = "trip_1"
+            canonical = true
         }
     val routePatternTwo =
         builder.routePattern(route) {
@@ -83,6 +85,7 @@ class RouteStopDeparturesViewTest {
             name = "Sample Route Pattern Two"
             routeId = "route_1"
             representativeTripId = "trip_1"
+            canonical = true
         }
     val downstreamStop = builder.stop {
         id = "stop_2"
@@ -649,7 +652,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tripFilter = TripDetailsFilter(trip.id, null, null),
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = alertResponse,
@@ -663,6 +666,103 @@ class RouteStopDeparturesViewTest {
         }
 
         composeTestRule.onNodeWithText("Service suspended", true).assertCanBeDisplayed()
+    }
+
+    @Test
+    fun testDoesntShowDownstreamAlertDifferentRouteThanSelectedTrip(): Unit = runBlocking {
+        val objects = TestData.clone()
+        val line = objects.getLine("line-Green")
+        val copley = objects.getStop("place-coecl")
+        val pru = objects.getStop("place-prmnl")
+
+        val greenE = objects.getRoute("Green-E")
+        val greenB = objects.getRoute("Green-B")
+
+        val downstreamAlert = objects.alert {
+            activePeriod(now.minus(10.minutes), null)
+            effect = Alert.Effect.Suspension
+            informedEntity(directionId = 0, route = greenE.id.idText, stop = copley.id)
+            summaries =
+                listOf(
+                    AlertSummaryEntity(
+                        "Green E downstream suspension",
+                    ),
+                )
+        }
+
+        val otherDownstreamAlert = objects.alert {
+            activePeriod(now.minus(10.minutes), null)
+            effect = Alert.Effect.Suspension
+            informedEntity(directionId = 0, route = greenB.id.idText, stop = pru.id)
+            summaries = listOf(AlertSummaryEntity("Green B downstream suspension"))
+        }
+
+        val selectedTrip = objects.trip {
+            id = "trip_1"
+            routeId = greenE.id.idText
+            directionId = 0
+            routePatternId = "Green-E-886-0"
+            stopIds = objects.getTrip("canonical-Green-E-C1-0").stopIds
+        }
+
+        val prediction = objects.prediction {
+            id = "prediction_1"
+            stopId = copley.childStopIds.first()
+            tripId = selectedTrip.id
+            routeId = greenE.id.idText
+            directionId = 0
+            stopSequence = 14
+            departureTime = now.plus(10.minutes)
+        }
+        val alertResponse =
+            AlertsStreamDataResponse(
+                mapOf(
+                    downstreamAlert.id to downstreamAlert,
+                    otherDownstreamAlert.id to otherDownstreamAlert,
+                ),
+            )
+
+        val filterState = RouteStopFilter(routeId = line.id, directionId = 0)
+
+        val leaf =
+            RouteCardData.Leaf(
+                LineOrRoute.Line(line, setOf(greenB, greenE)),
+                copley,
+                Direction("Outbound", "Westbound", 0),
+                listOf(
+                    objects.getRoutePattern("Green-E-886-0"),
+                    objects.getRoutePattern("Green-B-812-0"),
+                ),
+                setOf(copley.id) + copley.childStopIds.toSet(),
+                listOf(UpcomingTrip(selectedTrip, prediction = prediction)),
+                alertsHere = emptyList(),
+                true,
+                hasSchedulesToday = true,
+                now.minus(12.hours),
+                alertsDownstream = listOf(downstreamAlert, otherDownstreamAlert),
+                RouteCardData.Context.RouteStop,
+            )
+
+        loadKoinMocks(objects) { settings = settingsRepository }
+        composeTestRule.setContent {
+            RouteStopDeparturesView(
+                stopId = copley.id,
+                routeStopFilter = filterState,
+                tripFilter = TripDetailsFilter(selectedTrip.id, null, null, false),
+                leaf = leaf,
+                selectedDirection = Direction("Outbound", "Westbound", 0),
+                allAlerts = alertResponse,
+                now = now,
+                updateTripFilter = {},
+                tileScrollState = rememberScrollState(),
+                isFavorite = false,
+                openModal = {},
+                openSheetRoute = {},
+            )
+        }
+
+        composeTestRule.onNodeWithText("Green E downstream suspension", true).assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Green B downstream suspension", true).assertDoesNotExist()
     }
 
     @Test
