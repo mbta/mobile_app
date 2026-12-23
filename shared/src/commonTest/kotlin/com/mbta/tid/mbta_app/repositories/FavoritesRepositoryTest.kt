@@ -10,6 +10,7 @@ import com.mbta.tid.mbta_app.mocks.MockDatastoreStorage
 import com.mbta.tid.mbta_app.mocks.mockJsonPersistence
 import com.mbta.tid.mbta_app.model.FavoriteTest
 import com.mbta.tid.mbta_app.model.Favorites
+import com.mbta.tid.mbta_app.model.Line
 import com.mbta.tid.mbta_app.model.Route
 import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.utils.SystemPaths
@@ -122,6 +123,38 @@ class FavoritesRepositoryTest {
         startKoin { modules(module { single { jsonPersistence } }) }
         val repo = FavoritesRepository()
         FavoriteTest.assertFavoritesEquals(favorites, repo.getFavorites())
+    }
+
+    @Test
+    fun `migrates Silver Line route favorites to line favorites`() = runBlocking {
+        val favorites = buildFavorites {
+            routeStopDirection(Route.Id("741"), "stop1", 0)
+            routeStopDirection(Route.Id("742"), "stop2", 1)
+            routeStopDirection(Route.Id("743"), "stop3", 0)
+            routeStopDirection(Route.Id("746"), "stop4", 1)
+            routeStopDirection(Route.Id("751"), "stop5", 0)
+            routeStopDirection(Route.Id("749"), "stop6", 1)
+            routeStopDirection(Route.Id("1"), "stop7", 0)
+        }
+        val migratedFavorites = buildFavorites {
+            routeStopDirection(Line.Id("line-SLWaterfront"), "stop1", 0)
+            routeStopDirection(Line.Id("line-SLWaterfront"), "stop2", 1)
+            routeStopDirection(Line.Id("line-SLWaterfront"), "stop3", 0)
+            routeStopDirection(Line.Id("line-SLWaterfront"), "stop4", 1)
+            routeStopDirection(Line.Id("line-SLWashington"), "stop5", 0)
+            routeStopDirection(Line.Id("line-SLWashington"), "stop6", 1)
+            routeStopDirection(Route.Id("1"), "stop7", 0)
+        }
+        val jsonPersistence = mockJsonPersistence()
+        jsonPersistence.write(SystemPaths.Category.Data, group = null, "favorites", favorites)
+        startKoin { modules(module { single { jsonPersistence } }) }
+        val repo = FavoritesRepository()
+
+        FavoriteTest.assertFavoritesEquals(migratedFavorites, repo.getFavorites())
+        FavoriteTest.assertFavoritesEquals(
+            migratedFavorites,
+            jsonPersistence.read<Favorites>(SystemPaths.Category.Data, group = null, "favorites"),
+        )
     }
 
     @Test

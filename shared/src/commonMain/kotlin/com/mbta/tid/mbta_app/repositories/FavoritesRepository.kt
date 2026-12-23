@@ -7,6 +7,9 @@ import co.touchlab.skie.configuration.annotations.DefaultArgumentInterop
 import com.mbta.tid.mbta_app.fs.JsonPersistence
 import com.mbta.tid.mbta_app.json
 import com.mbta.tid.mbta_app.model.Favorites
+import com.mbta.tid.mbta_app.model.Line
+import com.mbta.tid.mbta_app.model.Route
+import com.mbta.tid.mbta_app.model.silverRoutes
 import com.mbta.tid.mbta_app.utils.SystemPaths
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -40,6 +43,25 @@ internal class FavoritesRepository : IFavoritesRepository, KoinComponent {
     }
 
     override suspend fun getFavorites(): Favorites {
+        val storedFavorites = getStoredFavorites()
+        val migratedFavorites = migrateSilverLineFavorites(storedFavorites)
+        if (migratedFavorites != storedFavorites) setFavorites(migratedFavorites)
+        return migratedFavorites
+    }
+
+    private fun migrateSilverLineFavorites(favorites: Favorites): Favorites =
+        favorites.copy(
+            routeStopDirection =
+                favorites.routeStopDirection.mapKeys { (routeStopDirection, _) ->
+                    val routeId = routeStopDirection.route as? Route.Id
+                    val lineId =
+                        routeId?.takeIf { it in silverRoutes }?.let { Line.routeToLineOverride[it] }
+                    if (lineId == null) routeStopDirection
+                    else routeStopDirection.copy(route = lineId)
+                },
+        )
+
+    private suspend fun getStoredFavorites(): Favorites {
         val favorites =
             jsonPersistence.read<Favorites>(SystemPaths.Category.Data, null, favoritesKey.name)
         if (favorites != null) return favorites
