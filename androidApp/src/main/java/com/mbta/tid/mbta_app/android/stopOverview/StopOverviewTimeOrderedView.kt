@@ -35,6 +35,7 @@ import com.mbta.tid.mbta_app.model.LeafFormat
 import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
+import com.mbta.tid.mbta_app.model.TileFilter
 import com.mbta.tid.mbta_app.model.UpcomingFormat
 import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
 
@@ -117,8 +118,7 @@ fun LazyListScope.timeOrderedDepartureItems(
                         PredictionsNotAvailableYetRow(departure.route, isFavorited) {
                             openRouteStop(
                                 departure.routeStopPageFilters.copy(
-                                    tripFilter = null,
-                                    predictionsNotYetAvailable = true,
+                                    tileFilter = TileFilter.PredictionsNotYetAvailable,
                                 ),
                             )
                         }

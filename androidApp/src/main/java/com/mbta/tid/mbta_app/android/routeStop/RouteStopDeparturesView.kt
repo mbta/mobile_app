@@ -53,6 +53,7 @@ import com.mbta.tid.mbta_app.model.Route
 import com.mbta.tid.mbta_app.model.RouteCardData
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.Stop
+import com.mbta.tid.mbta_app.model.TileFilter
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
 import com.mbta.tid.mbta_app.model.TripDetailsPageFilter
 import com.mbta.tid.mbta_app.model.UpcomingFormat
@@ -86,7 +87,7 @@ private sealed interface InfoTileSelection {
 fun RouteStopDeparturesView(
     stopId: String,
     routeStopFilter: RouteStopFilter,
-    tripFilter: TripDetailsFilter?,
+    tileFilter: TileFilter?,
     leaf: RouteCardData.Leaf,
     selectedDirection: Direction,
     allAlerts: AlertsStreamDataResponse?,
@@ -97,8 +98,9 @@ fun RouteStopDeparturesView(
     openModal: (ModalRoutes) -> Unit,
     openSheetRoute: (SheetRoutes) -> Unit,
     analytics: Analytics = koinInject(),
-    predictionsNotYetAvailable: Boolean = false,
 ) {
+    val tripFilter = tileFilter as? TripDetailsFilter
+    val predictionsNotYetAvailable = tileFilter == TileFilter.PredictionsNotYetAvailable
     val global =
         getGlobalData(
             ErrorKey(setOf(SheetRoutes.RouteStop::class), "RouteStopDeparturesView"),

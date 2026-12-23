@@ -199,7 +199,7 @@ final class StopOverviewPageTests: XCTestCase {
         stopCentricVM.filterUpdates.tryEmit(value: .init(
             stopId: stop.id,
             routeStopFilter: updatedFilter,
-            tripFilter: nil
+            tileFilter: nil
         ))
 
         sut.inspection.inspect(after: 1) { _ in
@@ -244,7 +244,7 @@ final class StopOverviewPageTests: XCTestCase {
         let navManager = NavigationManager(navigationStack: [.routeStop(
             stopId: stop.id,
             routeStopFilter: routeStopFilter,
-            tripFilter: nil
+            tileFilter: nil
         )])
         let viewportProvider: ViewportProvider = .init(viewport: .followPuck(zoom: 1))
 
@@ -255,7 +255,7 @@ final class StopOverviewPageTests: XCTestCase {
 
         let stopCentricVM = MockStopCentricViewModel()
         stopCentricVM.filterUpdates.tryEmit(value: .init(
-            stopId: stop.id, routeStopFilter: routeStopFilter, tripFilter: updatedTripFilter
+            stopId: stop.id, routeStopFilter: routeStopFilter, tileFilter: updatedTripFilter
         ))
 
         let sut = StopOverviewPage(

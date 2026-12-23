@@ -66,7 +66,7 @@ final class SheetNavigationStackEntryTests: XCTestCase {
 
         XCTAssertEqual([
             .stopOverview(stopId: stop.id),
-            .routeStop(stopId: stop.id, routeStopFilter: filter1, tripFilter: nil),
+            .routeStop(stopId: stop.id, routeStopFilter: filter1, tileFilter: nil),
         ], stack)
         XCTAssertEqual(filter1, stack.lastRouteStopFilter)
 
@@ -75,7 +75,7 @@ final class SheetNavigationStackEntryTests: XCTestCase {
 
         XCTAssertEqual([
             .stopOverview(stopId: stop.id),
-            .routeStop(stopId: stop.id, routeStopFilter: filter2, tripFilter: nil),
+            .routeStop(stopId: stop.id, routeStopFilter: filter2, tileFilter: nil),
         ], stack)
         XCTAssertEqual(filter2, stack.lastRouteStopFilter)
 
@@ -108,19 +108,20 @@ final class SheetNavigationStackEntryTests: XCTestCase {
 
         XCTAssertEqual(SheetRoutes.RouteStop(stopId: "a",
                                              routeStopFilter: .init(routeId: Route.Id("b"), directionId: 0),
-                                             tripFilter: .init(tripId: "c",
-                                                               vehicleId: "d",
-                                                               stopSequence: 0,
-                                                               selectionLock: false)),
+                                             tileFilter: TripDetailsFilter(tripId: "c",
+                                                                           vehicleId: "d",
+                                                                           stopSequence: 0,
+                                                                           selectionLock: false)),
                        SheetNavigationStackEntry.routeStop(stopId: "a",
                                                            routeStopFilter: .init(
                                                                routeId: Route.Id("b"),
                                                                directionId: 0
                                                            ),
-                                                           tripFilter: .init(tripId: "c",
-                                                                             vehicleId: "d",
-                                                                             stopSequence: 0,
-                                                                             selectionLock: false)).toSheetRoute())
+                                                           tileFilter: TripDetailsFilter(tripId: "c",
+                                                                                         vehicleId: "d",
+                                                                                         stopSequence: 0,
+                                                                                         selectionLock: false))
+                           .toSheetRoute())
 
         XCTAssertEqual(SheetRoutes.StopOverview(stopId: "a"),
                        SheetNavigationStackEntry.stopOverview(stopId: "a").toSheetRoute())

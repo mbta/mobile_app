@@ -117,7 +117,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -185,7 +185,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: line.id, directionId: 0),
-            tripFilter: .init(tripId: trip1.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
+            tileFilter: TripDetailsFilter(tripId: trip1.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -244,7 +244,12 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: .init(tripId: trip1.trip.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
+            tileFilter: TripDetailsFilter(
+                tripId: trip1.trip.id,
+                vehicleId: nil,
+                stopSequence: nil,
+                selectionLock: false
+            ),
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -300,7 +305,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: .init(tripId: trip1.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
+            tileFilter: TripDetailsFilter(tripId: trip1.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -370,7 +375,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: .init(tripId: trip1.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
+            tileFilter: TripDetailsFilter(tripId: trip1.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -400,7 +405,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -448,7 +453,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: routeStopFilter,
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -508,7 +513,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: TripDetailsFilter(tripId: trip.id, vehicleId: nil, stopSequence: nil),
+            tileFilter: TripDetailsFilter(tripId: trip.id, vehicleId: nil, stopSequence: nil),
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -578,7 +583,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -639,7 +644,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -680,7 +685,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -726,7 +731,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -813,7 +818,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: line.id, directionId: 0),
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -907,7 +912,12 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: copley.id,
             routeStopFilter: .init(routeId: line.id, directionId: 0),
-            tripFilter: .init(tripId: selectedTrip.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
+            tileFilter: TripDetailsFilter(
+                tripId: selectedTrip.id,
+                vehicleId: nil,
+                stopSequence: nil,
+                selectionLock: false
+            ),
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -953,7 +963,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -1012,7 +1022,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -1086,7 +1096,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: trip1.directionId),
-            tripFilter: .init(tripId: trip1.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
+            tileFilter: TripDetailsFilter(tripId: trip1.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -1140,7 +1150,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: trip1.directionId),
-            tripFilter: .init(tripId: trip1.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
+            tileFilter: TripDetailsFilter(tripId: trip1.id, vehicleId: nil, stopSequence: nil, selectionLock: false),
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -1206,7 +1216,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         return RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: line.id, directionId: 0),
-            tripFilter: nil,
+            tileFilter: nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,
@@ -1307,8 +1317,7 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         return RouteStopDeparturesView(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil,
-            predictionsNotYetAvailable: initiallySelected,
+            tileFilter: initiallySelected ? TileFilter.PredictionsNotYetAvailable() : nil,
             setRouteStopFilter: { _ in },
             setTripFilter: { _ in },
             leaf: leaf,

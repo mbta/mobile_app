@@ -42,6 +42,7 @@ import com.mbta.tid.mbta_app.model.RoutePattern
 import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.Stop
+import com.mbta.tid.mbta_app.model.TileFilter
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
@@ -60,7 +61,7 @@ fun RouteStopView(
     modifier: Modifier = Modifier,
     stopId: String,
     routeStopFilter: RouteStopFilter,
-    tripFilter: TripDetailsFilter?,
+    tileFilter: TileFilter?,
     allAlerts: AlertsStreamDataResponse?,
     now: EasternTimeInstant,
     isFavorite: (RouteStopDirection) -> Boolean?,
@@ -72,7 +73,6 @@ fun RouteStopView(
     openSheetRoute: (SheetRoutes) -> Unit,
     errorBannerViewModel: IErrorBannerViewModel,
     stopCentricViewModel: IStopCentricViewModel = koinInject(),
-    predictionsNotYetAvailable: Boolean = false,
 ) {
     val state by stopCentricViewModel.models.collectAsState()
     val global: GlobalResponse? =
@@ -145,7 +145,7 @@ fun RouteStopView(
                 RouteStopDeparturesView(
                     stopId = stopId,
                     routeStopFilter = routeStopFilter,
-                    tripFilter = tripFilter,
+                    tileFilter = tileFilter,
                     leaf = placeholderLeaf,
                     selectedDirection = stopData.data.first().direction,
                     allAlerts = AlertsStreamDataResponse(emptyMap()),
@@ -155,7 +155,6 @@ fun RouteStopView(
                     isFavorite = false,
                     openModal = {},
                     openSheetRoute = {},
-                    predictionsNotYetAvailable = predictionsNotYetAvailable,
                 )
             }
         }
@@ -208,7 +207,7 @@ fun RouteStopView(
                         RouteStopDeparturesView(
                             stopId = stopId,
                             routeStopFilter = routeStopFilter,
-                            tripFilter = tripFilter,
+                            tileFilter = tileFilter,
                             leaf = leaf,
                             selectedDirection = directions[rsd.direction],
                             allAlerts = allAlerts,
@@ -218,7 +217,6 @@ fun RouteStopView(
                             isFavorite = isFavorite(rsd) ?: false,
                             openModal = openModal,
                             openSheetRoute = openSheetRoute,
-                            predictionsNotYetAvailable = predictionsNotYetAvailable,
                         )
                     } else {
                         LoadingDepartures()

@@ -32,6 +32,7 @@ import com.mbta.tid.mbta_app.model.RouteCardData
 import com.mbta.tid.mbta_app.model.RoutePattern
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteType
+import com.mbta.tid.mbta_app.model.TileFilter
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
 import com.mbta.tid.mbta_app.model.UpcomingTrip
 import com.mbta.tid.mbta_app.model.WheelchairBoardingStatus
@@ -185,7 +186,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -226,7 +227,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -311,7 +312,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = routeStopFilter,
-                tripFilter = tripFilter,
+                tileFilter = tripFilter,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -410,7 +411,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = routeStopFilter,
-                tripFilter = tripFilter,
+                tileFilter = tripFilter,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = AlertsStreamDataResponse(mapOf(alert.id to alert)),
@@ -460,7 +461,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = RouteStopFilter(route.id, 0),
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = Direction(0, route),
                 allAlerts = null,
@@ -515,7 +516,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -596,7 +597,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -654,7 +655,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = TripDetailsFilter(trip.id, null, null),
+                tileFilter = TripDetailsFilter(trip.id, null, null),
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = alertResponse,
@@ -750,7 +751,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = copley.id,
                 routeStopFilter = filterState,
-                tripFilter = TripDetailsFilter(selectedTrip.id, null, null, false),
+                tileFilter = TripDetailsFilter(selectedTrip.id, null, null, false),
                 leaf = leaf,
                 selectedDirection = Direction("Outbound", "Westbound", 0),
                 allAlerts = alertResponse,
@@ -798,7 +799,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -846,7 +847,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -902,7 +903,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -943,7 +944,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = inaccessibleStop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -996,7 +997,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = RouteStopFilter(route.id, 0),
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = Direction(0, route),
                 allAlerts = null,
@@ -1060,7 +1061,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = RouteStopFilter(route.id, 0),
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = selectedDirection,
                 allAlerts = null,
@@ -1137,7 +1138,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = routeStopFilter,
-                tripFilter = tripFilter,
+                tileFilter = tripFilter,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -1210,7 +1211,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = RouteStopFilter(line.id, 0),
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = Direction("West", "Kenmore & West", 0),
                 allAlerts = null,
@@ -1294,7 +1295,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = RouteStopFilter(line.id, 0),
-                tripFilter = null,
+                tileFilter = null,
                 leaf = leaf,
                 selectedDirection = Direction("West", "Kenmore & West", 0),
                 allAlerts = null,
@@ -1386,7 +1387,7 @@ class RouteStopDeparturesViewTest {
             RouteStopDeparturesView(
                 stopId = stop.id,
                 routeStopFilter = routeStopFilter,
-                tripFilter = tripFilter,
+                tileFilter = tripFilter,
                 leaf = leaf,
                 selectedDirection = routeStopData.data.first().direction,
                 allAlerts = null,
@@ -1455,13 +1456,13 @@ class RouteStopDeparturesViewTest {
 
     private fun setLaterTripsContent(
         leaf: RouteCardData.Leaf,
-        predictionsNotYetAvailable: Boolean = false,
+        tileFilter: TileFilter? = null,
     ) {
         composeTestRule.setContent {
             RouteStopDeparturesView(
                 stopId = leaf.stop.id,
                 routeStopFilter = RouteStopFilter(leaf.lineOrRoute.id, leaf.direction.id),
-                tripFilter = null,
+                tileFilter = tileFilter,
                 leaf = leaf,
                 selectedDirection = leaf.direction,
                 allAlerts = null,
@@ -1471,14 +1472,16 @@ class RouteStopDeparturesViewTest {
                 isFavorite = false,
                 openModal = {},
                 openSheetRoute = {},
-                predictionsNotYetAvailable = predictionsNotYetAvailable,
             )
         }
     }
 
     @Test
     fun testPredictionsNotYetAvailableInitiallySelected() {
-        setLaterTripsContent(laterTripsLeaf(includeLaterSchedule = true), true)
+        setLaterTripsContent(
+            laterTripsLeaf(includeLaterSchedule = true),
+            TileFilter.PredictionsNotYetAvailable,
+        )
 
         composeTestRule
             .onNode(
