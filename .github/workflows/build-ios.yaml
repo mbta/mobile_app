@@ -48,7 +48,7 @@ jobs:
           for: ios-build
           aws-role: ${{ secrets.AWS_ROLE_ARN }}
       - name: Fetch AWS secrets
-        uses: aws-actions/aws-secretsmanager-get-secrets@e952bd7125c27e5be0060e50955b90a7e5addd99 # v4.0.0
+        uses: aws-actions/aws-secretsmanager-get-secrets@bead814eeb03652a37ff9666716466c9148f14c5 # v4.0.1
         with:
           secret-ids: |
             APP_STORE_CONNECT_API_KEY_ID, mobile-app-ios-app-store-connect-api-key-id
@@ -117,7 +117,7 @@ jobs:
           for: ios-deploy
           aws-role: ${{ secrets.AWS_ROLE_ARN }}
       - name: Fetch AWS secrets
-        uses: aws-actions/aws-secretsmanager-get-secrets@e952bd7125c27e5be0060e50955b90a7e5addd99 # v4.0.0
+        uses: aws-actions/aws-secretsmanager-get-secrets@bead814eeb03652a37ff9666716466c9148f14c5 # v4.0.1
         with:
           secret-ids: |
             APP_STORE_CONNECT_API_KEY_ID, mobile-app-ios-app-store-connect-api-key-id
