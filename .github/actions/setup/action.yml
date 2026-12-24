@@ -130,7 +130,7 @@ runs:
         aws-region: us-east-1
     - name: Set up Ruby
       if: steps.settings.outputs.ruby == 'true'
-      uses: ruby/setup-ruby@26e5b7d197ebf60545ee9667bcbace0be11ccaec # v1.334.0
+      uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
       with:
         bundler-cache: true
     - name: Configure Xcode version
