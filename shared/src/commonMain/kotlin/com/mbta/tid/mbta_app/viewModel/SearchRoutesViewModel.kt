@@ -14,7 +14,6 @@ import com.mbta.tid.mbta_app.model.Route
 import com.mbta.tid.mbta_app.model.RouteType
 import com.mbta.tid.mbta_app.model.response.ApiResult
 import com.mbta.tid.mbta_app.model.routeDetailsPage.RoutePickerPath
-import com.mbta.tid.mbta_app.model.silverRoutes
 import com.mbta.tid.mbta_app.repositories.IGlobalRepository
 import com.mbta.tid.mbta_app.repositories.ISearchResultRepository
 import com.mbta.tid.mbta_app.repositories.ISentryRepository
@@ -105,13 +104,17 @@ internal constructor(
                                         .map {
                                             when {
                                                 it.id == "Green" -> Line.Id("line-Green")
+                                                Line.routeToLineOverride.keys.contains(
+                                                    Route.Id(it.id),
+                                                ) -> Line.routeToLineOverride[Route.Id(it.id)]!!
                                                 else -> Route.Id(it.id)
                                             }
                                         }
+                                        .distinct()
                                         .sortedBy {
                                             when (path) {
                                                 is RoutePickerPath.Bus ->
-                                                    if (it in silverRoutes) 1 else 0
+                                                    if (it.idText in silverLineIds) 1 else 0
                                                 else -> 0
                                             }
                                         },
@@ -142,18 +145,21 @@ internal constructor(
     }
 
     internal companion object {
+
+        private val silverLineIds = listOf("line-SLWaterfront", "line-SLWashington")
+
         data class FilterParams(val lineIds: List<String>?, val routeTypes: List<RouteType>?)
 
         fun getParamsForPath(path: RoutePickerPath?) =
             when (path) {
-                RoutePickerPath.Bus -> FilterParams(null, listOf(RouteType.BUS))
+                RoutePickerPath.Bus -> FilterParams(silverLineIds, listOf(RouteType.BUS))
                 RoutePickerPath.CommuterRail -> FilterParams(null, listOf(RouteType.COMMUTER_RAIL))
                 RoutePickerPath.Ferry -> FilterParams(null, listOf(RouteType.FERRY))
                 RoutePickerPath.Root,
                 null -> FilterParams(null, null)
                 RoutePickerPath.Silver ->
                     FilterParams(
-                        listOf("line-SLWaterfront", "line-SLWashington"),
+                        silverLineIds,
                         listOf(RouteType.BUS),
                     )
             }

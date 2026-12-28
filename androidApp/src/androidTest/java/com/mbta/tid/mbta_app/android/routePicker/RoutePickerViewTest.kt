@@ -185,11 +185,22 @@ class RoutePickerViewTest {
             longName = "Watertown Square - Harvard Station"
             type = RouteType.BUS
         }
+
+        objects.line {
+            id = "line-SLWaterfront"
+            longName = "Silver Line Waterfront"
+        }
+
+        objects.line {
+            id = "line-SLWaterfront"
+            longName = "Silver Line Waterfront"
+        }
         objects.route {
             id = "741"
             shortName = "SL1"
             longName = "Logan Airport Terminals - South Station"
             type = RouteType.BUS
+            lineId = "line-SLWaterfront"
         }
         objects.route {
             longName = "Mattapan Line"
@@ -213,9 +224,7 @@ class RoutePickerViewTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Harvard Square - Nubian Station").assertCanBeDisplayed()
         composeTestRule.onNodeWithText("Watertown Square - Harvard Station").assertCanBeDisplayed()
-        composeTestRule
-            .onNodeWithText("Logan Airport Terminals - South Station")
-            .assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Silver Line Waterfront").assertCanBeDisplayed()
         composeTestRule.onNodeWithText("Mattapan Line").assertIsNotDisplayed()
     }
 
@@ -232,6 +241,12 @@ class RoutePickerViewTest {
             shortName = "SL1"
             longName = "Logan Airport Terminals - South Station"
             type = RouteType.BUS
+            lineId = "line-SLWaterfront"
+        }
+
+        objects.line {
+            id = "line-SLWaterfront"
+            longName = "Silver Line Waterfront"
         }
 
         loadKoinMocks(objects) { global = MockGlobalRepository(GlobalResponse(objects)) }
@@ -250,9 +265,7 @@ class RoutePickerViewTest {
 
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Harvard Square - Nubian Station").assertIsNotDisplayed()
-        composeTestRule
-            .onNodeWithText("Logan Airport Terminals - South Station")
-            .assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Silver Line Waterfront").assertCanBeDisplayed()
     }
 
     @Test
@@ -278,7 +291,7 @@ class RoutePickerViewTest {
         }
 
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Providence/Stoughton Line").assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Providence / Stoughton Line").assertCanBeDisplayed()
     }
 
     @Test

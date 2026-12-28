@@ -13,7 +13,7 @@ struct PredictionRowView: View {
     @ObserveInjection var inject
     enum PillDecoration {
         case none
-        case onRow(route: Route, isFavorite: Bool = false, warningAlertIconName: String? = nil)
+        case onRow(lineOrRoute: LineOrRoute, isFavorite: Bool = false, warningAlertIconName: String? = nil)
         case onDirectionDestination(route: Route)
     }
 
@@ -34,9 +34,9 @@ struct PredictionRowView: View {
     var body: some View {
         HStack(spacing: 0) {
             HStack(spacing: 0) {
-                if case let .onRow(route, isFavorite, warningAlertIconName) = pillDecoration {
+                if case let .onRow(lineOrRoute, isFavorite, warningAlertIconName) = pillDecoration {
                     RoutePill(
-                        route: route,
+                        lineOrRoute: lineOrRoute,
                         type: .fixed,
                         isFavorite: isFavorite,
                         warningAlertIconName: predictions.warningAlert?.iconName ?? warningAlertIconName
@@ -141,7 +141,9 @@ struct PredictionRowView: View {
                 lastTrip: false,
                 alert: nil
             ), warningAlert: nil),
-            pillDecoration: .onRow(route: TestData.getRoute(id: "Green-B")),
+            pillDecoration: .onRow(
+                lineOrRoute: LineOrRoute.Route(route: TestData.getRoute(id: "Green-B"))
+            ),
             destination: { Text("Destination") }
         )
 

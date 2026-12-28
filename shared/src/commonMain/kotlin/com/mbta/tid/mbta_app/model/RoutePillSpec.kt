@@ -66,13 +66,17 @@ public data class RoutePillSpec(
     ) : this(
         route?.textColor ?: line?.textColor ?: "FFFFFF",
         route?.color ?: line?.color ?: "000000",
-        when (route?.type) {
-            null -> if (line == null) Content.Empty else linePillContent(line)
-            RouteType.LIGHT_RAIL -> lightRailPillContent(route, type)
-            RouteType.HEAVY_RAIL -> heavyRailPillContent(route)
-            RouteType.COMMUTER_RAIL -> commuterRailPillContent(route, type)
-            RouteType.BUS -> busPillContent(route, type, context)
-            RouteType.FERRY -> ferryPillContent(route, type)
+        when {
+            line != null -> linePillContent(line)
+            route == null -> Content.Empty
+            else ->
+                when (route.type) {
+                    RouteType.LIGHT_RAIL -> lightRailPillContent(route, type)
+                    RouteType.HEAVY_RAIL -> heavyRailPillContent(route)
+                    RouteType.COMMUTER_RAIL -> commuterRailPillContent(route, type)
+                    RouteType.BUS -> busPillContent(route, type, context)
+                    RouteType.FERRY -> ferryPillContent(route, type)
+                }
         },
         height,
         when {

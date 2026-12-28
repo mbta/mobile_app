@@ -111,4 +111,43 @@ class RouteCardTest {
         composeTestRule.onNodeWithText(route.label).assertCanBeDisplayed()
         composeTestRule.onNodeWithText(stop.name).assertDoesNotExist()
     }
+
+    @Test
+    fun testSilverLineCardUsesGroupedLineName() {
+        val now = EasternTimeInstant.now()
+        val objects = ObjectCollectionBuilder()
+        val stop = objects.stop { name = "South Station" }
+        val line = objects.line {
+            id = "line-SLWaterfront"
+            longName = "Silver Line Waterfront"
+            color = "7C878E"
+            textColor = "FFFFFF"
+        }
+        val sl1 = objects.route {
+            id = "741"
+            lineId = line.id.idText
+            shortName = "SL1"
+            longName = "Logan Airport - South Station"
+            type = RouteType.BUS
+        }
+        val lineOrRoute = LineOrRoute.Line(line, setOf(sl1))
+
+        composeTestRule.setContent {
+            RouteCard(
+                RouteCardData(
+                    lineOrRoute,
+                    listOf(RouteCardData.RouteStopData(lineOrRoute, stop, emptyList())),
+                    now,
+                ),
+                GlobalResponse(objects),
+                now,
+                isFavorite = { false },
+                showStopHeader = true,
+            ) { _, _ ->
+            }
+        }
+
+        composeTestRule.onNodeWithText("Silver Line Waterfront").assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("South Station").assertCanBeDisplayed()
+    }
 }

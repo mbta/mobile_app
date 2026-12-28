@@ -430,7 +430,7 @@ struct RouteStopListContentView<RightSideContent: View>: View {
                     setSelectedRouteId(route.id)
                 } label: {
                     HStack(alignment: .center, spacing: 8) {
-                        RoutePill(route: route, line: line, type: .fixed)
+                        RoutePill(route: route, line: nil, type: .fixed)
                         Text(((route.directionDestinations[Int(selectedDirection)] as? String?) ?? "") ?? "")
                             .foregroundStyle(textColor)
                             .font(Typography.title3Bold)

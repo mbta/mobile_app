@@ -29,7 +29,7 @@ struct RouteCardDirection: View {
                 }
                 ForEach(branched.branchRows) { branchRow in
                     let pillDecoration: PredictionRowView.PillDecoration = if let route = branchRow
-                        .route { .onRow(route: route) } else { .none }
+                        .route { .onRow(lineOrRoute: LineOrRoute.Route(route: route)) } else { .none }
                     HeadsignRowView(
                         headsign: branchRow.headsign,
                         predictions: branchRow.format,

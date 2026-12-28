@@ -267,7 +267,7 @@ final class RoutePickerViewTests: XCTestCase {
         )
 
         let exp = sut.inspection.inspect(onReceive: gotGlobalData, after: 1) { view in
-            XCTAssertNotNil(try view.find(text: "Providence/Stoughton Line"))
+            XCTAssertNotNil(try view.find(text: "Providence / Stoughton Line"))
         }
         ViewHosting.host(view: sut.withFixedSettings([:]))
         defer { ViewHosting.expel() }
