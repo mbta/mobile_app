@@ -562,7 +562,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "South Station - Logan Airport Terminals",
             sortOrder = 100_510_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80642199",
+            representativeTripId = "80874179",
             routeId = Route.Id("741"),
             canonical = false,
         ),
@@ -574,7 +574,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Logan Airport Terminals - South Station",
             sortOrder = 100_511_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80642201",
+            representativeTripId = "80874180",
             routeId = Route.Id("741"),
             canonical = false,
         ),
@@ -586,7 +586,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "South Station - Design Center (PM Route)",
             sortOrder = 100_520_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80641013",
+            representativeTripId = "80872996",
             routeId = Route.Id("742"),
             canonical = false,
         ),
@@ -598,7 +598,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Design Center - South Station (PM - Omits 88 Black Falcon Ave)",
             sortOrder = 100_521_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80641014",
+            representativeTripId = "80872997",
             routeId = Route.Id("742"),
             canonical = false,
         ),
@@ -610,7 +610,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "South Station - Chelsea Station",
             sortOrder = 100_530_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80641234",
+            representativeTripId = "80873217",
             routeId = Route.Id("743"),
             canonical = false,
         ),
@@ -622,7 +622,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Chelsea Station - South Station",
             sortOrder = 100_531_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80641489",
+            representativeTripId = "80873472",
             routeId = Route.Id("743"),
             canonical = false,
         ),
@@ -634,7 +634,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "South Station - Nubian Station",
             sortOrder = 100_550_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80641490",
+            representativeTripId = "80873473",
             routeId = Route.Id("751"),
             canonical = false,
         ),
@@ -646,7 +646,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Nubian Station - South Station",
             sortOrder = 100_551_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80641487",
+            representativeTripId = "80873470",
             routeId = Route.Id("751"),
             canonical = false,
         ),
@@ -658,7 +658,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Temple Place - Nubian Station",
             sortOrder = 100_560_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80641235",
+            representativeTripId = "80873218",
             routeId = Route.Id("749"),
             canonical = false,
         ),
@@ -670,7 +670,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Nubian Station - Temple Place",
             sortOrder = 100_561_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80641236",
+            representativeTripId = "80873219",
             routeId = Route.Id("749"),
             canonical = false,
         ),
@@ -682,7 +682,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "South Station - Silver Line Way",
             sortOrder = 100_570_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80641027",
+            representativeTripId = "80873009",
             routeId = Route.Id("746"),
             canonical = false,
         ),
@@ -694,7 +694,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Silver Line Way - South Station",
             sortOrder = 100_571_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80641024",
+            representativeTripId = "80873007",
             routeId = Route.Id("746"),
             canonical = false,
         ),
@@ -874,7 +874,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Ruggles Station - Fields Corner Station",
             sortOrder = 501_500_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80384039",
+            representativeTripId = "80392953",
             routeId = Route.Id("15"),
             canonical = false,
         ),
@@ -886,7 +886,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Fields Corner Station - Ruggles Station",
             sortOrder = 501_501_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80383822",
+            representativeTripId = "80392766",
             routeId = Route.Id("15"),
             canonical = false,
         ),
@@ -898,7 +898,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Alewife Station - Turkey Hill",
             sortOrder = 506_700_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80710837",
+            representativeTripId = "80781385",
             routeId = Route.Id("67"),
             canonical = false,
         ),
@@ -910,7 +910,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Turkey Hill - Alewife Station",
             sortOrder = 506_701_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80710836",
+            representativeTripId = "80781384",
             routeId = Route.Id("67"),
             canonical = false,
         ),
@@ -922,7 +922,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Lechmere Station - Arlington Center",
             sortOrder = 508_700_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80710265",
+            representativeTripId = "80780818",
             routeId = Route.Id("87"),
             canonical = false,
         ),
@@ -934,7 +934,7 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             name = "Arlington Center - Lechmere Station",
             sortOrder = 508_701_000,
             typicality = RoutePattern.Typicality.Typical,
-            representativeTripId = "80710259",
+            representativeTripId = "80780812",
             routeId = Route.Id("87"),
             canonical = false,
         ),
@@ -2348,23 +2348,6 @@ private fun putStops(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         Stop(
-            id = "5072",
-            latitude = 42.426729,
-            longitude = -71.074659,
-            name = "Malden Center",
-            locationType = LocationType.STOP,
-            description = "Malden Center - West Busway",
-            platformCode = null,
-            platformName = "West Busway",
-            vehicleType = RouteType.BUS,
-            childStopIds = listOf<String>(),
-            connectingStopIds = listOf<String>(),
-            parentStationId = "place-mlmnl",
-            wheelchairBoarding = WheelchairBoardingStatus.ACCESSIBLE,
-        ),
-    )
-    objects.put(
-        Stop(
             id = "5093",
             latitude = 42.341476,
             longitude = -71.069042,
@@ -2583,40 +2566,6 @@ private fun putStops(objects: ObjectCollectionBuilder) {
             childStopIds = listOf<String>(),
             connectingStopIds = listOf<String>(),
             parentStationId = "place-welln",
-            wheelchairBoarding = WheelchairBoardingStatus.ACCESSIBLE,
-        ),
-    )
-    objects.put(
-        Stop(
-            id = "5327",
-            latitude = 42.426507,
-            longitude = -71.073919,
-            name = "Malden Center",
-            locationType = LocationType.STOP,
-            description = "Malden Center - East Busway Platform 2",
-            platformCode = "2",
-            platformName = "East Busway Platform 2",
-            vehicleType = RouteType.BUS,
-            childStopIds = listOf<String>(),
-            connectingStopIds = listOf<String>(),
-            parentStationId = "place-mlmnl",
-            wheelchairBoarding = WheelchairBoardingStatus.ACCESSIBLE,
-        ),
-    )
-    objects.put(
-        Stop(
-            id = "53270",
-            latitude = 42.426565,
-            longitude = -71.074107,
-            name = "Malden Center",
-            locationType = LocationType.STOP,
-            description = "Malden Center - East Busway Platform 1",
-            platformCode = "1",
-            platformName = "East Busway Platform 1",
-            vehicleType = RouteType.BUS,
-            childStopIds = listOf<String>(),
-            connectingStopIds = listOf<String>(),
-            parentStationId = "place-mlmnl",
             wheelchairBoarding = WheelchairBoardingStatus.ACCESSIBLE,
         ),
     )
@@ -11384,9 +11333,6 @@ private fun putStops(objects: ObjectCollectionBuilder) {
             vehicleType = null,
             childStopIds =
                 listOf<String>(
-                    "5072",
-                    "5327",
-                    "53270",
                     "53271",
                     "53272",
                     "53273",
@@ -13294,7 +13240,7 @@ private fun putTrips(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         Trip(
-            id = "80383822",
+            id = "80392766",
             directionId = 1,
             headsign = "Ruggles",
             routeId = Route.Id("15"),
@@ -13343,7 +13289,7 @@ private fun putTrips(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         Trip(
-            id = "80384039",
+            id = "80392953",
             directionId = 0,
             headsign = "Fields Corner",
             routeId = Route.Id("15"),
@@ -13385,242 +13331,7 @@ private fun putTrips(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         Trip(
-            id = "80641013",
-            directionId = 0,
-            headsign = "Design Center",
-            routeId = Route.Id("742"),
-            routePatternId = "742-3-0",
-            shapeId = "7420075",
-            stopIds = listOf<String>("74611", "74612", "74613", "74624", "247", "30249", "30250"),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80641014",
-            directionId = 1,
-            headsign = "South Station",
-            routeId = Route.Id("742"),
-            routePatternId = "742-3-1",
-            shapeId = "7420074",
-            stopIds =
-                listOf<String>(
-                    "30250",
-                    "30251",
-                    "31259",
-                    "31255",
-                    "31257",
-                    "31256",
-                    "74614",
-                    "74615",
-                    "74616",
-                    "74617",
-                ),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80641024",
-            directionId = 1,
-            headsign = "South Station",
-            routeId = Route.Id("746"),
-            routePatternId = "746-_-1",
-            shapeId = "7460036",
-            stopIds = listOf<String>("74614", "74615", "74616", "74617"),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80641027",
-            directionId = 0,
-            headsign = "Silver Line Way",
-            routeId = Route.Id("746"),
-            routePatternId = "746-_-0",
-            shapeId = "7460035",
-            stopIds = listOf<String>("74611", "74612", "74613", "74614"),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80641234",
-            directionId = 0,
-            headsign = "Chelsea",
-            routeId = Route.Id("743"),
-            routePatternId = "743-_-0",
-            shapeId = "7430061",
-            stopIds =
-                listOf<String>(
-                    "74611",
-                    "74612",
-                    "74613",
-                    "74624",
-                    "7096",
-                    "74637",
-                    "74635",
-                    "74633",
-                    "74631",
-                ),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80641235",
-            directionId = 0,
-            headsign = "Nubian",
-            routeId = Route.Id("749"),
-            routePatternId = "749-_-0",
-            shapeId = "7490040",
-            stopIds =
-                listOf<String>(
-                    "49001",
-                    "8279",
-                    "49002",
-                    "49003",
-                    "5098",
-                    "5100",
-                    "19402",
-                    "15176",
-                    "55",
-                    "60",
-                    "61",
-                    "64",
-                ),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80641236",
-            directionId = 1,
-            headsign = "Downtown",
-            routeId = Route.Id("749"),
-            routePatternId = "749-_-1",
-            shapeId = "7490039",
-            stopIds =
-                listOf<String>(
-                    "64",
-                    "3",
-                    "4",
-                    "5",
-                    "1787",
-                    "1788",
-                    "5093",
-                    "5095",
-                    "15095",
-                    "6565",
-                    "6567",
-                    "49001",
-                ),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80641487",
-            directionId = 1,
-            headsign = "South Station",
-            routeId = Route.Id("751"),
-            routePatternId = "751-_-1",
-            shapeId = "7510046",
-            stopIds =
-                listOf<String>(
-                    "64",
-                    "3",
-                    "4",
-                    "5",
-                    "1787",
-                    "1788",
-                    "5093",
-                    "5095",
-                    "15095",
-                    "6565",
-                    "6537",
-                    "6538",
-                ),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80641489",
-            directionId = 1,
-            headsign = "South Station",
-            routeId = Route.Id("743"),
-            routePatternId = "743-_-1",
-            shapeId = "7430062",
-            stopIds =
-                listOf<String>(
-                    "74630",
-                    "74632",
-                    "74634",
-                    "74636",
-                    "7097",
-                    "17096",
-                    "74614",
-                    "74615",
-                    "74616",
-                    "74617",
-                ),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80641490",
-            directionId = 0,
-            headsign = "Nubian",
-            routeId = Route.Id("751"),
-            routePatternId = "751-_-0",
-            shapeId = "7510045",
-            stopIds =
-                listOf<String>(
-                    "6538",
-                    "6555",
-                    "49002",
-                    "49003",
-                    "5098",
-                    "5100",
-                    "19402",
-                    "15176",
-                    "55",
-                    "60",
-                    "61",
-                    "64",
-                ),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80642199",
-            directionId = 0,
-            headsign = "Logan Airport",
-            routeId = Route.Id("741"),
-            routePatternId = "741-_-0",
-            shapeId = "7410062",
-            stopIds = listOf<String>("84611", "74612", "74613", "74624", "17091"),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80642201",
-            directionId = 1,
-            headsign = "South Station",
-            routeId = Route.Id("741"),
-            routePatternId = "741-_-1",
-            shapeId = "7410061",
-            stopIds =
-                listOf<String>(
-                    "17091",
-                    "27092",
-                    "17093",
-                    "17094",
-                    "17095",
-                    "17096",
-                    "74614",
-                    "74615",
-                    "74616",
-                    "74617",
-                ),
-        ),
-    )
-    objects.put(
-        Trip(
-            id = "80710259",
+            id = "80780812",
             directionId = 1,
             headsign = "Lechmere",
             routeId = Route.Id("87"),
@@ -13668,7 +13379,7 @@ private fun putTrips(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         Trip(
-            id = "80710265",
+            id = "80780818",
             directionId = 0,
             headsign = "Arlington Center",
             routeId = Route.Id("87"),
@@ -13715,7 +13426,7 @@ private fun putTrips(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         Trip(
-            id = "80710836",
+            id = "80781384",
             directionId = 1,
             headsign = "Alewife via Arlington Center",
             routeId = Route.Id("67"),
@@ -13748,7 +13459,7 @@ private fun putTrips(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         Trip(
-            id = "80710837",
+            id = "80781385",
             directionId = 0,
             headsign = "Turkey Hill via Arlington Center",
             routeId = Route.Id("67"),
@@ -13777,6 +13488,241 @@ private fun putTrips(objects: ObjectCollectionBuilder) {
                     "7960",
                     "7962",
                     "7961",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80872996",
+            directionId = 0,
+            headsign = "Design Center",
+            routeId = Route.Id("742"),
+            routePatternId = "742-3-0",
+            shapeId = "7420075",
+            stopIds = listOf<String>("74611", "74612", "74613", "74624", "247", "30249", "30250"),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80872997",
+            directionId = 1,
+            headsign = "South Station",
+            routeId = Route.Id("742"),
+            routePatternId = "742-3-1",
+            shapeId = "7420074",
+            stopIds =
+                listOf<String>(
+                    "30250",
+                    "30251",
+                    "31259",
+                    "31255",
+                    "31257",
+                    "31256",
+                    "74614",
+                    "74615",
+                    "74616",
+                    "74617",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80873007",
+            directionId = 1,
+            headsign = "South Station",
+            routeId = Route.Id("746"),
+            routePatternId = "746-_-1",
+            shapeId = "7460036",
+            stopIds = listOf<String>("74614", "74615", "74616", "74617"),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80873009",
+            directionId = 0,
+            headsign = "Silver Line Way",
+            routeId = Route.Id("746"),
+            routePatternId = "746-_-0",
+            shapeId = "7460035",
+            stopIds = listOf<String>("74611", "74612", "74613", "74614"),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80873217",
+            directionId = 0,
+            headsign = "Chelsea",
+            routeId = Route.Id("743"),
+            routePatternId = "743-_-0",
+            shapeId = "7430061",
+            stopIds =
+                listOf<String>(
+                    "74611",
+                    "74612",
+                    "74613",
+                    "74624",
+                    "7096",
+                    "74637",
+                    "74635",
+                    "74633",
+                    "74631",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80873218",
+            directionId = 0,
+            headsign = "Nubian",
+            routeId = Route.Id("749"),
+            routePatternId = "749-_-0",
+            shapeId = "7490040",
+            stopIds =
+                listOf<String>(
+                    "49001",
+                    "8279",
+                    "49002",
+                    "49003",
+                    "5098",
+                    "5100",
+                    "19402",
+                    "15176",
+                    "55",
+                    "60",
+                    "61",
+                    "64",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80873219",
+            directionId = 1,
+            headsign = "Downtown",
+            routeId = Route.Id("749"),
+            routePatternId = "749-_-1",
+            shapeId = "7490039",
+            stopIds =
+                listOf<String>(
+                    "64",
+                    "3",
+                    "4",
+                    "5",
+                    "1787",
+                    "1788",
+                    "5093",
+                    "5095",
+                    "15095",
+                    "6565",
+                    "6567",
+                    "49001",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80873470",
+            directionId = 1,
+            headsign = "South Station",
+            routeId = Route.Id("751"),
+            routePatternId = "751-_-1",
+            shapeId = "7510046",
+            stopIds =
+                listOf<String>(
+                    "64",
+                    "3",
+                    "4",
+                    "5",
+                    "1787",
+                    "1788",
+                    "5093",
+                    "5095",
+                    "15095",
+                    "6565",
+                    "6537",
+                    "6538",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80873472",
+            directionId = 1,
+            headsign = "South Station",
+            routeId = Route.Id("743"),
+            routePatternId = "743-_-1",
+            shapeId = "7430062",
+            stopIds =
+                listOf<String>(
+                    "74630",
+                    "74632",
+                    "74634",
+                    "74636",
+                    "7097",
+                    "17096",
+                    "74614",
+                    "74615",
+                    "74616",
+                    "74617",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80873473",
+            directionId = 0,
+            headsign = "Nubian",
+            routeId = Route.Id("751"),
+            routePatternId = "751-_-0",
+            shapeId = "7510045",
+            stopIds =
+                listOf<String>(
+                    "6538",
+                    "6555",
+                    "49002",
+                    "49003",
+                    "5098",
+                    "5100",
+                    "19402",
+                    "15176",
+                    "55",
+                    "60",
+                    "61",
+                    "64",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80874179",
+            directionId = 0,
+            headsign = "Logan Airport",
+            routeId = Route.Id("741"),
+            routePatternId = "741-_-0",
+            shapeId = "7410062",
+            stopIds = listOf<String>("84611", "74612", "74613", "74624", "17091"),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "80874180",
+            directionId = 1,
+            headsign = "South Station",
+            routeId = Route.Id("741"),
+            routePatternId = "741-_-1",
+            shapeId = "7410061",
+            stopIds =
+                listOf<String>(
+                    "17091",
+                    "27092",
+                    "17093",
+                    "17094",
+                    "17095",
+                    "17096",
+                    "74614",
+                    "74615",
+                    "74616",
+                    "74617",
                 ),
         ),
     )
