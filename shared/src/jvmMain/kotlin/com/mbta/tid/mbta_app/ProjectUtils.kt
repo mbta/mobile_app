@@ -86,7 +86,7 @@ internal object ProjectUtils {
             }
         val patterns =
             globalData.routePatterns.filterValues {
-                routes.containsKey(it.routeId) && it.isTypical()
+                routes.containsKey(it.routeId) && (it.isTypical() || it.isCanonicalOnly())
             }
         val stopIdsForRoutes =
             patterns.values

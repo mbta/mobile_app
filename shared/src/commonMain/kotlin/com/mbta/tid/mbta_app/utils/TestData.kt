@@ -545,6 +545,18 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         RoutePattern(
+            id = "Green-E-C1-0",
+            directionId = 0,
+            name = "Medford/Tufts - Heath Street",
+            sortOrder = 100_350_994,
+            typicality = RoutePattern.Typicality.CanonicalOnly,
+            representativeTripId = "canonical-Green-E-C1-0",
+            routeId = Route.Id("Green-E"),
+            canonical = true,
+        ),
+    )
+    objects.put(
+        RoutePattern(
             id = "Green-E-886-1",
             directionId = 1,
             name = "Heath Street - Medford/Tufts",
@@ -553,6 +565,18 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             representativeTripId = "80072021",
             routeId = Route.Id("Green-E"),
             canonical = false,
+        ),
+    )
+    objects.put(
+        RoutePattern(
+            id = "Green-E-C1-1",
+            directionId = 1,
+            name = "Heath Street - Medford/Tufts",
+            sortOrder = 100_351_994,
+            typicality = RoutePattern.Typicality.CanonicalOnly,
+            representativeTripId = "canonical-Green-E-C1-1",
+            routeId = Route.Id("Green-E"),
+            canonical = true,
         ),
     )
     objects.put(
@@ -845,6 +869,30 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         RoutePattern(
+            id = "CR-Providence-C1-0",
+            directionId = 0,
+            name = "South Station - Wickford Junction via Back Bay",
+            sortOrder = 200_130_991,
+            typicality = RoutePattern.Typicality.CanonicalOnly,
+            representativeTripId = "canonical-CR-Providence-C1-0",
+            routeId = Route.Id("CR-Providence"),
+            canonical = true,
+        ),
+    )
+    objects.put(
+        RoutePattern(
+            id = "CR-Providence-C2-0",
+            directionId = 0,
+            name = "South Station - Stoughton via Back Bay",
+            sortOrder = 200_130_992,
+            typicality = RoutePattern.Typicality.CanonicalOnly,
+            representativeTripId = "canonical-CR-Providence-C2-0",
+            routeId = Route.Id("CR-Providence"),
+            canonical = true,
+        ),
+    )
+    objects.put(
+        RoutePattern(
             id = "CR-Providence-e9395acc-1",
             directionId = 1,
             name = "Wickford Junction - South Station via Back Bay",
@@ -865,6 +913,30 @@ private fun putRoutePatterns(objects: ObjectCollectionBuilder) {
             representativeTripId = "FBTieJobPhase3A-887795-6328",
             routeId = Route.Id("CR-Providence"),
             canonical = false,
+        ),
+    )
+    objects.put(
+        RoutePattern(
+            id = "CR-Providence-C1-1",
+            directionId = 1,
+            name = "Wickford Junction - South Station via Back Bay",
+            sortOrder = 200_131_991,
+            typicality = RoutePattern.Typicality.CanonicalOnly,
+            representativeTripId = "canonical-CR-Providence-C1-1",
+            routeId = Route.Id("CR-Providence"),
+            canonical = true,
+        ),
+    )
+    objects.put(
+        RoutePattern(
+            id = "CR-Providence-C2-1",
+            directionId = 1,
+            name = "Stoughton - South Station via Back Bay",
+            sortOrder = 200_131_992,
+            typicality = RoutePattern.Typicality.CanonicalOnly,
+            representativeTripId = "canonical-CR-Providence-C2-1",
+            routeId = Route.Id("CR-Providence"),
+            canonical = true,
         ),
     )
     objects.put(
@@ -6137,6 +6209,40 @@ private fun putStops(objects: ObjectCollectionBuilder) {
             connectingStopIds = listOf<String>(),
             parentStationId = "place-prmnl",
             wheelchairBoarding = WheelchairBoardingStatus.ACCESSIBLE,
+        ),
+    )
+    objects.put(
+        Stop(
+            id = "70241",
+            latitude = 42.342687,
+            longitude = -71.085056,
+            name = "Symphony",
+            locationType = LocationType.STOP,
+            description = "Symphony - Green Line - (E) Heath Street",
+            platformCode = null,
+            platformName = "Heath Street",
+            vehicleType = RouteType.LIGHT_RAIL,
+            childStopIds = listOf<String>(),
+            connectingStopIds = listOf<String>(),
+            parentStationId = "place-symcl",
+            wheelchairBoarding = WheelchairBoardingStatus.INACCESSIBLE,
+        ),
+    )
+    objects.put(
+        Stop(
+            id = "70242",
+            latitude = 42.342687,
+            longitude = -71.085056,
+            name = "Symphony",
+            locationType = LocationType.STOP,
+            description = "Symphony - Green Line - Park Street & North",
+            platformCode = null,
+            platformName = "Park Street & North",
+            vehicleType = RouteType.LIGHT_RAIL,
+            childStopIds = listOf<String>(),
+            connectingStopIds = listOf<String>(),
+            parentStationId = "place-symcl",
+            wheelchairBoarding = WheelchairBoardingStatus.INACCESSIBLE,
         ),
     )
     objects.put(
@@ -12812,6 +12918,51 @@ private fun putStops(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         Stop(
+            id = "place-symcl",
+            latitude = 42.342687,
+            longitude = -71.085056,
+            name = "Symphony",
+            locationType = LocationType.STATION,
+            description = null,
+            platformCode = null,
+            platformName = null,
+            vehicleType = null,
+            childStopIds =
+                listOf<String>(
+                    "70241",
+                    "70242",
+                    "door-symcl-ebchurch",
+                    "door-symcl-ebsymphony",
+                    "door-symcl-falmouth",
+                    "door-symcl-hunte",
+                    "door-symcl-huntw",
+                    "door-symcl-westland",
+                    "node-symcl-churstair-platform",
+                    "node-symcl-eb-farepaid",
+                    "node-symcl-eb-fareunpaid",
+                    "node-symcl-eb-midbottom",
+                    "node-symcl-eb-midtop",
+                    "node-symcl-falmstair-platform",
+                    "node-symcl-hunestair-platform",
+                    "node-symcl-hunwstair-platform",
+                    "node-symcl-sympstair-platform",
+                    "node-symcl-wb-ebottom",
+                    "node-symcl-wb-etop",
+                    "node-symcl-wb-farepaid",
+                    "node-symcl-wb-fareunpaid",
+                    "node-symcl-wb-midbottom",
+                    "node-symcl-wb-midtop",
+                    "node-symcl-wb-wbottom",
+                    "node-symcl-wb-wtop",
+                    "node-symcl-weststair-platform",
+                ),
+            connectingStopIds = listOf<String>("82", "89"),
+            parentStationId = null,
+            wheelchairBoarding = WheelchairBoardingStatus.INACCESSIBLE,
+        ),
+    )
+    objects.put(
+        Stop(
             id = "place-tapst",
             latitude = 42.338459,
             longitude = -71.138702,
@@ -14075,6 +14226,106 @@ private fun putTrips(objects: ObjectCollectionBuilder) {
     )
     objects.put(
         Trip(
+            id = "canonical-CR-Providence-C1-0",
+            directionId = 0,
+            headsign = "Wickford Junction",
+            routeId = Route.Id("CR-Providence"),
+            routePatternId = "CR-Providence-C1-0",
+            shapeId = "canonical-9890009",
+            stopIds =
+                listOf<String>(
+                    "NEC-2287",
+                    "NEC-2276",
+                    "NEC-2265",
+                    "NEC-2237-03",
+                    "NEC-2203-03",
+                    "NEC-2173-01",
+                    "NEC-2139-01",
+                    "NEC-2108-01",
+                    "NEC-2040-01",
+                    "NEC-1969-03",
+                    "NEC-1919-01",
+                    "NEC-1891-01",
+                    "NEC-1851-03",
+                    "NEC-1768-03",
+                    "NEC-1659-03",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "canonical-CR-Providence-C1-1",
+            directionId = 1,
+            headsign = "South Station",
+            routeId = Route.Id("CR-Providence"),
+            routePatternId = "CR-Providence-C1-1",
+            shapeId = "canonical-9890008",
+            stopIds =
+                listOf<String>(
+                    "NEC-1659-03",
+                    "NEC-1768-03",
+                    "NEC-1851-03",
+                    "NEC-1891-02",
+                    "NEC-1919-02",
+                    "NEC-1969-04",
+                    "NEC-2040-02",
+                    "NEC-2108-02",
+                    "NEC-2139",
+                    "NEC-2173-02",
+                    "NEC-2203-02",
+                    "NEC-2237-03",
+                    "NEC-2265",
+                    "NEC-2276",
+                    "NEC-2287",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "canonical-CR-Providence-C2-0",
+            directionId = 0,
+            headsign = "Stoughton",
+            routeId = Route.Id("CR-Providence"),
+            routePatternId = "CR-Providence-C2-0",
+            shapeId = "canonical-9890004",
+            stopIds =
+                listOf<String>(
+                    "NEC-2287",
+                    "NEC-2276",
+                    "NEC-2265",
+                    "NEC-2237-03",
+                    "NEC-2203-03",
+                    "NEC-2173-01",
+                    "SB-0150-04",
+                    "SB-0156-S",
+                    "SB-0189-S",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "canonical-CR-Providence-C2-1",
+            directionId = 1,
+            headsign = "South Station",
+            routeId = Route.Id("CR-Providence"),
+            routePatternId = "CR-Providence-C2-1",
+            shapeId = "canonical-9890003",
+            stopIds =
+                listOf<String>(
+                    "SB-0189-S",
+                    "SB-0156-S",
+                    "NEC-2139",
+                    "NEC-2173-02",
+                    "NEC-2203-02",
+                    "NEC-2237-03",
+                    "NEC-2265",
+                    "NEC-2276",
+                    "NEC-2287",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
             id = "canonical-Green-B-C1-0",
             directionId = 0,
             headsign = "Boston College",
@@ -14282,6 +14533,82 @@ private fun putTrips(objects: ObjectCollectionBuilder) {
                     "70207",
                     "70501",
                     "70503",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "canonical-Green-E-C1-0",
+            directionId = 0,
+            headsign = "Heath Street",
+            routeId = Route.Id("Green-E"),
+            routePatternId = "Green-E-C1-0",
+            shapeId = "canonical-8000018",
+            stopIds =
+                listOf<String>(
+                    "70512",
+                    "70510",
+                    "70508",
+                    "70506",
+                    "70514",
+                    "70502",
+                    "70208",
+                    "70206",
+                    "70204",
+                    "70202",
+                    "70199",
+                    "70159",
+                    "70157",
+                    "70155",
+                    "70239",
+                    "70241",
+                    "70243",
+                    "70245",
+                    "70247",
+                    "70249",
+                    "70251",
+                    "70253",
+                    "70255",
+                    "70257",
+                    "70260",
+                ),
+        ),
+    )
+    objects.put(
+        Trip(
+            id = "canonical-Green-E-C1-1",
+            directionId = 1,
+            headsign = "Medford/Tufts",
+            routeId = Route.Id("Green-E"),
+            routePatternId = "Green-E-C1-1",
+            shapeId = "canonical-8000015",
+            stopIds =
+                listOf<String>(
+                    "70260",
+                    "70258",
+                    "70256",
+                    "70254",
+                    "70252",
+                    "70250",
+                    "70248",
+                    "70246",
+                    "70244",
+                    "70242",
+                    "70240",
+                    "70154",
+                    "70156",
+                    "70158",
+                    "70200",
+                    "70201",
+                    "70203",
+                    "70205",
+                    "70207",
+                    "70501",
+                    "70513",
+                    "70505",
+                    "70507",
+                    "70509",
+                    "70511",
                 ),
         ),
     )
