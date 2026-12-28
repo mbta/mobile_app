@@ -112,7 +112,11 @@ fun LazyListScope.timeOrderedDepartureItems(
                             departure.headsign,
                             UpcomingFormat.Some(departure.formatted, departure.warningAlert),
                             modifier,
-                            pillDecoration = PillDecoration.OnRow( LineOrRoute.Route(departure.route), isFavorited),
+                            pillDecoration =
+                                PillDecoration.OnRow(
+                                    LineOrRoute.Route(departure.route),
+                                    isFavorited,
+                                ),
                         )
                     }
                     if (departure.showLaterPredictionsUnavailable) {
