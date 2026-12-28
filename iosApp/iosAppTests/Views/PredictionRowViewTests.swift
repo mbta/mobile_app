@@ -23,7 +23,7 @@ final class PredictionRowViewTests: XCTestCase {
                     warningAlert: ownWarning.map { .init(iconName: $0) }
                 ),
                 pillDecoration: .onRow(
-                    route: route,
+                    lineOrRoute: LineOrRoute.Route(route: route),
                     isFavorite: true,
                     warningAlertIconName: "alert-large-green-issue"
                 ),

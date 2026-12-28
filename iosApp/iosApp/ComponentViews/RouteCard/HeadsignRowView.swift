@@ -120,7 +120,7 @@ struct HeadsignRowView_Previews: PreviewProvider {
                         noTripsFormat: UpcomingFormat.NoTripsFormatPredictionsUnavailable(),
                         warningAlert: greenLineEAlert
                     ),
-                    pillDecoration: .onRow(route: greenLineERoute)
+                    pillDecoration: .onRow(lineOrRoute: LineOrRoute.Route(route: greenLineERoute))
                 )
                 HeadsignRowView(
                     headsign: "Loading",

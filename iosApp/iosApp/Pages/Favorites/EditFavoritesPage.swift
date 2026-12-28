@@ -209,7 +209,7 @@ struct FavoriteDepartures: View {
                     case let .single(single):
                         HStack(alignment: .center, spacing: 8) {
                             let pillDecoration: PredictionRowView.PillDecoration = if let route = single
-                                .route { .onRow(route: route) } else { .none }
+                                .route { .onRow(lineOrRoute: LineOrRoute.Route(route: route)) } else { .none }
                             DirectionLabel(
                                 direction: direction,
                                 showDestination: true,
@@ -275,7 +275,7 @@ struct BranchRows: View {
                         RoutePill(
                             route: route,
                             line: nil,
-                            type: .flex,
+                            type: .fixed,
                         ).padding(.trailing, 8)
                     }
                     Text(

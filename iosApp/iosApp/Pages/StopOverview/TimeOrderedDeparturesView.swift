@@ -28,7 +28,7 @@ struct TimeOrderedDeparturesView: View {
                                 trip: departure.formatted,
                                 warningAlert: departure.warningAlert
                             ),
-                            route: departure.route,
+                            lineOrRoute: LineOrRoute.Route(route: departure.route),
                             filters: departure.routeStopPageFilters
                         )
                         .padding(.vertical, 10)
@@ -72,7 +72,9 @@ struct TimeOrderedDeparturesView: View {
                         row(
                             headsign: single.headsign ?? item.direction.destination ?? "",
                             predictions: single.format,
-                            route: single.route ?? item.lineOrRoute.sortRoute,
+                            lineOrRoute: single.route.map {
+                                LineOrRoute.Route(route: $0)
+                            } ?? item.lineOrRoute,
                             filters: filters
                         )
                     case let .branched(branched):
@@ -80,7 +82,9 @@ struct TimeOrderedDeparturesView: View {
                             row(
                                 headsign: branch.headsign,
                                 predictions: branch.format,
-                                route: branch.route ?? item.lineOrRoute.sortRoute,
+                                lineOrRoute: branch.route.map {
+                                    LineOrRoute.Route(route: $0)
+                                } ?? item.lineOrRoute,
                                 filters: filters,
                                 warningAlertIconName: branched.warningAlert?.iconName
                             )
@@ -130,14 +134,14 @@ struct TimeOrderedDeparturesView: View {
     private func row(
         headsign: String,
         predictions: UpcomingFormat,
-        route: Route,
+        lineOrRoute: LineOrRoute,
         filters: RouteStopPageFilters,
         warningAlertIconName: String? = nil
     ) -> some View {
         navigationLink(
             headsign: headsign,
             predictions: predictions,
-            route: route,
+            lineOrRoute: lineOrRoute,
             filters: filters,
             warningAlertIconName: warningAlertIconName
         )
@@ -148,7 +152,7 @@ struct TimeOrderedDeparturesView: View {
     private func navigationLink(
         headsign: String,
         predictions: UpcomingFormat,
-        route: Route,
+        lineOrRoute: LineOrRoute,
         filters: RouteStopPageFilters,
         warningAlertIconName: String? = nil
     ) -> some View {
@@ -167,7 +171,7 @@ struct TimeOrderedDeparturesView: View {
                 headsign: headsign,
                 predictions: predictions,
                 pillDecoration: .onRow(
-                    route: route,
+                    lineOrRoute: lineOrRoute,
                     isFavorite: favorites?.isFavorite(filters.routeStopDirection) ?? false,
                     warningAlertIconName: warningAlertIconName
                 )

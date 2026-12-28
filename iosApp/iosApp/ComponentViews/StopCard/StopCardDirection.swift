@@ -33,7 +33,7 @@ struct StopCardDirection: View {
                 }
                 ForEach(branched.branchRows) { branchRow in
                     let pillDecoration: PredictionRowView.PillDecoration = if let route = branchRow
-                        .route { .onRow(route: route) } else { .none }
+                        .route { .onRow(lineOrRoute: LineOrRoute.Route(route: route)) } else { .none }
                     HeadsignRowView(
                         headsign: branchRow.headsign,
                         predictions: branchRow.format,
@@ -54,6 +54,11 @@ struct StopCardDirection: View {
             let destination = single.headsign == nil || single.headsign?.isEmpty == true
                 ? direction.destination
                 : single.headsign
+            let pillLineOrRoute: LineOrRoute = if let route = single.route {
+                LineOrRoute.Route(route: route)
+            } else {
+                lineOrRoute
+            }
             DirectionRowView(
                 direction: .init(
                     name: direction.name,
@@ -61,7 +66,7 @@ struct StopCardDirection: View {
                     id: direction.id
                 ),
                 predictions: single.format,
-                pillDecoration: .onRow(route: single.route ?? lineOrRoute.sortRoute)
+                pillDecoration: .onRow(lineOrRoute: pillLineOrRoute)
             )
             .accessibilityElement(children: .combine)
             .accessibilityInputLabels(Set([DirectionLabel.directionNameFormatted(direction), destination])
