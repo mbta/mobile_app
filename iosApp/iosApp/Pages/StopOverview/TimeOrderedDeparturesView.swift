@@ -65,7 +65,7 @@ struct TimeOrderedDeparturesView: View {
                     let filters = RouteStopPageFilters(
                         stopId: item.stop.id,
                         routeStopFilter: .init(routeId: item.lineOrRoute.id, directionId: item.direction.id),
-                        tripFilter: nil
+                        tileFilter: nil
                     )
                     switch onEnum(of: item.format) {
                     case let .single(single):
@@ -99,8 +99,7 @@ struct TimeOrderedDeparturesView: View {
             value: .routeStop(
                 stopId: filters.stopId,
                 routeStopFilter: filters.routeStopFilter,
-                tripFilter: nil,
-                predictionsNotYetAvailable: true
+                tileFilter: TileFilter.PredictionsNotYetAvailable()
             ),
             action: onTapRow,
             showChevron: false
@@ -157,7 +156,7 @@ struct TimeOrderedDeparturesView: View {
             value: .routeStop(
                 stopId: filters.stopId,
                 routeStopFilter: filters.routeStopFilter,
-                tripFilter: filters.tripFilter
+                tileFilter: filters.tileFilter
             ),
             action: { entry in
                 onTapRow(entry)

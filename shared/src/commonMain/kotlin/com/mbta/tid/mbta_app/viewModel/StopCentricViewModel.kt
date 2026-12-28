@@ -17,6 +17,7 @@ import com.mbta.tid.mbta_app.model.RouteStopUtils
 import com.mbta.tid.mbta_app.model.StopCentricPageFilters
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
 import com.mbta.tid.mbta_app.model.StopOverviewUtils
+import com.mbta.tid.mbta_app.model.TileFilter
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
 import com.mbta.tid.mbta_app.repositories.ErrorKey
@@ -145,7 +146,7 @@ public class StopCentricViewModel(
                         SheetRoutes.RouteStop(
                             filters.stopId,
                             filters.routeStopFilter,
-                            filters.tripFilter,
+                            filters.tileFilter,
                         )
                 }
             }
@@ -270,7 +271,7 @@ public class StopCentricViewModel(
             // Only select a trip in place of the predictions not yet available tile once there are
             // no later trips without predictions
             if (
-                currentRouteStopFilters?.predictionsNotYetAvailable == true &&
+                currentRouteStopFilters?.tileFilter == TileFilter.PredictionsNotYetAvailable &&
                     RouteStopUtils.showsPredictionsNotYetAvailable(
                         routeCardData,
                         currentRouteStopFilters.routeStopFilter,

@@ -337,7 +337,7 @@ struct ContentView: View {
                     .transition(transition)
                     .animation(.easeOut, value: navEntry)
 
-                case let .routeStop(stopId, routeStopFilter, tripFilter, predictionsNotYetAvailable):
+                case let .routeStop(stopId, routeStopFilter, tileFilter):
                     // Wrapping in a TabView helps the page to animate in as a single unit
                     // Otherwise only the header animates
                     TabView {
@@ -345,8 +345,7 @@ struct ContentView: View {
                             filters: RouteStopPageFilters(
                                 stopId: stopId,
                                 routeStopFilter: routeStopFilter,
-                                tripFilter: tripFilter,
-                                predictionsNotYetAvailable: predictionsNotYetAvailable
+                                tileFilter: tileFilter
                             ),
                             navCallbacks: navCallbacks,
                             alerts: alerts,

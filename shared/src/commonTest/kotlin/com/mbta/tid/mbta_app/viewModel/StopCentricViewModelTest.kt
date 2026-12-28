@@ -18,6 +18,7 @@ import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
+import com.mbta.tid.mbta_app.model.TileFilter
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.PredictionsByStopJoinResponse
@@ -446,7 +447,11 @@ class StopCentricViewModelTest : KoinTest {
         setUpKoin(objects, dispatcher) { predictions = predictionRepo }
         val viewModel: StopCentricViewModel = get()
         val filters =
-            RouteStopPageFilters("place-jaksn", RouteStopFilter(Route.Id("Orange"), 0), null, true)
+            RouteStopPageFilters(
+                "place-jaksn",
+                RouteStopFilter(Route.Id("Orange"), 0),
+                TileFilter.PredictionsNotYetAvailable,
+            )
 
         turbineScope {
             val updates = viewModel.filterUpdates.testIn(backgroundScope)
@@ -463,11 +468,7 @@ class StopCentricViewModelTest : KoinTest {
             objects.prediction(laterSchedule) { departureTime = now.plus(15.minutes) }
             predictionRepo.sendMessage(PredictionsByStopMessageResponse(objects, platformId))
             updates.awaitItemSatisfying {
-                it ==
-                    filters.copy(
-                        tripFilter = TripDetailsFilter(predictedTrip.id, null, 0),
-                        predictionsNotYetAvailable = false,
-                    )
+                it == filters.copy(tileFilter = TripDetailsFilter(predictedTrip.id, null, 0))
             }
             models.cancelAndIgnoreRemainingEvents()
         }

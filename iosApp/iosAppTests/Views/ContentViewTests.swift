@@ -254,7 +254,7 @@ final class ContentViewTests: XCTestCase {
         let exp1 = sut.inspection.inspect(after: 1) { view in
             try view.actualView().navManager.navigationStack = [
                 .nearby,
-                .routeStop(stopId: "stop", routeStopFilter: routeStopFilter, tripFilter: tripFilter),
+                .routeStop(stopId: "stop", routeStopFilter: routeStopFilter, tileFilter: tripFilter),
                 .tripDetails(filter: .init(stopId: "stop", routeStopFilter: routeStopFilter, tripFilter: tripFilter)),
                 .stopOverview(stopId: "otherStop"),
             ]
@@ -267,7 +267,7 @@ final class ContentViewTests: XCTestCase {
                 try view.actualView().navManager.navigationStack,
                 [
                     .nearby,
-                    .routeStop(stopId: "stop", routeStopFilter: routeStopFilter, tripFilter: tripFilter),
+                    .routeStop(stopId: "stop", routeStopFilter: routeStopFilter, tileFilter: tripFilter),
                     .tripDetails(filter: .init(
                         stopId: "stop",
                         routeStopFilter: routeStopFilter,
@@ -295,7 +295,7 @@ final class ContentViewTests: XCTestCase {
         let exp1 = sut.inspection.inspect(after: 1) { view in
             try view.actualView().navManager.navigationStack = [
                 .nearby,
-                .routeStop(stopId: "stop", routeStopFilter: routeStopFilter, tripFilter: tripFilter),
+                .routeStop(stopId: "stop", routeStopFilter: routeStopFilter, tileFilter: tripFilter),
             ]
             try view.actualView().searchObserver.isFocused = true
         }

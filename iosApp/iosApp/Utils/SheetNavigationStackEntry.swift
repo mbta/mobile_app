@@ -25,8 +25,7 @@ enum SheetNavigationStackEntry: Hashable, Identifiable {
     case routeStop(
         stopId: String,
         routeStopFilter: RouteStopFilter,
-        tripFilter: TripDetailsFilter?,
-        predictionsNotYetAvailable: Bool = false
+        tileFilter: TileFilter?
     )
     case saveFavorite(routeId: LineOrRoute.Id, stopId: String, selectedDirection: Int32, context: EditFavoritesContext)
     case stopOverview(stopId: String)
@@ -86,7 +85,7 @@ enum SheetNavigationStackEntry: Hashable, Identifiable {
 
     func stopId() -> String? {
         switch self {
-        case let .routeStop(stopId, _, _, _): stopId
+        case let .routeStop(stopId, _, _): stopId
         case let .stopOverview(stopId): stopId
         case _: nil
         }
@@ -94,7 +93,7 @@ enum SheetNavigationStackEntry: Hashable, Identifiable {
 
     func vehicleId() -> String? {
         switch self {
-        case let .routeStop(_, _, tripFilter, _): tripFilter?.vehicleId
+        case let .routeStop(_, _, tileFilter): (tileFilter as? TripDetailsFilter)?.vehicleId
         case let .tripDetails(filter): filter.vehicleId
         case _: nil
         }
@@ -121,11 +120,10 @@ enum SheetNavigationStackEntry: Hashable, Identifiable {
         case .favorites: SheetRoutes.Favorites()
         case .editFavorites: SheetRoutes.EditFavorites()
         case let .stopOverview(stopId): SheetRoutes.StopOverview(stopId: stopId)
-        case let .routeStop(stopId, routeStopFilter, tripFilter, predictionsNotYetAvailable): SheetRoutes.RouteStop(
+        case let .routeStop(stopId, routeStopFilter, tileFilter): SheetRoutes.RouteStop(
                 stopId: stopId,
                 routeStopFilter: routeStopFilter,
-                tripFilter: tripFilter,
-                predictionsNotYetAvailable: predictionsNotYetAvailable
+                tileFilter: tileFilter
             )
         case let .routeDetails(sheetRoute): sheetRoute
         case let .routePicker(sheetRoute): sheetRoute
@@ -145,8 +143,7 @@ enum SheetNavigationStackEntry: Hashable, Identifiable {
         case let .routeStop(sheetRoute): .routeStop(
                 stopId: sheetRoute.stopId,
                 routeStopFilter: sheetRoute.routeStopFilter,
-                tripFilter: sheetRoute.tripFilter,
-                predictionsNotYetAvailable: sheetRoute.predictionsNotYetAvailable
+                tileFilter: sheetRoute.tileFilter
             )
         case let .routeDetails(sheetRoute): .routeDetails(sheetRoute)
         case let .routePicker(sheetRoute): .routePicker(sheetRoute)
@@ -170,7 +167,7 @@ struct SheetItem: Identifiable {
         case .nearby: "nearby"
         case .routeDetails: "routeDetails"
         case .routePicker: "routePicker"
-        case let .routeStop(stopId, _, _, _): stopId
+        case let .routeStop(stopId, _, _): stopId
         case let .stopOverview(stopId): stopId
         case let .tripDetails(filter): filter.tripId
         default: ""
@@ -202,8 +199,7 @@ extension [SheetNavigationStackEntry] {
     var lastRouteStopFilter: RouteStopFilter? {
         get {
             switch self.last {
-            case let .routeStop(stopId: _, routeStopFilter: filter, tripFilter: _,
-                                predictionsNotYetAvailable: _): filter
+            case let .routeStop(stopId: _, routeStopFilter: filter, tileFilter: _): filter
             case _: nil
             }
         }
@@ -215,7 +211,7 @@ extension [SheetNavigationStackEntry] {
                 _ = self.popLast()
             }
             if let newValue {
-                self.append(.routeStop(stopId: stopId, routeStopFilter: newValue, tripFilter: nil))
+                self.append(.routeStop(stopId: stopId, routeStopFilter: newValue, tileFilter: nil))
             } else {
                 let newEntry = SheetNavigationStackEntry.stopOverview(stopId: stopId)
                 if self.last != newEntry {
@@ -228,15 +224,14 @@ extension [SheetNavigationStackEntry] {
     var lastTripDetailsFilter: TripDetailsFilter? {
         get {
             switch self.last {
-            case let .routeStop(stopId: _, routeStopFilter: _, tripFilter: filter,
-                                predictionsNotYetAvailable: _): filter
+            case let .routeStop(stopId: _, routeStopFilter: _, tileFilter: filter): filter as? TripDetailsFilter
             default: nil
             }
         }
         set {
-            if case let .routeStop(stopId, routeStopFilter, _, _) = self.last {
+            if case let .routeStop(stopId, routeStopFilter, _) = self.last {
                 _ = self.popLast()
-                self.append(.routeStop(stopId: stopId, routeStopFilter: routeStopFilter, tripFilter: newValue))
+                self.append(.routeStop(stopId: stopId, routeStopFilter: routeStopFilter, tileFilter: newValue))
             }
         }
     }
@@ -267,13 +262,8 @@ extension [SheetNavigationStackEntry] {
     var lastRouteStopPageFilters: RouteStopPageFilters? {
         get {
             switch self.last {
-            case let .routeStop(stopId, routeStopFilter, tripFilter, predictionsNotYetAvailable):
-                .init(
-                    stopId: stopId,
-                    routeStopFilter: routeStopFilter,
-                    tripFilter: tripFilter,
-                    predictionsNotYetAvailable: predictionsNotYetAvailable
-                )
+            case let .routeStop(stopId, routeStopFilter, tileFilter):
+                .init(stopId: stopId, routeStopFilter: routeStopFilter, tileFilter: tileFilter)
             case _: nil
             }
         }
@@ -289,8 +279,7 @@ extension [SheetNavigationStackEntry] {
             self.append(.routeStop(
                 stopId: newValue.stopId,
                 routeStopFilter: newValue.routeStopFilter,
-                tripFilter: newValue.tripFilter,
-                predictionsNotYetAvailable: newValue.predictionsNotYetAvailable
+                tileFilter: newValue.tileFilter
             ))
         }
     }
@@ -304,7 +293,7 @@ extension [SheetNavigationStackEntry] {
             }
         }
         return switch lastStopEntry {
-        case let .routeStop(id, _, _, _): id
+        case let .routeStop(id, _, _): id
         case let .stopOverview(stopId: id): id
         default: nil
         }

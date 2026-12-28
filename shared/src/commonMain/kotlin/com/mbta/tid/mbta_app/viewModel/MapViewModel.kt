@@ -540,15 +540,16 @@ public class MapViewModel(
                     true,
                 )
             } else if (currentNavEntryRouteStop != null && stop != null) {
-                if (currentNavEntryRouteStop.tripFilter != null) {
+                val tripFilter = currentNavEntryRouteStop.tripFilter
+                if (tripFilter != null) {
                     val vehicle =
-                        currentNavEntryRouteStop.tripFilter.vehicleId?.let { vehicleId ->
+                        tripFilter.vehicleId?.let { vehicleId ->
                             vehiclesData.firstOrNull { it.id == vehicleId }
                         }
                     LayerState.TripSelected(
                         stop,
                         currentNavEntryRouteStop.routeStopFilter,
-                        currentNavEntryRouteStop.tripFilter,
+                        tripFilter,
                         vehicle,
                         tripStops = null,
                         false,

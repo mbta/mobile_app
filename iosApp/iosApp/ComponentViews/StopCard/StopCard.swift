@@ -73,7 +73,7 @@ struct StopCardDepartures: View {
                             routeId: leaf.lineOrRoute.id,
                             directionId: leaf.direction.id
                         ),
-                        tripFilter: nil
+                        tileFilter: nil
                     ),
                     action: { entry in
                         pushNavEntry(entry)

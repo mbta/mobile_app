@@ -163,7 +163,7 @@ final class HomeMapViewTests: XCTestCase {
         let initialNav: SheetNavigationStackEntry = try .routeStop(
             stopId: stop.id,
             routeStopFilter: .init(routeId: XCTUnwrap(vehicle.routeId), directionId: vehicle.directionId),
-            tripFilter: nil
+            tileFilter: nil
         )
         let navManager = NavigationManager(navigationStack: [initialNav])
         let locationDataManager: LocationDataManager = .init(locationFetcher: MockLocationFetcher())
@@ -254,7 +254,7 @@ final class HomeMapViewTests: XCTestCase {
             .routeStop(
                 stopId: "stop",
                 routeStopFilter: .init(routeId: Route.Id("r"), directionId: 0),
-                tripFilter: .init(tripId: "t", vehicleId: "v", stopSequence: 0, selectionLock: false)
+                tileFilter: TripDetailsFilter(tripId: "t", vehicleId: "v", stopSequence: 0, selectionLock: false)
             ),
         ])
 
@@ -287,7 +287,7 @@ final class HomeMapViewTests: XCTestCase {
         let navManager = NavigationManager(navigationStack: [.routeStop(
             stopId: stop.id,
             routeStopFilter: .init(routeId: Route.Id("routeId"), directionId: 0),
-            tripFilter: nil
+            tileFilter: nil
         )])
 
         var sut = HomeMapView(
@@ -349,7 +349,7 @@ final class HomeMapViewTests: XCTestCase {
         let navManager = NavigationManager(navigationStack: [.routeStop(
             stopId: stop.id,
             routeStopFilter: .init(routeId: Route.Id("routeId"), directionId: 0),
-            tripFilter: nil
+            tileFilter: nil
         )])
 
         var sut = HomeMapView(
@@ -386,7 +386,7 @@ final class HomeMapViewTests: XCTestCase {
             .routeStop(
                 stopId: stop.id,
                 routeStopFilter: .init(routeId: Route.Id("routeId"), directionId: 0),
-                tripFilter: nil
+                tileFilter: nil
             ),
         ])
 

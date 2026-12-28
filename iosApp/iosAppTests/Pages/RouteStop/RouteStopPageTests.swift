@@ -43,7 +43,7 @@ final class RouteStopPageTests: XCTestCase {
                 routeId: route.id,
                 directionId: routePattern.directionId
             ),
-            tripFilter: nil
+            tileFilter: nil
         )
         let stopCentricVM = MockStopCentricViewModel(initialState: .init(
             routeData: StopCentricViewModel.RouteDataRouteStop(
@@ -97,7 +97,7 @@ final class RouteStopPageTests: XCTestCase {
         let filters = RouteStopPageFilters(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil
+            tileFilter: nil
         )
 
         let closeExp = expectation(description: "close button pressed")
@@ -158,7 +158,7 @@ final class RouteStopPageTests: XCTestCase {
             filters: RouteStopPageFilters(
                 stopId: stop.id,
                 routeStopFilter: routeStopFilter,
-                tripFilter: nil
+                tileFilter: nil
             ),
             navCallbacks: .companion.empty,
             alerts: .init(alerts: [:]),
@@ -214,14 +214,14 @@ final class RouteStopPageTests: XCTestCase {
         let navManager = NavigationManager(navigationStack: [.routeStop(
             stopId: stop.id,
             routeStopFilter: routeStopFilter,
-            tripFilter: nil
+            tileFilter: nil
         )])
         let viewportProvider: ViewportProvider = .init(viewport: .followPuck(zoom: 1))
 
         let initialFilters = RouteStopPageFilters(
             stopId: stop.id,
             routeStopFilter: routeStopFilter,
-            tripFilter: nil
+            tileFilter: nil
         )
         let updatedTripFilter = TripDetailsFilter(
             tripId: trip.id, vehicleId: nil, stopSequence: 0, selectionLock: false
@@ -229,7 +229,7 @@ final class RouteStopPageTests: XCTestCase {
 
         let stopCentricVM = MockStopCentricViewModel()
         stopCentricVM.filterUpdates.tryEmit(value: .init(
-            stopId: stop.id, routeStopFilter: routeStopFilter, tripFilter: updatedTripFilter
+            stopId: stop.id, routeStopFilter: routeStopFilter, tileFilter: updatedTripFilter
         ))
 
         let sut = RouteStopPage(

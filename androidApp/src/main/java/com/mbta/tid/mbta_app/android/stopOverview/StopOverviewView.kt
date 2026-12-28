@@ -63,7 +63,7 @@ fun StopOverviewView(
     val timeOrderedEnabled = SettingsCache.get(Settings.TimeOrderedDepartures)
 
     fun updateRouteStopFilter(routeStopFilter: RouteStopFilter) {
-        updatePageFilters(RouteStopPageFilters(stopId, routeStopFilter, tripFilter = null))
+        updatePageFilters(RouteStopPageFilters(stopId, routeStopFilter, tileFilter = null))
     }
 
     fun getFilterPillRoutes(

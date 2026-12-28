@@ -32,7 +32,7 @@ final class RouteStopViewTests: XCTestCase {
         let filters = RouteStopPageFilters(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil
+            tileFilter: nil
         )
 
         let sut = RouteStopView(
@@ -115,7 +115,7 @@ final class RouteStopViewTests: XCTestCase {
         let filters = RouteStopPageFilters(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: .init(tripId: trip.id, vehicleId: vehicle.id, stopSequence: 1, selectionLock: false)
+            tileFilter: TripDetailsFilter(tripId: trip.id, vehicleId: vehicle.id, stopSequence: 1, selectionLock: false)
         )
 
         let sut = RouteStopView(
@@ -151,7 +151,7 @@ final class RouteStopViewTests: XCTestCase {
         let filters = RouteStopPageFilters(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil
+            tileFilter: nil
         )
 
         var closeCalled = false
@@ -190,7 +190,7 @@ final class RouteStopViewTests: XCTestCase {
         let filters = RouteStopPageFilters(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil
+            tileFilter: nil
         )
 
         let sut = RouteStopView(
@@ -229,7 +229,7 @@ final class RouteStopViewTests: XCTestCase {
         let filters = RouteStopPageFilters(
             stopId: stop.id,
             routeStopFilter: .init(routeId: route.id, directionId: 0),
-            tripFilter: nil
+            tileFilter: nil
         )
 
         let sut = RouteStopView(
@@ -267,7 +267,7 @@ final class RouteStopViewTests: XCTestCase {
             filters: .init(
                 stopId: stop.id,
                 routeStopFilter: .init(routeId: route.id, directionId: directionId),
-                tripFilter: nil
+                tileFilter: nil
             ),
             routeData: nil,
             alerts: .init(alerts: [:]),
@@ -386,7 +386,7 @@ final class RouteStopViewTests: XCTestCase {
 
         let routeData = StopCentricViewModel.RouteDataRouteStop(
             filteredWith: .init(stopId: stop.id, routeStopFilter: .init(routeId: route.id, directionId: 1),
-                                tripFilter: nil),
+                                tileFilter: nil),
             stopData: stopData
         )
 
@@ -398,7 +398,7 @@ final class RouteStopViewTests: XCTestCase {
                 stopId: stop.id,
                 // key piece: directionId here is 1
                 routeStopFilter: .init(routeId: route.id, directionId: 1),
-                tripFilter: nil
+                tileFilter: nil
             ),
             routeData: routeData,
             alerts: .init(alerts: [:]),
@@ -485,7 +485,7 @@ final class RouteStopViewTests: XCTestCase {
             filters: .init(
                 stopId: stop.id,
                 routeStopFilter: .init(routeId: route.id, directionId: directionId),
-                tripFilter: nil
+                tileFilter: nil
             ),
             routeData: nil,
             alerts: .init(alerts: [:]),
@@ -571,7 +571,7 @@ final class RouteStopViewTests: XCTestCase {
             filteredWith: .init(
                 stopId: stop.id,
                 routeStopFilter: .init(routeId: XCTUnwrap(route.lineId), directionId: 0),
-                tripFilter: nil
+                tileFilter: nil
             ),
             stopData: stopData
         )
@@ -585,7 +585,7 @@ final class RouteStopViewTests: XCTestCase {
             filters: .init(
                 stopId: stop.id,
                 routeStopFilter: .init(routeId: XCTUnwrap(route.lineId), directionId: directionId),
-                tripFilter: nil
+                tileFilter: nil
             ),
             routeData: nil,
             alerts: .init(alerts: [:]),

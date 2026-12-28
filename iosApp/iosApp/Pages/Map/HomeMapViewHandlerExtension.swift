@@ -39,7 +39,7 @@ extension HomeMapView {
 
     func handleNavStackChange(entry: SheetNavigationStackEntry) {
         let filter: RouteStopFilter? = switch entry {
-        case let .routeStop(_, routeStopFilter, _, _):
+        case let .routeStop(_, routeStopFilter, _):
             routeStopFilter
         case let .tripDetails(tripPageFilter):
             tripPageFilter.routeStopFilter
@@ -114,10 +114,10 @@ extension HomeMapView {
         let currentNavEntry = navManager.navigationStack.lastSafe()
         let (stopId, routeStopFilter, tripFilter): (String?, RouteStopFilter?,
                                                     TripDetailsFilter?) = switch currentNavEntry {
-        case let .routeStop(stopId, routeStopFilter, tripFilter, _): (
+        case let .routeStop(stopId, routeStopFilter, tileFilter): (
                 stopId,
                 routeStopFilter,
-                tripFilter
+                tileFilter as? TripDetailsFilter
             )
         case let .tripDetails(filter: filter): (filter.stopId, filter.routeStopFilter, filter.tripDetailsFilter)
         default: (nil, nil, nil)

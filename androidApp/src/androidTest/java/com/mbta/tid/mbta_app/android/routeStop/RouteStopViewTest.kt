@@ -187,7 +187,7 @@ class RouteStopViewTest {
                 stopId = stop.id,
                 isFavorite = { false },
                 routeStopFilter = filterState.value,
-                tripFilter = null,
+                tileFilter = null,
                 allAlerts = null,
                 now = now,
                 navCallbacks =
@@ -260,7 +260,7 @@ class RouteStopViewTest {
             RouteStopView(
                 stopId = stop.id,
                 routeStopFilter = filterState.value,
-                tripFilter = null,
+                tileFilter = null,
                 allAlerts = AlertsStreamDataResponse(builder),
                 now = now,
                 isFavorite = { false },
@@ -302,7 +302,7 @@ class RouteStopViewTest {
             RouteStopView(
                 stopId = stop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tileFilter = null,
                 allAlerts = null,
                 now = now,
                 errorBannerViewModel = koinInject(),
@@ -355,7 +355,7 @@ class RouteStopViewTest {
             RouteStopView(
                 stopId = inaccessibleStop.id,
                 routeStopFilter = filterState,
-                tripFilter = null,
+                tileFilter = null,
                 allAlerts = null,
                 now = now,
                 errorBannerViewModel = koinInject(),

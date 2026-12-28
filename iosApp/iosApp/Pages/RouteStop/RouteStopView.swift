@@ -200,8 +200,7 @@ struct RouteStopView: View {
             RouteStopDeparturesView(
                 stopId: stopId,
                 routeStopFilter: routeStopFilter,
-                tripFilter: tripFilter,
-                predictionsNotYetAvailable: filters.predictionsNotYetAvailable,
+                tileFilter: filters.tileFilter,
                 setRouteStopFilter: setRouteStopFilter,
                 setTripFilter: setTripFilter,
                 leaf: leaf,
@@ -246,8 +245,7 @@ struct RouteStopView: View {
         return RouteStopDeparturesView(
             stopId: stopId,
             routeStopFilter: routeStopFilter,
-            tripFilter: tripFilter,
-            predictionsNotYetAvailable: filters.predictionsNotYetAvailable,
+            tileFilter: filters.tileFilter,
             setRouteStopFilter: setRouteStopFilter,
             setTripFilter: setTripFilter,
             leaf: leaf,

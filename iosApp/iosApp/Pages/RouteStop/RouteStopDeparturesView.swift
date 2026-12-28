@@ -19,8 +19,7 @@ struct RouteStopDeparturesView: View {
     @ObserveInjection var inject
     var stopId: String
     var routeStopFilter: RouteStopFilter
-    var tripFilter: TripDetailsFilter?
-    var predictionsNotYetAvailable: Bool
+    var tileFilter: TileFilter?
     var setRouteStopFilter: (RouteStopFilter) -> Void
     var setTripFilter: (TripDetailsFilter?) -> Void
 
@@ -48,6 +47,9 @@ struct RouteStopDeparturesView: View {
     var analytics: Analytics = AnalyticsProvider.shared
 
     @State var global: GlobalResponse?
+
+    var tripFilter: TripDetailsFilter? { tileFilter as? TripDetailsFilter }
+    var predictionsNotYetAvailable: Bool { tileFilter is TileFilter.PredictionsNotYetAvailable }
 
     var leafFormat: LeafFormat { leaf.format(now: now, globalData: global) }
 
@@ -116,8 +118,7 @@ struct RouteStopDeparturesView: View {
     init(
         stopId: String,
         routeStopFilter: RouteStopFilter,
-        tripFilter: TripDetailsFilter?,
-        predictionsNotYetAvailable: Bool = false,
+        tileFilter: TileFilter?,
         setRouteStopFilter: @escaping (RouteStopFilter) -> Void,
         setTripFilter: @escaping (TripDetailsFilter?) -> Void,
         leaf: RouteCardData.Leaf,
@@ -132,9 +133,10 @@ struct RouteStopDeparturesView: View {
     ) {
         self.stopId = stopId
         self.routeStopFilter = routeStopFilter
-        self.tripFilter = tripFilter
-        self.predictionsNotYetAvailable = predictionsNotYetAvailable
-        _tappedInfoTile = State(initialValue: predictionsNotYetAvailable ? .predictionsNotAvailableYet : nil)
+        self.tileFilter = tileFilter
+        _tappedInfoTile = State(
+            initialValue: tileFilter is TileFilter.PredictionsNotYetAvailable ? .predictionsNotAvailableYet : nil
+        )
         self.setRouteStopFilter = setRouteStopFilter
         self.setTripFilter = setTripFilter
         self.leaf = leaf
