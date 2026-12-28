@@ -104,10 +104,13 @@ internal constructor(
                                         .map {
                                             when {
                                                 it.id == "Green" -> Line.Id("line-Green")
-                                                // TODO: Line handling for SL
+                                                Line.routeToLineOverride.keys.contains(
+                                                    Route.Id(it.id),
+                                                ) -> Line.routeToLineOverride[Route.Id(it.id)]!!
                                                 else -> Route.Id(it.id)
                                             }
                                         }
+                                        .distinct()
                                         .sortedBy {
                                             when (path) {
                                                 is RoutePickerPath.Bus ->
