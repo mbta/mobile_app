@@ -112,27 +112,14 @@ public data class Direction(val name: String?, val destination: String?, val id:
                 ),
             )
 
-        private val idOverrides: Map<Route.Id, Line.Id> =
-            mapOf(
-                Pair(Route.Id("Green-B"), Line.Id("line-Green")),
-                Pair(Route.Id("Green-C"), Line.Id("line-Green")),
-                Pair(Route.Id("Green-D"), Line.Id("line-Green")),
-                Pair(Route.Id("Green-E"), Line.Id("line-Green")),
-                Pair(Route.Id("741"), Line.Id("line-SLWaterfront")),
-                Pair(Route.Id("742"), Line.Id("line-SLWaterfront")),
-                Pair(Route.Id("743"), Line.Id("line-SLWaterfront")),
-                Pair(Route.Id("746"), Line.Id("line-SLWaterfront")),
-                Pair(Route.Id("751"), Line.Id("line-SLWashington")),
-                Pair(Route.Id("749"), Line.Id("line-SLWashington")),
-            )
-
         fun getSpecialCaseDestination(
             directionId: Int,
             routeId: Route.Id,
             stopId: String?,
             routeStopIds: List<String>?,
         ): String? {
-            val routeCases = specialCases[idOverrides[routeId] ?: routeId] ?: return null
+            val routeCases =
+                specialCases[Line.routeToLineOverride[routeId] ?: routeId] ?: return null
             val directionCases = routeCases[directionId] ?: return null
             val stops = routeStopIds ?: return null
             val stopIndex = stops.indexOf(stopId)
@@ -150,7 +137,7 @@ public data class Direction(val name: String?, val destination: String?, val id:
             route: Route,
             patterns: List<RoutePattern>,
         ): List<Direction> {
-            if (!specialCases.containsKey(idOverrides[route.id] ?: route.id)) {
+            if (!specialCases.containsKey(Line.routeToLineOverride[route.id] ?: route.id)) {
                 return listOf(0, 1).map { directionId -> Direction(directionId, route) }
             }
 
@@ -166,7 +153,7 @@ public data class Direction(val name: String?, val destination: String?, val id:
             route: Route,
             pattern: RoutePattern,
         ): Direction {
-            if (!specialCases.containsKey(idOverrides[route.id] ?: route.id)) {
+            if (!specialCases.containsKey(Line.routeToLineOverride[route.id] ?: route.id)) {
                 return Direction(pattern.directionId, route)
             }
 
