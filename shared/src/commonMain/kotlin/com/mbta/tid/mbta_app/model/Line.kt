@@ -39,6 +39,6 @@ public data class Line(
     val isGrouped: Boolean = this.id in groupedIds
 
     internal companion object {
-        val groupedIds = setOf(Id("line-Green"))
+        val groupedIds = setOf(Id("line-Green"), Id("line-SLWaterfront"), Id("line-SLWashington"))
     }
 }

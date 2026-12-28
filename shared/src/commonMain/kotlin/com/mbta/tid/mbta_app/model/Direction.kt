@@ -77,6 +77,29 @@ public data class Direction(val name: String?, val destination: String?, val id:
                     ),
                 ),
                 Pair(
+                    Line.Id("line-SLWashington"),
+                    listOf(
+                        null,
+                        listOf(
+                            Pair("6565", "South Station/Downtown Crossing"),
+                            Pair("6537", null),
+                            Pair("6567", null),
+                        ),
+                    ),
+                ),
+                Pair(
+                    Line.Id("line-SLWaterfront"),
+                    listOf(
+                        listOf(
+                            Pair("place-conrd", "Airport/Design Center/Chelsea"),
+                            Pair("17091", null),
+                            Pair("place-aport", null),
+                            Pair("247", null),
+                        ),
+                        null,
+                    ),
+                ),
+                Pair(
                     Route.Id("Red"),
                     listOf(
                         listOf(
@@ -95,6 +118,12 @@ public data class Direction(val name: String?, val destination: String?, val id:
                 Pair(Route.Id("Green-C"), Line.Id("line-Green")),
                 Pair(Route.Id("Green-D"), Line.Id("line-Green")),
                 Pair(Route.Id("Green-E"), Line.Id("line-Green")),
+                Pair(Route.Id("741"), Line.Id("line-SLWaterfront")),
+                Pair(Route.Id("742"), Line.Id("line-SLWaterfront")),
+                Pair(Route.Id("743"), Line.Id("line-SLWaterfront")),
+                Pair(Route.Id("746"), Line.Id("line-SLWaterfront")),
+                Pair(Route.Id("751"), Line.Id("line-SLWashington")),
+                Pair(Route.Id("749"), Line.Id("line-SLWashington")),
             )
 
         fun getSpecialCaseDestination(
