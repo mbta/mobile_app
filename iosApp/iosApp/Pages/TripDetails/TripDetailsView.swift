@@ -99,7 +99,7 @@ struct TripDetailsView: View {
                     case let .selectedVehicle(mapUpdate):
                         setVehicle(mapUpdate.vehicle)
                     case let .tripStops(mapUpdate):
-                        mapVM.tripStopsUpdated(tripStops: mapUpdate.tripStops)
+                        mapVM.tripStopsUpdated(tripStops: mapUpdate.tripStops, transfers: mapUpdate.transfers)
                     }
                 }
             }

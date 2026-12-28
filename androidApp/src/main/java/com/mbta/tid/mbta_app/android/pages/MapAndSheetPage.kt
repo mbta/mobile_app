@@ -291,7 +291,7 @@ fun MapAndSheetPage(
                 }
             }
             is TripDetailsViewModel.MapUpdate.TripStops ->
-                mapViewModel.tripStopsUpdated(update.tripStops)
+                mapViewModel.tripStopsUpdated(update.tripStops, update.transfers)
             else -> {}
         }
     }

@@ -14,6 +14,7 @@ import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.SegmentAlertState
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
 import com.mbta.tid.mbta_app.model.TripDetailsPageFilter
+import com.mbta.tid.mbta_app.model.TripTransfers
 import com.mbta.tid.mbta_app.model.Vehicle
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.ApiResult
@@ -21,7 +22,9 @@ import com.mbta.tid.mbta_app.model.response.MapFriendlyRouteResponse
 import com.mbta.tid.mbta_app.model.response.StopMapResponse
 import com.mbta.tid.mbta_app.model.routeDetailsPage.RouteDetailsContext
 import com.mbta.tid.mbta_app.repositories.IStopRepository
+import com.mbta.tid.mbta_app.repositories.MockSettingsRepository
 import com.mbta.tid.mbta_app.repositories.MockTripRepository
+import com.mbta.tid.mbta_app.repositories.Settings
 import com.mbta.tid.mbta_app.routes.SheetRoutes
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.utils.IMapLayerManager
@@ -341,15 +344,15 @@ internal class MapViewModelTests : KoinTest {
     @Test
     fun followingVehicleLoadsShape() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
-        var loadedTripShapeId: String? = null
-        val tripRepository = MockTripRepository(onGetTripShape = { loadedTripShapeId = it })
+        var loadedTripShapeIds: List<String>? = null
+        val tripRepository = MockTripRepository(onGetTripShape = { loadedTripShapeIds = it })
         setUpKoin(dispatcher) { trip = tripRepository }
         val viewportProvider = MockViewportManager()
         val viewModel: MapViewModel = get()
         val vehicle = TestData.vehicle { currentStatus = Vehicle.CurrentStatus.StoppedAt }
         val tripDetailsFilter = TripDetailsFilter("trip", vehicle.id, null, false)
         testViewModelFlow(viewModel).test {
-            assertNull(loadedTripShapeId)
+            assertNull(loadedTripShapeIds)
             viewModel.setViewportManager(viewportProvider)
             viewModel.densityChanged(1f)
             assertEquals(MapViewModel.State(MapViewModel.LayerState.Overview, false), awaitItem())
@@ -370,7 +373,77 @@ internal class MapViewModelTests : KoinTest {
                 awaitItem(),
             )
             advanceTimeBy(100.milliseconds)
-            assertEquals(tripDetailsFilter.tripId, loadedTripShapeId)
+            assertEquals(listOf(tripDetailsFilter.tripId), loadedTripShapeIds)
+        }
+    }
+
+    @Test
+    fun `waits for transfers before loading shapes when in-seat transfers enabled`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val loadedTripShapeIds = mutableListOf<List<String>>()
+        val tripRepository = MockTripRepository(onGetTripShape = { loadedTripShapeIds.add(it) })
+        setUpKoin(dispatcher) {
+            trip = tripRepository
+            settings = MockSettingsRepository(mapOf(Settings.InSeatTransfers to true))
+        }
+        val viewModel: MapViewModel = get()
+        viewModel.setViewportManager(MockViewportManager())
+        viewModel.densityChanged(1f)
+        val tripDetailsFilter = TripDetailsFilter("trip", null, null, false)
+        testViewModelFlow(viewModel).test {
+            viewModel.selectedTrip(null, null, tripDetailsFilter, null, false)
+            advanceTimeBy(100.milliseconds)
+            assertEquals(emptyList(), loadedTripShapeIds)
+
+            viewModel.tripStopsUpdated(
+                listOf("a"),
+                TripTransfers("other-trip", listOf("other-transfer"), listOf("b")),
+            )
+            advanceTimeBy(100.milliseconds)
+            assertEquals(emptyList(), loadedTripShapeIds)
+
+            viewModel.tripStopsUpdated(
+                listOf("a"),
+                TripTransfers("trip", listOf("transfer"), listOf("b")),
+            )
+            advanceTimeBy(100.milliseconds)
+            assertEquals(listOf(listOf("trip", "transfer")), loadedTripShapeIds)
+
+            viewModel.tripStopsUpdated(
+                listOf("a", "c"),
+                TripTransfers("trip", listOf("transfer"), listOf("b", "d")),
+            )
+            advanceTimeBy(100.milliseconds)
+            assertEquals(listOf(listOf("trip", "transfer")), loadedTripShapeIds)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `ignores transfers when in-seat transfers disabled`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val loadedTripShapeIds = mutableListOf<List<String>>()
+        val tripRepository = MockTripRepository(onGetTripShape = { loadedTripShapeIds.add(it) })
+        setUpKoin(dispatcher) {
+            trip = tripRepository
+            settings = MockSettingsRepository(mapOf(Settings.InSeatTransfers to false))
+        }
+        val viewModel: MapViewModel = get()
+        viewModel.setViewportManager(MockViewportManager())
+        viewModel.densityChanged(1f)
+        val tripDetailsFilter = TripDetailsFilter("trip", null, null, false)
+        testViewModelFlow(viewModel).test {
+            viewModel.selectedTrip(null, null, tripDetailsFilter, null, false)
+            advanceTimeBy(100.milliseconds)
+            assertEquals(listOf(listOf("trip")), loadedTripShapeIds)
+
+            viewModel.tripStopsUpdated(
+                listOf("a"),
+                TripTransfers("trip", listOf("transfer"), listOf("b")),
+            )
+            advanceTimeBy(100.milliseconds)
+            assertEquals(listOf(listOf("trip")), loadedTripShapeIds)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 
@@ -799,6 +872,7 @@ internal class MapViewModelTests : KoinTest {
                 sentryRepository = get(),
                 stopRepository = stopRepo,
                 tripRepository = get(),
+                settingsRepository = get(),
                 clock = get(),
                 defaultCoroutineDispatcher = dispatcher,
                 iOCoroutineDispatcher = dispatcher,

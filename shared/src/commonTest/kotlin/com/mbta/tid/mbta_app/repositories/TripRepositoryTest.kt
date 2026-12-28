@@ -104,7 +104,7 @@ class TripRepositoryTest : KoinTest {
         }
 
         runBlocking {
-            val response = TripRepository().getTripShape(tripId = "12345")
+            val response = TripRepository().getTripShape(tripIds = listOf("12345"))
             val routeId = Route.Id("66")
 
             assertEquals(
@@ -172,6 +172,31 @@ class TripRepositoryTest : KoinTest {
     }
 
     @Test
+    fun `getTripShape joins multiple trip IDs`() {
+        var requestedTripIds: String? = null
+        val mockEngine = MockEngine { request ->
+            requestedTripIds = request.url.parameters["trip_id"]
+            respond(
+                """{"map_friendly_route_shapes": []}""",
+                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+
+        startKoin {
+            modules(module { single { MobileBackendClient(mockEngine, AppVariant.Staging) } })
+        }
+
+        runBlocking {
+            val response = TripRepository().getTripShape(tripIds = listOf("12345", "67890"))
+
+            assertEquals(ApiResult.Ok(MapFriendlyRouteResponse(emptyList())), response)
+            assertEquals("12345,67890", requestedTripIds)
+        }
+
+        stopKoin()
+    }
+
+    @Test
     fun `getsTripShape error response when not found`() {
         val mockEngine = MockEngine {
             respond(
@@ -192,7 +217,7 @@ class TripRepositoryTest : KoinTest {
         }
 
         runBlocking {
-            val apiResult = TripRepository().getTripShape(tripId = "12345")
+            val apiResult = TripRepository().getTripShape(tripIds = listOf("12345"))
 
             assertIs<ApiResult.Error<*>>(apiResult)
             assertEquals(404, apiResult.code)
@@ -219,7 +244,7 @@ class TripRepositoryTest : KoinTest {
         }
 
         runBlocking {
-            val apiResult = TripRepository().getTripShape(tripId = "12345")
+            val apiResult = TripRepository().getTripShape(tripIds = listOf("12345"))
             assertIs<ApiResult.Error<*>>(apiResult)
 
             assertContains(

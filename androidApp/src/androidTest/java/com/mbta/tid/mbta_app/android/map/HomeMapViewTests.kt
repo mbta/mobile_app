@@ -21,6 +21,7 @@ import com.mbta.tid.mbta_app.repositories.MockErrorBannerStateRepository
 import com.mbta.tid.mbta_app.repositories.MockGlobalRepository
 import com.mbta.tid.mbta_app.repositories.MockRailRouteShapeRepository
 import com.mbta.tid.mbta_app.repositories.MockSentryRepository
+import com.mbta.tid.mbta_app.repositories.MockSettingsRepository
 import com.mbta.tid.mbta_app.repositories.MockStopRepository
 import com.mbta.tid.mbta_app.repositories.MockTripRepository
 import com.mbta.tid.mbta_app.routes.SheetRoutes
@@ -62,6 +63,7 @@ class HomeMapViewTests {
                 MockSentryRepository(),
                 MockStopRepository(),
                 MockTripRepository(),
+                MockSettingsRepository(),
                 Clock.System,
                 Dispatchers.Default,
                 Dispatchers.IO,
@@ -104,6 +106,7 @@ class HomeMapViewTests {
                 MockSentryRepository(),
                 MockStopRepository(),
                 MockTripRepository(),
+                MockSettingsRepository(),
                 Clock.System,
                 Dispatchers.Default,
                 Dispatchers.IO,
@@ -149,6 +152,7 @@ class HomeMapViewTests {
                 MockSentryRepository(),
                 MockStopRepository(),
                 MockTripRepository(),
+                MockSettingsRepository(),
                 Clock.System,
                 Dispatchers.Default,
                 Dispatchers.IO,
@@ -194,6 +198,7 @@ class HomeMapViewTests {
                 MockSentryRepository(),
                 MockStopRepository(),
                 MockTripRepository(),
+                MockSettingsRepository(),
                 Clock.System,
                 Dispatchers.Default,
                 Dispatchers.IO,
@@ -234,6 +239,7 @@ class HomeMapViewTests {
                 MockSentryRepository(),
                 MockStopRepository(),
                 MockTripRepository(),
+                MockSettingsRepository(),
                 Clock.System,
                 Dispatchers.Default,
                 Dispatchers.IO,
@@ -275,6 +281,7 @@ class HomeMapViewTests {
                 MockSentryRepository(),
                 MockStopRepository(),
                 MockTripRepository(),
+                MockSettingsRepository(),
                 Clock.System,
                 Dispatchers.Default,
                 Dispatchers.IO,
@@ -316,6 +323,7 @@ class HomeMapViewTests {
                 MockSentryRepository(),
                 MockStopRepository(),
                 MockTripRepository(),
+                MockSettingsRepository(),
                 Clock.System,
                 Dispatchers.Default,
                 Dispatchers.IO,
@@ -410,6 +418,7 @@ class HomeMapViewTests {
                 MockSentryRepository(),
                 MockStopRepository(),
                 MockTripRepository(),
+                MockSettingsRepository(),
                 Clock.System,
                 Dispatchers.Default,
                 Dispatchers.IO,
@@ -456,6 +465,7 @@ class HomeMapViewTests {
                 MockSentryRepository(),
                 MockStopRepository(),
                 MockTripRepository(),
+                MockSettingsRepository(),
                 Clock.System,
                 Dispatchers.Default,
                 Dispatchers.IO,
@@ -498,6 +508,7 @@ class HomeMapViewTests {
                 MockSentryRepository(),
                 MockStopRepository(),
                 MockTripRepository(),
+                MockSettingsRepository(),
                 Clock.System,
                 Dispatchers.Default,
                 Dispatchers.IO,
