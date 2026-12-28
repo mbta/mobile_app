@@ -184,7 +184,6 @@ class RoutePickerViewTest {
             shortName = "71"
             longName = "Watertown Square - Harvard Station"
             type = RouteType.BUS
-            lineId = "line-SLWaterfront"
         }
 
         objects.line {
