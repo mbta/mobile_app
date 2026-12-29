@@ -82,11 +82,14 @@ constructor(
     internal fun isInTheFuture(currentTime: EasternTimeInstant) =
         time != null && time >= currentTime
 
-    /** Check if the vehicle is past the prediction stop, falling back to true if data is missing */
-    internal fun hasPassedPredictionStop(now: EasternTimeInstant, routeType: RouteType): Boolean =
+    /**
+     * Hide past predictions unless the vehicle is on the predicted trip and hasn't passed the stop
+     * yet
+     */
+    internal fun shouldHidePastPrediction(now: EasternTimeInstant, routeType: RouteType): Boolean =
         prediction?.let { resolvedPrediction ->
             vehicle?.let { resolvedVehicle ->
-                resolvedVehicle.hasPassedPredictionStop(resolvedPrediction, routeType, now)
+                resolvedVehicle.shouldHidePastPrediction(resolvedPrediction, routeType, now)
             }
         } ?: true
 

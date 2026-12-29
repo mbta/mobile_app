@@ -89,17 +89,24 @@ public data class Vehicle(
 
     public fun isStale(): Boolean = EasternTimeInstant.now().minus(updatedAt) > staleThreshold
 
-    public fun hasPassedPredictionStop(
+    /**
+     * predictions that are in the past should be hidden, unless the following criteria are all met:
+     * * the vehicle is on the predicted trip
+     * * the vehicle hasn't yet passed the predicted stop
+     * * the vehicle data has been updated in a reasonable timeframe (< 2 min for bus & ferry, no
+     *   limit for rail)
+     */
+    public fun shouldHidePastPrediction(
         prediction: Prediction,
         routeType: RouteType,
         now: EasternTimeInstant,
     ): Boolean {
+        if (tripId != prediction.tripId) return true
+        if (currentStopSequence == null || currentStopSequence > prediction.stopSequence)
+            return true
         val isStaleVehicle =
-            listOf(RouteType.BUS, RouteType.FERRY).contains(routeType) &&
-                now.minus(updatedAt) > 2.minutes
-        return currentStopSequence?.let { vehicleStop ->
-            isStaleVehicle || (tripId == prediction.tripId && vehicleStop > prediction.stopSequence)
-        } ?: true
+            routeType in listOf(RouteType.BUS, RouteType.FERRY) && now.minus(updatedAt) > 2.minutes
+        return isStaleVehicle
     }
 
     override fun toString(): String = "Vehicle(id=$id)"

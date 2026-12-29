@@ -504,6 +504,56 @@ class TripInstantDisplayTest {
     }
 
     @Test
+    fun `vehicle on another trip hides past but not future predictions`() {
+        val now = EasternTimeInstant.now()
+        val vehicle =
+            ObjectCollectionBuilder.Single.vehicle {
+                currentStatus = Vehicle.CurrentStatus.InTransitTo
+                currentStopSequence = 9
+                tripId = "other-trip"
+                updatedAt = now
+            }
+        val pastPrediction =
+            ObjectCollectionBuilder.Single.prediction {
+                departureTime = now - 30.seconds
+                stopSequence = 10
+                tripId = "trip1"
+            }
+        val futurePrediction = pastPrediction.copy(departureTime = now + 30.seconds)
+
+        for (routeType in listOf(RouteType.BUS, RouteType.HEAVY_RAIL)) {
+            assertEquals(
+                TripInstantDisplay.Hidden,
+                TripInstantDisplay.from(
+                    prediction = pastPrediction,
+                    schedule = null,
+                    vehicle = vehicle,
+                    routeType = routeType,
+                    now = now,
+                    context = TripInstantDisplay.Context.RouteStop,
+                    lastTrip = false,
+                ),
+            )
+            assertEquals(
+                if (routeType == RouteType.BUS) {
+                    TripInstantDisplay.Now(false)
+                } else {
+                    TripInstantDisplay.Arriving(false)
+                },
+                TripInstantDisplay.from(
+                    prediction = futurePrediction,
+                    schedule = null,
+                    vehicle = vehicle,
+                    routeType = routeType,
+                    now = now,
+                    context = TripInstantDisplay.Context.RouteStop,
+                    lastTrip = false,
+                ),
+            )
+        }
+    }
+
+    @Test
     fun `departure_time in the past but stale bus is before the stop`() = parametricTest {
         val now = EasternTimeInstant.now()
         val lastTrip = anyBoolean()

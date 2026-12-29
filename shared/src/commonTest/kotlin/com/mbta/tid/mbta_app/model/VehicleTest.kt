@@ -1,8 +1,14 @@
 package com.mbta.tid.mbta_app.model
 
 import com.mbta.tid.mbta_app.json
+import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder.Single.prediction
+import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder.Single.vehicle
+import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -30,5 +36,117 @@ class VehicleTest {
         }
         val vehicle: Vehicle = json.decodeFromJsonElement(rawData)
         assertNull(vehicle.decoration)
+    }
+
+    @Test
+    fun `shouldHidePastPrediction returns true when current stop sequence is missing`() {
+        val now = EasternTimeInstant.now()
+        val vehicle = vehicle {
+            currentStatus = Vehicle.CurrentStatus.InTransitTo
+            currentStopSequence = null
+            tripId = "trip1"
+            updatedAt = now
+        }
+        val prediction = prediction {
+            stopSequence = 10
+            tripId = "trip1"
+        }
+
+        assertTrue(vehicle.shouldHidePastPrediction(prediction, RouteType.BUS, now))
+    }
+
+    @Test
+    fun `shouldHidePastPrediction returns true when bus or ferry vehicle is stale`() {
+        val now = EasternTimeInstant.now()
+        val vehicle = vehicle {
+            currentStatus = Vehicle.CurrentStatus.InTransitTo
+            currentStopSequence = 5
+            tripId = "trip1"
+            updatedAt = now.minus(3.minutes)
+        }
+        val prediction = prediction {
+            stopSequence = 10
+            tripId = "trip1"
+        }
+
+        assertTrue(vehicle.shouldHidePastPrediction(prediction, RouteType.BUS, now))
+        assertTrue(vehicle.shouldHidePastPrediction(prediction, RouteType.FERRY, now))
+    }
+
+    @Test
+    fun `shouldHidePastPrediction stale vehicle is not hidden for rail routes`() {
+        val now = EasternTimeInstant.now()
+        val vehicle = vehicle {
+            currentStatus = Vehicle.CurrentStatus.InTransitTo
+            currentStopSequence = 5
+            tripId = "trip1"
+            updatedAt = now.minus(10.minutes)
+        }
+        val prediction = prediction {
+            stopSequence = 10
+            tripId = "trip1"
+        }
+
+        assertFalse(vehicle.shouldHidePastPrediction(prediction, RouteType.HEAVY_RAIL, now))
+    }
+
+    @Test
+    fun `shouldHidePastPrediction true when vehicle has passed prediction stop when on the same trip`() {
+        val now = EasternTimeInstant.now()
+        val vehicle = vehicle {
+            currentStatus = Vehicle.CurrentStatus.InTransitTo
+            currentStopSequence = 11
+            tripId = "trip1"
+            updatedAt = now
+        }
+        val prediction = prediction {
+            stopSequence = 10
+            tripId = "trip1"
+        }
+
+        assertTrue(vehicle.shouldHidePastPrediction(prediction, RouteType.HEAVY_RAIL, now))
+    }
+
+    @Test
+    fun `shouldHidePastPrediction false when vehicle has not passed prediction stop on trip`() {
+        val now = EasternTimeInstant.now()
+        val atStop = vehicle {
+            currentStatus = Vehicle.CurrentStatus.StoppedAt
+            currentStopSequence = 10
+            tripId = "trip1"
+            updatedAt = now
+        }
+        val beforeStop = vehicle {
+            currentStatus = Vehicle.CurrentStatus.InTransitTo
+            currentStopSequence = 9
+            tripId = "trip1"
+            updatedAt = now
+        }
+        val prediction = prediction {
+            stopSequence = 10
+            tripId = "trip1"
+        }
+
+        assertFalse(atStop.shouldHidePastPrediction(prediction, RouteType.HEAVY_RAIL, now))
+        assertFalse(beforeStop.shouldHidePastPrediction(prediction, RouteType.HEAVY_RAIL, now))
+    }
+
+    @Test
+    fun `shouldHidePastPrediction true when predicted trip doesn't match vehicle trip`() {
+        val now = EasternTimeInstant.now()
+        val vehicle = vehicle {
+            currentStatus = Vehicle.CurrentStatus.InTransitTo
+            currentStopSequence = 0
+            tripId = "trip2"
+            updatedAt = now
+        }
+        val prediction = prediction {
+            stopSequence = 10
+            tripId = "trip1"
+        }
+
+        assertTrue(
+            vehicle.shouldHidePastPrediction(prediction, RouteType.HEAVY_RAIL, now),
+        )
     }
 }
