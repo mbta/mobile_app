@@ -356,6 +356,28 @@ class TimeOrderedDeparturesTest {
     }
 
     @Test
+    fun `later prediction markers are scoped to each leaf`() {
+        val laterDeparture = predicted(red, 8)
+        val earlierDeparture = predicted(red, 2)
+        val result =
+            build(
+                listOf(
+                    card(
+                        red,
+                        leaf(red, 0, listOf(laterDeparture, scheduled(red, 20))),
+                        leaf(red, 1, listOf(earlierDeparture)),
+                        leaf(red, 0, listOf(scheduled(red, 30))),
+                    ),
+                ),
+            )
+
+        assertEquals(
+            listOf(laterDeparture.id),
+            result.departures.filter { it.showLaterPredictionsUnavailable }.map { it.formatted.id },
+        )
+    }
+
+    @Test
     fun `departure provides route stop filters for navigation`() {
         val upcoming = predicted(red, 2)
         val departure = build(listOf(card(red, leaf(red, 1, listOf(upcoming))))).departures.single()

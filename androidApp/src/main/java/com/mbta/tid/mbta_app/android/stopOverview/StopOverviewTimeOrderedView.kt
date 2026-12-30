@@ -144,7 +144,6 @@ fun LazyListScope.timeOrderedDepartureItems(
                     RouteStopFilter(noDepartures.lineOrRoute.id, noDepartures.direction.id),
                     null,
                 )
-            val defaultRoute = noDepartures.lineOrRoute.sortRoute
             val isFavorited = isFavorite(routeStopPageFilters.routeStopDirection) == true
             val modifier = Modifier.clickable { openRouteStop(routeStopPageFilters) }
             when (val format = noDepartures.format) {
