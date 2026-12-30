@@ -172,7 +172,7 @@ struct HomeMapView: View {
                         }
                         mapVM.selectedVehicleUpdated(vehicle: mapUpdate.vehicle, follow: follow)
                     case let .tripStops(mapUpdate):
-                        mapVM.tripStopsUpdated(tripStops: mapUpdate.tripStops)
+                        mapVM.tripStopsUpdated(tripStops: mapUpdate.tripStops, transfers: mapUpdate.transfers)
                     }
                 }
             }

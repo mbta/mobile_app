@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import co.touchlab.skie.configuration.annotations.DefaultArgumentInterop
 import com.mbta.tid.mbta_app.model.TripDetailsPageFilter
 import com.mbta.tid.mbta_app.model.TripDetailsStopList
+import com.mbta.tid.mbta_app.model.TripTransfers
 import com.mbta.tid.mbta_app.model.Vehicle
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.tripDetailsPage.TripData
@@ -75,7 +76,10 @@ public class TripDetailsViewModel(
     public sealed class MapUpdate {
         public data class SelectedVehicle(val vehicle: Vehicle?) : MapUpdate()
 
-        public data class TripStops(val tripStops: List<String>?) : MapUpdate()
+        public data class TripStops(
+            val tripStops: List<String>?,
+            val transfers: TripTransfers? = null,
+        ) : MapUpdate()
     }
 
     @set:JvmName("setAlertsState")
@@ -123,8 +127,30 @@ public class TripDetailsViewModel(
             }
         }
 
-        val parentStopIds =
-            remember(stopList) { stopList?.stops?.map { it.stop.parentStationId ?: it.stop.id } }
+        fun List<TripDetailsStopList.Entry>.parentStopIds() = map {
+            it.stop.parentStationId ?: it.stop.id
+        }
+
+        val parentStopIds = remember(stopList) { stopList?.stops?.parentStopIds() }
+
+        val tripId = filters?.tripId
+        val transfers =
+            remember(tripId, tripData, stopList) {
+                val tripSchedules = tripData?.takeIf { it.trip?.id == tripId }?.tripSchedules
+                if (tripId == null || tripSchedules == null) {
+                    null
+                } else {
+                    TripTransfers(
+                        tripId,
+                        tripSchedules.transfers.orEmpty().map { it.trip.id },
+                        stopList
+                            ?.takeIf { it.trip.id == tripId }
+                            ?.transfers
+                            .orEmpty()
+                            .flatMap { it.stops.parentStopIds() },
+                    )
+                }
+            }
 
         LaunchedEffect(filters, tripData?.vehicle) {
             _mapUpdates.tryEmit(
@@ -134,7 +160,9 @@ public class TripDetailsViewModel(
             )
         }
 
-        LaunchedEffect(parentStopIds) { _mapUpdates.tryEmit(MapUpdate.TripStops(parentStopIds)) }
+        LaunchedEffect(parentStopIds, transfers) {
+            _mapUpdates.tryEmit(MapUpdate.TripStops(parentStopIds, transfers))
+        }
 
         val state =
             remember(context, tripData, stopList, awaitingPredictionsAfterBackground) {

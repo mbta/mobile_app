@@ -5,7 +5,9 @@ import com.mbta.tid.mbta_app.dependencyInjection.MockRepositories
 import com.mbta.tid.mbta_app.dependencyInjection.repositoriesModule
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.Route
+import com.mbta.tid.mbta_app.model.Trip
 import com.mbta.tid.mbta_app.model.TripDetailsPageFilter
+import com.mbta.tid.mbta_app.model.TripTransfers
 import com.mbta.tid.mbta_app.model.Vehicle
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.ApiResult
@@ -463,6 +465,67 @@ class TripDetailsViewModelTest : KoinTest {
         launch {
             viewModel.mapUpdates.filterIsInstance<TripDetailsViewModel.MapUpdate.TripStops>().test {
                 awaitItemSatisfying { it.tripStops == stopIds }
+            }
+        }
+
+        testScheduler.advanceUntilIdle()
+    }
+
+    @Test
+    fun testEmitsTransfers() = runTest {
+        val objects = TestData.clone()
+        val stopIds = (1..5).map { objects.stop().id }
+        val route = objects.route {}
+        val trip = objects.trip { routeId = route.id.idText }
+        val transferTrip = objects.trip { routeId = route.id.idText }
+
+        fun schedules(trip: Trip, stopIds: List<String>) = stopIds.mapIndexed { index, stopId ->
+            objects.schedule {
+                this.trip = trip
+                this.stopId = stopId
+                this.stopSequence = index
+                this.routeId = route.id.idText
+            }
+        }
+
+        val tripRepo =
+            MockTripRepository(
+                tripSchedulesResponse =
+                    TripSchedulesResponse.Schedules(
+                        schedules(trip, stopIds.take(3)),
+                        listOf(
+                            TripSchedulesResponse.Schedules.SchedulesTransfer(
+                                transferTrip,
+                                stopIds[2],
+                                schedules(transferTrip, stopIds.drop(2)),
+                            ),
+                        ),
+                    ),
+                tripResponse = TripResponse(trip),
+            )
+
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        setUpKoin(objects, dispatcher) { this.trip = tripRepo }
+
+        val viewModel: TripDetailsViewModel = get()
+        val filters = TripDetailsPageFilter(trip.id, null, Route.Id(""), 0, "", 0)
+        viewModel.setFilters(filters)
+        viewModel.setAlerts(AlertsStreamDataResponse(emptyMap()))
+        viewModel.setActive(active = true, wasSentToBackground = false)
+
+        launch {
+            testViewModelFlow(viewModel).test {
+                awaitItemSatisfying { it.tripData?.tripFilter == filters && it.stopList != null }
+            }
+        }
+
+        launch {
+            viewModel.mapUpdates.filterIsInstance<TripDetailsViewModel.MapUpdate.TripStops>().test {
+                awaitItemSatisfying {
+                    it.tripStops == stopIds.take(3) &&
+                        it.transfers ==
+                            TripTransfers(trip.id, listOf(transferTrip.id), stopIds.drop(3))
+                }
             }
         }
 

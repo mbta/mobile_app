@@ -20,6 +20,7 @@ import com.mbta.tid.mbta_app.model.RouteCardData
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.Stop
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
+import com.mbta.tid.mbta_app.model.TripTransfers
 import com.mbta.tid.mbta_app.model.Vehicle
 import com.mbta.tid.mbta_app.model.response.AlertsStreamDataResponse
 import com.mbta.tid.mbta_app.model.response.ApiResult
@@ -31,8 +32,10 @@ import com.mbta.tid.mbta_app.repositories.IErrorBannerStateRepository
 import com.mbta.tid.mbta_app.repositories.IGlobalRepository
 import com.mbta.tid.mbta_app.repositories.IRailRouteShapeRepository
 import com.mbta.tid.mbta_app.repositories.ISentryRepository
+import com.mbta.tid.mbta_app.repositories.ISettingsRepository
 import com.mbta.tid.mbta_app.repositories.IStopRepository
 import com.mbta.tid.mbta_app.repositories.ITripRepository
+import com.mbta.tid.mbta_app.repositories.Settings
 import com.mbta.tid.mbta_app.routes.SheetRoutes
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import com.mbta.tid.mbta_app.utils.IMapLayerManager
@@ -88,7 +91,7 @@ public interface IMapViewModel {
 
     public fun selectedVehicleUpdated(vehicle: Vehicle?, follow: Boolean)
 
-    public fun tripStopsUpdated(tripStops: List<String>?)
+    public fun tripStopsUpdated(tripStops: List<String>?, transfers: TripTransfers?)
 }
 
 public class MapViewModel(
@@ -99,6 +102,7 @@ public class MapViewModel(
     private val sentryRepository: ISentryRepository,
     private val stopRepository: IStopRepository,
     private val tripRepository: ITripRepository,
+    private val settingsRepository: ISettingsRepository,
     private val clock: Clock,
     private val defaultCoroutineDispatcher: CoroutineDispatcher,
     private val iOCoroutineDispatcher: CoroutineDispatcher,
@@ -138,7 +142,10 @@ public class MapViewModel(
 
         public data class SelectedVehicleUpdated(val vehicle: Vehicle?, val follow: Boolean) : Event
 
-        public data class TripStopsUpdated(val tripStops: List<String>?) : Event
+        public data class TripStopsUpdated(
+            val tripStops: List<String>?,
+            val transfers: TripTransfers?,
+        ) : Event
     }
 
     public data class State(
@@ -206,7 +213,32 @@ public class MapViewModel(
         val (stopId: String?, routeStopFilter: RouteStopFilter?) =
             layerState.stop?.id to layerState.routeStopFilter
         val tripId = (layerState as? LayerState.TripSelected)?.tripFilter?.tripId
-        val tripStops = (layerState as? LayerState.TripSelected)?.tripStops
+
+        var inSeatTransfersEnabled by remember { mutableStateOf<Boolean?>(null) }
+        LaunchedEffect(tripId) {
+            if (tripId != null) {
+                inSeatTransfersEnabled =
+                    settingsRepository.getSettings()[Settings.InSeatTransfers] == true
+            }
+        }
+
+        var tripTransfers by remember { mutableStateOf<TripTransfers?>(null) }
+        val selectedTripTransfers = tripTransfers?.takeIf {
+            inSeatTransfersEnabled == true && it.tripId == tripId
+        }
+        val tripStops =
+            (layerState as? LayerState.TripSelected)?.tripStops?.let { stops ->
+                selectedTripTransfers?.let { stops + it.stopIds } ?: stops
+            }
+
+        val shapeTripIds: List<String>? =
+            if (tripId == null) null
+            else
+                when (inSeatTransfersEnabled) {
+                    null -> null
+                    false -> listOf(tripId)
+                    true -> selectedTripTransfers?.let { listOf(tripId) + it.transferTripIds }
+                }
 
         LaunchedEffect(null) { globalRepository.getGlobalData() }
         LaunchedEffect(null) { fetchRailRouteShapes { allRailRouteShapes = it } }
@@ -329,6 +361,7 @@ public class MapViewModel(
                     }
                 }
                 is Event.TripStopsUpdated -> {
+                    tripTransfers = event.transfers
                     val currentState = (layerState as? LayerState.TripSelected)
                     currentState?.let {
                         val newState =
@@ -354,11 +387,11 @@ public class MapViewModel(
         var tripShapes: List<MapFriendlyRouteResponse.RouteWithSegmentedShapes>? by remember {
             mutableStateOf(null)
         }
-        LaunchedEffect(tripId) {
+        LaunchedEffect(shapeTripIds) {
             tripShapes =
-                if (tripId != null) {
+                if (shapeTripIds != null) {
                     withContext(iOCoroutineDispatcher) {
-                        when (val data = tripRepository.getTripShape(tripId)) {
+                        when (val data = tripRepository.getTripShape(shapeTripIds)) {
                             is ApiResult.Ok -> data.data.routesWithSegmentedShapes
                             is ApiResult.Error -> null
                         }
@@ -488,8 +521,8 @@ public class MapViewModel(
         fireEvent(Event.SelectedVehicleUpdated(vehicle, follow))
     }
 
-    override fun tripStopsUpdated(tripStops: List<String>?) {
-        fireEvent(Event.TripStopsUpdated(tripStops))
+    override fun tripStopsUpdated(tripStops: List<String>?, transfers: TripTransfers?) {
+        fireEvent(Event.TripStopsUpdated(tripStops, transfers))
     }
 
     private fun handleNavChange(
@@ -810,7 +843,7 @@ constructor(
     public var onLocationPermissionsChanged: (Boolean) -> Unit = {}
     public var onSetViewportManager: (ViewportManager) -> Unit = {}
     public var onSelectedVehicleUpdated: (Vehicle?, Boolean) -> Unit = { _, _ -> }
-    public var onTripStopsUpdated: (List<String>?) -> Unit = {}
+    public var onTripStopsUpdated: (List<String>?, TripTransfers?) -> Unit = { _, _ -> }
 
     override val models: MutableStateFlow<MapViewModel.State> = MutableStateFlow(initialState)
 
@@ -852,7 +885,7 @@ constructor(
         onSelectedVehicleUpdated(vehicle, follow)
     }
 
-    override fun tripStopsUpdated(tripStops: List<String>?) {
-        onTripStopsUpdated(tripStops)
+    override fun tripStopsUpdated(tripStops: List<String>?, transfers: TripTransfers?) {
+        onTripStopsUpdated(tripStops, transfers)
     }
 }

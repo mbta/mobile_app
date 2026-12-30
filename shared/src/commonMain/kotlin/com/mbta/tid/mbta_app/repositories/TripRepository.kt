@@ -20,7 +20,7 @@ public interface ITripRepository {
 
     public suspend fun getTrip(tripId: String): ApiResult<TripResponse>
 
-    public suspend fun getTripShape(tripId: String): ApiResult<MapFriendlyRouteResponse>
+    public suspend fun getTripShape(tripIds: List<String>): ApiResult<MapFriendlyRouteResponse>
 }
 
 internal class TripRepository : ITripRepository, KoinComponent {
@@ -48,12 +48,12 @@ internal class TripRepository : ITripRepository, KoinComponent {
         return ApiResult.Ok(data = json.decodeFromString(response.body()))
     }
 
-    override suspend fun getTripShape(tripId: String): ApiResult<MapFriendlyRouteResponse> =
+    override suspend fun getTripShape(tripIds: List<String>): ApiResult<MapFriendlyRouteResponse> =
         ApiResult.runCatching {
             val response = mobileBackendClient.get {
                 url {
                     path("api/trip/map-friendly")
-                    parameter("trip_id", tripId)
+                    parameter("trip_id", tripIds.joinToString(","))
                 }
             }
 
@@ -70,7 +70,7 @@ internal open class IdleTripRepository : ITripRepository {
         return suspendCancellableCoroutine {}
     }
 
-    override suspend fun getTripShape(tripId: String): ApiResult<MapFriendlyRouteResponse> {
+    override suspend fun getTripShape(tripIds: List<String>): ApiResult<MapFriendlyRouteResponse> {
         return suspendCancellableCoroutine {}
     }
 }
@@ -84,7 +84,7 @@ internal open class ErroringTripRepository : ITripRepository {
         return ApiResult.Error(404, "")
     }
 
-    override suspend fun getTripShape(tripId: String): ApiResult<MapFriendlyRouteResponse> {
+    override suspend fun getTripShape(tripIds: List<String>): ApiResult<MapFriendlyRouteResponse> {
         return ApiResult.Error(404, "")
     }
 }
@@ -97,7 +97,7 @@ constructor(
     internal var tripShape: MapFriendlyRouteResponse = MapFriendlyRouteResponse(emptyList()),
     internal val onGetTrip: (String) -> Unit = {},
     internal val onGetTripSchedules: (String) -> Unit = {},
-    internal val onGetTripShape: (String) -> Unit = {},
+    internal val onGetTripShape: (List<String>) -> Unit = {},
 ) : ITripRepository {
     override suspend fun getTripSchedules(tripId: String): ApiResult<TripSchedulesResponse> {
         onGetTripSchedules(tripId)
@@ -109,8 +109,8 @@ constructor(
         return ApiResult.Ok(tripResponse)
     }
 
-    override suspend fun getTripShape(tripId: String): ApiResult<MapFriendlyRouteResponse> {
-        onGetTripShape(tripId)
+    override suspend fun getTripShape(tripIds: List<String>): ApiResult<MapFriendlyRouteResponse> {
+        onGetTripShape(tripIds)
         return ApiResult.Ok(tripShape)
     }
 }
