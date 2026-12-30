@@ -12,6 +12,7 @@ import com.mbta.tid.mbta_app.model.Stop
 import com.mbta.tid.mbta_app.model.TripDetailsFilter
 import com.mbta.tid.mbta_app.model.UpcomingFormat
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
+import com.mbta.tid.mbta_app.model.withFormat
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 import kotlin.uuid.Uuid
 
@@ -53,6 +54,7 @@ public data class TimeOrderedDepartures(
 
     public data class NoDepartures(
         val lineOrRoute: LineOrRoute,
+        val headsign: String,
         val stop: Stop,
         val direction: Direction,
         /** Either a [UpcomingFormat.NoTrips] or [UpcomingFormat.Disruption] explaining why. */
@@ -107,7 +109,7 @@ public data class TimeOrderedDepartures(
             val noDepartures = mutableListOf<NoDepartures>()
 
             for (leaf in leaves) {
-                val format = leaf.format(now, globalData, showAllDepartures = true)
+                val format = leaf.format(now, globalData)
 
                 if (format.isAllServiceDisrupted) {
                     noDepartures.add(
@@ -167,21 +169,29 @@ public data class TimeOrderedDepartures(
                             }
                         }
                         is UpcomingFormat.Some -> {
-                            upcomingTripFormat.trips.forEach { tripFormat ->
-                                departures.add(
-                                    Departure(
-                                        leaf.lineOrRoute,
-                                        route =
-                                            globalData?.getRoute(tripFormat.trip.routeId)
-                                                ?: leaf.lineOrRoute.sortRoute,
-                                        leaf.stop,
-                                        leaf.direction,
-                                        tripFormat.trip.headsign,
-                                        tripFormat,
-                                        upcomingTripFormat.warningAlert,
-                                    ),
+                            leaf.upcomingTrips
+                                .withFormat(
+                                    now,
+                                    leaf.lineOrRoute.sortRoute,
+                                    leaf.context.toTripInstantDisplayContext(),
                                 )
-                            }
+                                .forEach { withFormat ->
+                                    withFormat.format?.let {
+                                        departures.add(
+                                            Departure(
+                                                leaf.lineOrRoute,
+                                                route =
+                                                    globalData?.getRoute(withFormat.trip.routeId)
+                                                        ?: leaf.lineOrRoute.sortRoute,
+                                                leaf.stop,
+                                                leaf.direction,
+                                                withFormat.trip.headsign,
+                                                withFormat.format,
+                                                upcomingTripFormat.warningAlert,
+                                            ),
+                                        )
+                                    }
+                                }
                         }
                     }
                 }
