@@ -48,7 +48,7 @@ kotlin {
     }
 
     if (DefaultNativePlatform.getCurrentOperatingSystem().isMacOsX) {
-        listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
+        listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
             iosTarget.binaries.framework {
                 baseName = "Shared"
                 isStatic = true
@@ -196,7 +196,6 @@ run {
 tasks.register("bom") { dependsOn("bomCodegenAndroid", "bomCodegenIos") }
 
 if (DefaultNativePlatform.getCurrentOperatingSystem().isMacOsX) {
-    tasks.getByName("compileKotlinIosX64").dependsOn("bomCodegenIos")
     tasks.getByName("compileKotlinIosArm64").dependsOn("bomCodegenIos")
     tasks.getByName("compileKotlinIosSimulatorArm64").dependsOn("bomCodegenIos")
     tasks.findByName("compileIosMainKotlinMetadata")?.dependsOn("bomCodegenIos")
