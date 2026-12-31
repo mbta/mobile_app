@@ -11,6 +11,7 @@ import com.mbta.tid.mbta_app.android.loadKoinMocks
 import com.mbta.tid.mbta_app.android.testUtils.assertCanBeDisplayed
 import com.mbta.tid.mbta_app.android.testUtils.waitUntilExactlyOneExistsDefaultTimeout
 import com.mbta.tid.mbta_app.model.Alert
+import com.mbta.tid.mbta_app.model.AlertSummaryEntity
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.LocationType
@@ -429,6 +430,7 @@ class StopOverviewRoutesViewTest {
         val alert = Single.alert {
             header = "Parking alert"
             effect = Alert.Effect.ParkingClosure
+            summaries = listOf(AlertSummaryEntity(null, stop.id, null, null, "Parking summary"))
             informedEntity(
                 listOf(Alert.InformedEntity.Activity.ParkCar),
                 stop = stop.id,
@@ -476,6 +478,6 @@ class StopOverviewRoutesViewTest {
             ) {}
         }
 
-        composeTestRule.onNodeWithText("Parking alert").assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Parking summary").assertCanBeDisplayed()
     }
 }

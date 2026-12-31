@@ -463,6 +463,7 @@ final class StopOverviewViewTests: XCTestCase {
         let alert = try XCTUnwrap(builder?.clone().alert { alert in
             alert.header = "Parking alert"
             alert.effect = .parkingClosure
+            alert.summaries = [.init(summary: "Parking summary")]
             alert.informedEntity(
                 activities: [.parkCar],
                 directionId: nil,
@@ -502,7 +503,7 @@ final class StopOverviewViewTests: XCTestCase {
         )
 
         let sut = overviewView.withFixedSettings([.parkingAlerts: true])
-        XCTAssertNotNil(try sut.inspect().find(text: "Parking alert"))
+        XCTAssertNotNil(try sut.inspect().find(text: "Parking summary"))
     }
 
     @MainActor func testDepartureGroupingToggleVisibilityAndCallback() throws {

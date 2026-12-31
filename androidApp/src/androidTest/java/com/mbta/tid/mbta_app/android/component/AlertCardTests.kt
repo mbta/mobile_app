@@ -158,6 +158,52 @@ class AlertCardTests {
     }
 
     @Test
+    fun testParkingAlertCard() {
+        val alert =
+            ObjectCollectionBuilder.Single.alert {
+                header = "Alert header"
+                effect = Alert.Effect.ParkingClosure
+            }
+        var onViewDetailsClicked = false
+        composeTestRule.setContent {
+            AlertCard(
+                alert,
+                null,
+                AlertCardSpec.Parking,
+                routeAccents,
+                { onViewDetailsClicked = true },
+            )
+        }
+
+        composeTestRule.onNodeWithText("Parking Closure").assertCanBeDisplayed().performClick()
+        composeTestRule.onNodeWithText("Alert header").assertDoesNotExist()
+        assertTrue { onViewDetailsClicked }
+    }
+
+    @Test
+    fun testParkingAlertCardSummary() {
+        val alert =
+            ObjectCollectionBuilder.Single.alert {
+                header = "Alert header"
+                effect = Alert.Effect.ParkingIssue
+            }
+        composeTestRule.setContent {
+            AlertCard(
+                alert,
+                AlertSummaryEntity("**Parking issue** at **Alewife** through tomorrow"),
+                AlertCardSpec.Parking,
+                routeAccents,
+                {},
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText("Parking issue at Alewife through tomorrow")
+            .assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Alert header").assertDoesNotExist()
+    }
+
+    @Test
     fun testDelayAlertCard() {
         val alert =
             ObjectCollectionBuilder.Single.alert {

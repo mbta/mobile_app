@@ -40,6 +40,7 @@ internal constructor(
     val alertState: StopAlertState =
         when (this.effect) {
             Effect.ElevatorClosure -> StopAlertState.Elevator
+            in setOf(Effect.ParkingClosure, Effect.ParkingIssue) -> StopAlertState.Parking
             Effect.Shuttle -> StopAlertState.Shuttle
             in setOf(
                 Effect.Suspension,

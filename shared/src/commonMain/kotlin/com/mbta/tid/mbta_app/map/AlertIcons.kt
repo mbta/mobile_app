@@ -19,6 +19,7 @@ public object AlertIcons {
                         state !in
                             setOf(
                                 StopAlertState.Elevator,
+                                StopAlertState.Parking,
                                 StopAlertState.Normal,
                                 StopAlertState.AllClear,
                             )

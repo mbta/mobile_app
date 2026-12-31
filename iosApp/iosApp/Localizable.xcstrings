@@ -15977,53 +15977,6 @@
         }
       }
     },
-    "Parking closure (%1$@)" : {
-      "comment" : "Alert header for parking closure alerts, the interpolated value is the short name field of the parking facility, ex \"Parking closure (Garage)\"",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cierre de estacionamiento (%1$@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermeture du parking (%1$@)"
-          }
-        },
-        "ht" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fèmti Pakin (%1$@)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Interdição de estacionamento (%1$@)"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bãi đậu xe đóng cửa (%1$@)"
-          }
-        },
-        "zh-Hans-CN" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "停车场关闭 (%1$@)"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "停車場關閉（%1$@）"
-          }
-        }
-      }
-    },
     "Parking issue" : {
       "comment" : "Possible alert effect",
       "localizations" : {

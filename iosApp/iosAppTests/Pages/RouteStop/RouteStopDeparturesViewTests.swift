@@ -607,14 +607,18 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         )
     }
 
-    func testShowsParkingAlertOnlyOnce() throws {
+    @MainActor func testShowsParkingAlertOnlyOnce() async throws {
         let objects = ObjectCollectionBuilder()
         let now = EasternTimeInstant.now()
         let stop = objects.stop { _ in }
         let route = objects.route { _ in }
+        let pattern = objects.routePattern(route: route) { pattern in
+            pattern.typicality = .typical
+            pattern.representativeTrip { $0.stopIds = [stop.id] }
+        }
         let alert = objects.alert { alert in
             alert.effect = .parkingClosure
-            alert.header = "Parking unavailable at stop"
+            alert.summaries = [.init(summary: "Parking summary")]
             alert.informedEntity(
                 activities: [.parkCar],
                 directionId: nil,
@@ -625,21 +629,26 @@ final class RouteStopDeparturesViewTests: XCTestCase {
                 trip: nil
             )
         }
-        let trip = objects.upcomingTrip(prediction: objects.prediction { prediction in
-            prediction.trip = objects.trip { $0.headsign = "A" }
+        objects.prediction { prediction in
+            prediction.trip = objects.trip(routePattern: pattern)
+            prediction.stopId = stop.id
             prediction.departureTime = now.plus(seconds: 15)
-        })
+        }
+
+        let routeCardData = try await RouteCardData.companion.routeCardsForStopList(
+            stopIds: [stop.id],
+            globalData: GlobalResponse(objects: objects),
+            sortByDistanceFrom: nil,
+            schedules: ScheduleResponse(objects: objects),
+            predictions: PredictionsStreamDataResponse(objects: objects),
+            alerts: .init(alerts: [alert.id: alert]),
+            now: now,
+            context: .routeStop
+        )
+        let routeStopData = try XCTUnwrap(routeCardData?.first?.stopData.first)
+        let leaf = try XCTUnwrap(routeStopData.data.first { $0.direction.id == 0 })
 
         let navManager = NavigationManager()
-
-        let leaf = makeLeaf(
-            route: route,
-            stop: stop,
-            patterns: [],
-            upcomingTrips: [trip],
-            alerts: [alert],
-            objects: objects
-        )
 
         let sut = RouteStopDeparturesView(
             stopId: stop.id,
@@ -658,9 +667,8 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         ).environmentObject(ViewportProvider()).withFixedSettings([.parkingAlerts: true])
 
         XCTAssertNotNil(try sut.inspect().find(DepartureTile.self))
-        XCTAssertNotNil(try sut.inspect().find(AlertCard.self))
-        XCTAssertNil(try? sut.inspect().find(text: "Parking Closure"))
-        XCTAssertNotNil(try sut.inspect().find(text: XCTUnwrap(alert.header)))
+        XCTAssertEqual(try sut.inspect().findAll(AlertCard.self).count, 1)
+        XCTAssertNotNil(try sut.inspect().find(text: "Parking summary"))
         try sut.inspect().find(AlertCard.self).find(ViewType.Button.self).tap()
         XCTAssertEqual(
             navManager.navigationStack.last,

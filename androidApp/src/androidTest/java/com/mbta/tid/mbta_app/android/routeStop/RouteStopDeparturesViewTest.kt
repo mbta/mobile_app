@@ -821,8 +821,13 @@ class RouteStopDeparturesViewTest {
         settings[Settings.ParkingAlerts] = true
         builder.alert {
             effect = Alert.Effect.ParkingClosure
-            header = "Parking Alert Header"
-            informedEntity(listOf(Alert.InformedEntity.Activity.ParkCar), stop = stop.id)
+            summaries = listOf(AlertSummaryEntity("Parking summary"))
+            informedEntity(
+                listOf(
+                    Alert.InformedEntity.Activity.ParkCar,
+                ),
+                stop = stop.id,
+            )
         }
 
         val filterState = RouteStopFilter(routeId = route.id, directionId = 0)
@@ -860,8 +865,7 @@ class RouteStopDeparturesViewTest {
             )
         }
 
-        composeTestRule.onNodeWithText("Parking Closure").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Parking Alert Header").assertCanBeDisplayed()
+        composeTestRule.onAllNodesWithText("Parking summary").assertCountEquals(1)
     }
 
     @Test

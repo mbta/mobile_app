@@ -15,13 +15,11 @@ import com.mbta.tid.mbta_app.android.util.SettingsCache
 import com.mbta.tid.mbta_app.android.util.modifiers.loading
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
 import com.mbta.tid.mbta_app.model.LoadingPlaceholders
-import com.mbta.tid.mbta_app.model.RouteCardData
 import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
 import com.mbta.tid.mbta_app.model.RouteStopPageFilters
 import com.mbta.tid.mbta_app.model.Stop
 import com.mbta.tid.mbta_app.model.StopOverviewPageFilters
-import com.mbta.tid.mbta_app.model.response.GlobalResponse
 import com.mbta.tid.mbta_app.model.stopOverviewPage.PillCallbacks
 import com.mbta.tid.mbta_app.model.stopOverviewPage.PillFilter
 import com.mbta.tid.mbta_app.model.stopOverviewPage.TimeOrderedDepartures
@@ -65,11 +63,6 @@ fun StopOverviewView(
     fun updateRouteStopFilter(routeStopFilter: RouteStopFilter) {
         updatePageFilters(RouteStopPageFilters(stopId, routeStopFilter, tileFilter = null))
     }
-
-    fun getFilterPillRoutes(
-        routeCardData: List<RouteCardData>,
-        global: GlobalResponse,
-    ): List<PillFilter> = routeCardData.map { PillFilter.from(it.lineOrRoute, global) }
 
     if (stopOverviewData != null) {
 

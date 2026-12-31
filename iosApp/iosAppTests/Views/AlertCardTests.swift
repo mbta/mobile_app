@@ -310,6 +310,50 @@ final class AlertCardTests: XCTestCase {
         wait(for: [exp], timeout: 1)
     }
 
+    func testParkingAlertCard() throws {
+        let objects = ObjectCollectionBuilder()
+        let alert = objects.alert { alert in
+            alert.effect = .parkingClosure
+            alert.header = "Parking header"
+        }
+
+        let exp = XCTestExpectation(description: "Card pressed")
+        let sut = AlertCard(
+            alert: alert,
+            alertSummaryEntity: nil,
+            spec: .parking,
+            routeAccents: .init(),
+            onViewDetails: {
+                exp.fulfill()
+            }
+        )
+        XCTAssertNotNil(try sut.inspect().find(text: "Parking Closure"))
+        XCTAssertThrowsError(try sut.inspect().find(text: "Parking header"))
+        XCTAssertNotNil(try sut.inspect().find(imageName: "parking-icon"))
+        XCTAssertNotNil(try sut.inspect().find(imageName: "fa-chevron-right"))
+        try sut.inspect().find(ViewType.Button.self).tap()
+        wait(for: [exp], timeout: 1)
+    }
+
+    func testParkingAlertCardSummary() throws {
+        let objects = ObjectCollectionBuilder()
+        let alert = objects.alert { alert in
+            alert.effect = .parkingIssue
+            alert.header = "Parking header"
+        }
+
+        let sut = AlertCard(
+            alert: alert,
+            alertSummaryEntity: .init(summary: "**Parking issue** at **Alewife** through tomorrow"),
+            spec: .parking,
+            routeAccents: .init(),
+            onViewDetails: {}
+        )
+        XCTAssertNotNil(try sut.inspect().find(text: "Parking issue at Alewife through tomorrow"))
+        XCTAssertThrowsError(try sut.inspect().find(text: "Parking header"))
+        XCTAssertNotNil(try sut.inspect().find(imageName: "parking-icon"))
+    }
+
     func testDelayAlertCard() throws {
         let objects = ObjectCollectionBuilder()
         let alert = objects.alert { alert in

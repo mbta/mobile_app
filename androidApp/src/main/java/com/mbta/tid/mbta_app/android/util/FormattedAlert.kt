@@ -93,19 +93,6 @@ data class FormattedAlert(
                 } ?: alert.header ?: effect(resources),
         )
 
-    private fun parkingHeader(resources: Resources) =
-        AnnotatedString(
-            alert.informedEntity
-                .mapNotNull { alert.facilities?.get(it.facility) }
-                .filter { it.type == Facility.Type.ParkingArea }
-                .distinct()
-                .singleOrNull()
-                ?.shortName
-                ?.let { facilityName ->
-                    resources.getString(R.string.alert_parking_header, facilityName)
-                } ?: alert.header ?: effect(resources),
-        )
-
     private fun summary(): AnnotatedString? =
         alertSummaryEntity?.summary?.let { AnnotatedString.fromMarkdown(it) }
 
@@ -119,7 +106,7 @@ data class FormattedAlert(
             AlertCardSpec.Downstream ->
                 summary() ?: AnnotatedString.fromHtml(downstreamEffect(resources))
             AlertCardSpec.Elevator -> elevatorHeader(resources)
-            AlertCardSpec.Parking -> parkingHeader(resources)
+            AlertCardSpec.Parking -> summary() ?: AnnotatedString.fromHtml(effect(resources))
             AlertCardSpec.Delay -> delayHeader(now, resources)
             AlertCardSpec.Basic -> summary() ?: AnnotatedString.fromHtml(effect(resources))
             AlertCardSpec.Takeover -> {

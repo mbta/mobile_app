@@ -23,6 +23,7 @@ fun AlertIcon(
             ?: painterResource(
                 when (alertState) {
                     StopAlertState.Elevator -> R.drawable.accessibility_icon_alert
+                    StopAlertState.Parking -> R.drawable.parking_icon
                     StopAlertState.Issue -> R.drawable.alert_borderless_issue
                     StopAlertState.Shuttle -> R.drawable.alert_borderless_shuttle
                     StopAlertState.Suspension -> R.drawable.alert_borderless_suspension

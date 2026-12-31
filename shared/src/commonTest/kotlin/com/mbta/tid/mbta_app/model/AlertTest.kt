@@ -23,12 +23,14 @@ class AlertTest {
         val closureAlert = objects.alert { effect = Alert.Effect.StationClosure }
         val shuttleAlert = objects.alert { effect = Alert.Effect.Shuttle }
         val detourAlert = objects.alert { effect = Alert.Effect.Detour }
-        val issueAlert = objects.alert { effect = Alert.Effect.ParkingIssue }
+        val parkingClosureAlert = objects.alert { effect = Alert.Effect.ParkingClosure }
+        val parkingIssueAlert = objects.alert { effect = Alert.Effect.ParkingIssue }
 
         assertEquals(StopAlertState.Suspension, closureAlert.alertState)
         assertEquals(StopAlertState.Shuttle, shuttleAlert.alertState)
         assertEquals(StopAlertState.Issue, detourAlert.alertState)
-        assertEquals(StopAlertState.Issue, issueAlert.alertState)
+        assertEquals(StopAlertState.Parking, parkingClosureAlert.alertState)
+        assertEquals(StopAlertState.Parking, parkingIssueAlert.alertState)
     }
 
     @Test
