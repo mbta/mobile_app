@@ -83,6 +83,10 @@ public class MoreViewModel(
                             label = SharedString.StationAccessibilityInfo,
                             settings = Settings.StationAccessibility,
                         ),
+                        MoreItem.Toggle(
+                            label = SharedString.ParkingAlerts,
+                            settings = Settings.ParkingAlerts,
+                        ),
                     ),
             ),
             MoreSection(
@@ -101,10 +105,6 @@ public class MoreViewModel(
                         MoreItem.Toggle(
                             label = SharedString.TimeOrderedDepartures,
                             settings = Settings.TimeOrderedDepartures,
-                        ),
-                        MoreItem.Toggle(
-                            label = SharedString.ParkingAlerts,
-                            settings = Settings.ParkingAlerts,
                         ),
                         MoreItem.Toggle(
                             label = SharedString.InSeatTransfers,

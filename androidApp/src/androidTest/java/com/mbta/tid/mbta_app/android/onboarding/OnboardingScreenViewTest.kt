@@ -55,14 +55,12 @@ class OnboardingScreenViewTest {
 
     @Test
     fun testStationAccessibilityFlow() {
-        var savedSetting = false
+        val savedSettings = mutableMapOf<Settings, Boolean>()
         val settingsRepo =
             MockSettingsRepository(
-                settings = mapOf(Settings.StationAccessibility to false),
-                onSaveSettings = { settings ->
-                    assertTrue(settings.getValue(Settings.StationAccessibility))
-                    savedSetting = true
-                },
+                settings =
+                    mapOf(Settings.StationAccessibility to false, Settings.ParkingAlerts to false),
+                onSaveSettings = { savedSettings.putAll(it) },
             )
         var advanced = false
         composeTestRule.setContent {
@@ -74,23 +72,24 @@ class OnboardingScreenViewTest {
             )
         }
 
-        composeTestRule
-            .onNodeWithText("Set station accessibility info preference")
-            .assertCanBeDisplayed()
-        composeTestRule
-            .onNodeWithText(
-                " we can show you which stations are inaccessible or have elevator closures.",
-                substring = true,
-            )
-            .assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Optional alerts").assertCanBeDisplayed()
+        composeTestRule.onNodeWithText("Opt in to specific alert types.").assertCanBeDisplayed()
         composeTestRule.onNodeWithText("Continue").assertCanBeDisplayed()
         composeTestRule
             .onNode(hasText("Station Accessibility Info") and hasRole(Role.Switch))
+            .assertCanBeDisplayed()
+            .performClick()
+        composeTestRule
+            .onNode(hasText("Parking Info") and hasRole(Role.Switch))
+            .assertCanBeDisplayed()
             .performClick()
 
         composeTestRule.waitForIdle()
-        assertTrue(savedSetting)
-        composeTestRule.onNodeWithText("Continue").performClick()
+        assertEquals(
+            mapOf(Settings.StationAccessibility to true, Settings.ParkingAlerts to true),
+            savedSettings.toMap(),
+        )
+        composeTestRule.onNodeWithText("Continue").assertCanBeDisplayed().performClick()
         composeTestRule.waitForIdle()
 
         assertTrue(advanced)

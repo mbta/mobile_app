@@ -17,14 +17,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
@@ -56,8 +60,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -77,6 +83,7 @@ import com.mbta.tid.mbta_app.android.util.FormattedAlert
 import com.mbta.tid.mbta_app.android.util.SettingsCache
 import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.formattedServiceDay
+import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 import com.mbta.tid.mbta_app.model.Alert
 import com.mbta.tid.mbta_app.model.AlertSummaryEntity
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder.Single
@@ -192,6 +199,7 @@ fun OnboardingScreenView(
                 )
                 OnboardingContentColumn {
                     OnboardingPieces.SettingsToggle(
+                        modifier = Modifier.haloContainer(1.dp),
                         currentSetting = !localHideMapsSetting,
                         toggleSetting = { localHideMapsSetting = !localHideMapsSetting },
                         label = stringResource(R.string.setting_toggle_map_display),
@@ -239,14 +247,26 @@ fun OnboardingScreenView(
         }
         OnboardingScreen.StationAccessibility -> {
             OnboardingPieces.PageBox(painterResource(R.mipmap.onboarding_background_map)) {
-                OnboardingContentColumn {
+                val fillHeight = if (textScale < 1.5f) Modifier.fillMaxHeight() else Modifier
+                OnboardingContentColumn(fillHeight.verticalScroll(rememberScrollState())) {
                     if (textScale < 1.5f) {
-                        Row(horizontalArrangement = Arrangement.Center) {
-                            Image(
-                                painterResource(R.drawable.accessibility_icon_accessible),
-                                modifier = Modifier.size(192.dp).weight(1f),
-                                contentDescription = null,
-                            )
+                        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().height(220.dp),
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(-20.dp, Alignment.CenterHorizontally),
+                            ) {
+                                Image(
+                                    painterResource(R.drawable.accessibility_icon_accessible),
+                                    modifier = Modifier.size(160.dp).align(Alignment.Top),
+                                    contentDescription = null,
+                                )
+                                Image(
+                                    painterResource(R.drawable.parking_icon),
+                                    modifier = Modifier.size(160.dp).align(Alignment.Bottom),
+                                    contentDescription = null,
+                                )
+                            }
                         }
                     }
                     OnboardingPieces.PageDescription(
@@ -256,17 +276,42 @@ fun OnboardingScreenView(
                     )
 
                     val stationAccessibility = settingsCache.get(Settings.StationAccessibility)
-                    OnboardingPieces.SettingsToggle(
-                        currentSetting = stationAccessibility,
-                        toggleSetting = {
-                            settingsCache.set(Settings.StationAccessibility, !stationAccessibility)
-                        },
-                        label = stringResource(R.string.setting_station_accessibility),
-                    )
+                    val parkingAlerts = settingsCache.get(Settings.ParkingAlerts)
+                    Column(
+                        modifier =
+                            Modifier.haloContainer(1.dp).background(colorResource(R.color.halo)),
+                        verticalArrangement = Arrangement.spacedBy(1.dp),
+                    ) {
+                        OnboardingPieces.SettingsToggle(
+                            currentSetting = stationAccessibility,
+                            toggleSetting = {
+                                settingsCache.set(
+                                    Settings.StationAccessibility,
+                                    !stationAccessibility,
+                                )
+                            },
+                            label = stringResource(R.string.setting_station_accessibility),
+                        )
+                        OnboardingPieces.SettingsToggle(
+                            currentSetting = parkingAlerts,
+                            toggleSetting = {
+                                settingsCache.set(Settings.ParkingAlerts, !parkingAlerts)
+                            },
+                            label = stringResource(R.string.parking_alerts),
+                        )
+                    }
 
                     OnboardingPieces.KeyButton(
                         R.string.onboarding_continue,
                         onClick = { advance(OnboardingScreen.StationAccessibility) },
+                    )
+
+                    Text(
+                        AnnotatedString.fromHtml(
+                            stringResource(R.string.onboarding_station_accessibility_footer),
+                        ),
+                        color = colorResource(R.color.text),
+                        style = Typography.body,
                     )
                 }
             }
@@ -585,7 +630,7 @@ private fun OnboardingScreenViewNotificationsBetaPreview() {
 
 @Preview(name = "StationAccessibility")
 @Composable
-private fun OnboardingScreenViewStationAccessibiityPreview() {
+private fun OnboardingScreenViewStationAccessibilityPreview() {
     MyApplicationTheme {
         OnboardingScreenView(
             OnboardingScreen.StationAccessibility,

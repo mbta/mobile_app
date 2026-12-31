@@ -295,8 +295,9 @@
     <string name="onboarding_location_header">See transit near you</string>
     <string name="onboarding_map_display_body">When using TalkBack, we can hide maps to make the app easier to navigate.</string>
     <string name="onboarding_map_display_header">Set map display preference</string>
-    <string name="onboarding_station_accessibility_body">By opting in, we can show you which stations are inaccessible or have elevator closures.</string>
-    <string name="onboarding_station_accessibility_header">Set station accessibility info preference</string>
+    <string name="onboarding_station_accessibility_body">Opt in to specific alert types.</string>
+    <string name="onboarding_station_accessibility_footer">Required for push notifications about &lt;b&gt;Station Accessibility&lt;/b&gt; and &lt;b&gt;Parking&lt;/b&gt; at favorite stops.</string>
+    <string name="onboarding_station_accessibility_header">Optional alerts</string>
     <string name="only_direction_to">Only %1$s to</string>
     <string name="only_served_at_certain_times">Only served at certain times of day</string>
     <string name="open_for_more_arrivals">Open for more arrivals</string>
@@ -306,7 +307,7 @@
     <string name="outbound">Outbound</string>
     <string name="parade">Parade</string>
     <string name="parade_lowercase">parade</string>
-    <string name="parking_alerts">Parking Alerts</string>
+    <string name="parking_alerts">Parking Info</string>
     <string name="parking_closed">Parking closed</string>
     <string name="parking_closure">Parking Closure</string>
     <string name="parking_issue">Parking Issue</string>

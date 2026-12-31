@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import com.mbta.tid.mbta_app.android.R
 import com.mbta.tid.mbta_app.android.component.LabeledSwitch
 import com.mbta.tid.mbta_app.android.util.Typography
-import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 
 object OnboardingPieces {
     sealed class Context {
@@ -162,10 +161,15 @@ object OnboardingPieces {
     }
 
     @Composable
-    fun SettingsToggle(currentSetting: Boolean, toggleSetting: () -> Unit, label: String) {
+    fun SettingsToggle(
+        modifier: Modifier = Modifier,
+        currentSetting: Boolean,
+        toggleSetting: () -> Unit,
+        label: String,
+    ) {
         LabeledSwitch(
             modifier =
-                Modifier.haloContainer(1.dp)
+                modifier
                     .background(colorResource(R.color.fill3))
                     .padding(horizontal = 16.dp, vertical = 10.dp),
             label = {
@@ -202,7 +206,10 @@ fun BoxScope.PromoImage(@DrawableRes drawableId: Int) {
 }
 
 @Composable
-fun BoxScope.OnboardingContentColumn(content: @Composable ColumnScope.() -> Unit) {
+fun BoxScope.OnboardingContentColumn(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val configuration = LocalConfiguration.current
 
     val screenHeight = configuration.screenHeightDp
@@ -212,7 +219,8 @@ fun BoxScope.OnboardingContentColumn(content: @Composable ColumnScope.() -> Unit
             Modifier.align(Alignment.BottomCenter)
                 .padding(horizontal = 32.dp)
                 .padding(top = 16.dp, bottom = bottomPadding)
-                .navigationBarsPadding(),
+                .navigationBarsPadding()
+                .then(modifier),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         content = content,
     )
