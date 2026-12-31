@@ -54,7 +54,7 @@ public data class TimeOrderedDepartures(
 
     public data class NoDepartures(
         val lineOrRoute: LineOrRoute,
-        val displayRoute: Route?,
+        val route: Route?,
         val stop: Stop,
         val direction: Direction,
         val headsign: String?,
@@ -114,17 +114,17 @@ public data class TimeOrderedDepartures(
                 val upcomingTripFormats =
                     when (format) {
                         is LeafFormat.Single ->
-                            listOf(Triple(format.displayRoute, format.headsign, format.format))
+                            listOf(Triple(format.route, format.headsign, format.format))
 
                         is LeafFormat.Branched ->
                             format.branchRows.map { Triple(it.route, it.headsign, it.format) }
                     }.distinct()
 
-                upcomingTripFormats.forEach { (displayRoute, headsign, upcomingTripFormat) ->
+                upcomingTripFormats.forEach { (route, headsign, upcomingTripFormat) ->
                     val noDeparturesRecord =
                         NoDepartures(
                             leaf.lineOrRoute,
-                            displayRoute,
+                            route,
                             leaf.stop,
                             leaf.direction,
                             headsign,

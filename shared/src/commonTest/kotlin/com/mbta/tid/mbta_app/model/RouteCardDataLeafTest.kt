@@ -38,7 +38,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = null,
                 UpcomingFormat.Disruption(alert, "alert-large-red-suspension"),
             ),
@@ -88,7 +88,7 @@ class RouteCardDataLeafTest {
         for ((route, icon) in cases) {
             assertEquals(
                 LeafFormat.Single(
-                    displayRoute = null,
+                    route = null,
                     headsign = null,
                     UpcomingFormat.NoTrips(
                         UpcomingFormat.NoTripsFormat.ServiceEndedToday,
@@ -137,7 +137,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Disruption(alert, "alert-large-silver-suspension"),
             ),
@@ -191,7 +191,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Some(
                     trips =
@@ -247,7 +247,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Some(
                     listOf(
@@ -306,7 +306,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Some(
                     listOf(
@@ -363,7 +363,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Some(
                     listOf(
@@ -413,7 +413,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Some(
                     listOf(
@@ -454,7 +454,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = null,
                 UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.ServiceEndedToday),
             ),
@@ -487,7 +487,7 @@ class RouteCardDataLeafTest {
 
             assertEquals(
                 LeafFormat.Single(
-                    displayRoute = null,
+                    route = null,
                     headsign = null,
                     UpcomingFormat.NoTrips(
                         UpcomingFormat.NoTripsFormat.SubwayEarlyMorning(serviceStart),
@@ -528,7 +528,7 @@ class RouteCardDataLeafTest {
         }
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "headsign",
                 UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.PredictionsUnavailable),
             ),
@@ -656,7 +656,7 @@ class RouteCardDataLeafTest {
             }
             assertEquals(
                 LeafFormat.Single(
-                    displayRoute = null,
+                    route = null,
                     headsign = "headsign",
                     UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.PredictionsUnavailable),
                 ),
@@ -686,7 +686,7 @@ class RouteCardDataLeafTest {
         val route = objects.route { type = anyEnumValue() }
         val pattern = objects.routePattern(route)
         assertEquals(
-            LeafFormat.Single(displayRoute = null, headsign = null, UpcomingFormat.Loading),
+            LeafFormat.Single(route = null, headsign = null, UpcomingFormat.Loading),
             RouteCardData.Leaf(
                     LineOrRoute.Route(route),
                     objects.stop(),
@@ -728,7 +728,7 @@ class RouteCardDataLeafTest {
         val upcomingTrip2 = objects.upcomingTrip(prediction2)
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Some(
                     listOf(
@@ -785,7 +785,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Some(
                     listOf(
@@ -817,7 +817,7 @@ class RouteCardDataLeafTest {
         )
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Some(
                     listOf(
@@ -864,7 +864,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = null,
                 UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.NoSchedulesToday),
             ),
@@ -1124,7 +1124,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "Alewife",
                 UpcomingFormat.Some(
                     listOf(
@@ -1499,7 +1499,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "Alewife",
                 UpcomingFormat.Some(
                     listOf(
@@ -1577,7 +1577,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Some(
                     listOf(
@@ -1673,7 +1673,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "",
                 UpcomingFormat.Some(
                     listOf(
@@ -2083,7 +2083,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "South Station",
                 UpcomingFormat.Some(
                     listOf(
@@ -2175,7 +2175,7 @@ class RouteCardDataLeafTest {
 
         assertEquals(
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = "Arlington Center",
                 UpcomingFormat.Some(
                     listOf(
@@ -2578,7 +2578,7 @@ class RouteCardDataLeafTest {
 
             assertEquals(
                 LeafFormat.Single(
-                    displayRoute = null,
+                    route = null,
                     headsign = null,
                     serviceEnded,
                     // The route stop page also shows a service ended tile for each branch
@@ -2728,7 +2728,7 @@ class RouteCardDataLeafTest {
 
             assertEquals(
                 LeafFormat.Single(
-                    displayRoute = null,
+                    route = null,
                     headsign = null,
                     UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.PredictionsUnavailable),
                     // The route stop page also shows a service ended tile for the D and E branches,
@@ -3105,7 +3105,7 @@ class RouteCardDataLeafTest {
 
             assertEquals(
                 LeafFormat.Single(
-                    displayRoute = null,
+                    route = null,
                     headsign = null,
                     UpcomingFormat.Disruption(alert, MapStopRoute.matching(GreenLine.b)),
                 ),
@@ -3202,7 +3202,7 @@ class RouteCardDataLeafTest {
 
             assertEquals(
                 LeafFormat.Single(
-                    displayRoute = null,
+                    route = null,
                     headsign = null,
                     UpcomingFormat.Disruption(alert, MapStopRoute.matching(route)),
                 ),

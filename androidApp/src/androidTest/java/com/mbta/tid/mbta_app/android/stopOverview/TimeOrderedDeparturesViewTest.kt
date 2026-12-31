@@ -44,7 +44,7 @@ import org.junit.Test
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalTestApi::class)
-class StopOverviewTimeOrderedViewTest {
+class TimeOrderedDeparturesViewTest {
     val builder = ObjectCollectionBuilder()
     val now = EasternTimeInstant.now()
     val route = builder.route {
@@ -254,30 +254,62 @@ class StopOverviewTimeOrderedViewTest {
 
     @Test
     fun testPredictionsUnavailableWithOtherDepartures() {
-        val trip = builder.trip { routeId = route.id.idText }
-        val schedule = builder.schedule {
-            this.trip = trip
+        val objects = ObjectCollectionBuilder()
+        val route = objects.route {
+            id = "red"
+            longName = "Red"
+            type = RouteType.HEAVY_RAIL
+        }
+
+        val trip0 = objects.trip {
+            routeId = route.id.idText
+            headsign = "Alewife"
+        }
+        val prediction0 = objects.prediction {
+            this.trip = trip0
             stopId = stop.id
-            arrivalTime = now.plus(5.minutes)
+            departureTime = now.plus(3.minutes)
+        }
+
+        val trip1 = objects.trip {
+            routeId = route.id.idText
+        }
+        val schedule1 = objects.schedule {
+            this.trip = trip1
+            stopId = stop.id
+            departureTime = now.plus(5.minutes)
         }
 
         val routeCards =
             listOf(
                 RouteCardData(
-                    lineOrRoute,
+                    LineOrRoute.Route(route),
                     listOf(
                         RouteCardData.RouteStopData(
                             route,
                             stop,
                             listOf(
-                                leafWithDepartures,
                                 RouteCardData.Leaf(
-                                    lineOrRoute,
+                                    LineOrRoute.Route(route),
+                                    stop,
+                                    Direction(0, route),
+                                    emptyList(),
+                                    setOf(stop.id),
+                                    listOf(UpcomingTrip(trip0, prediction = prediction0)),
+                                    alertsHere = emptyList(),
+                                    allDataLoaded = true,
+                                    hasSchedulesToday = true,
+                                    subwayServiceStartTime = null,
+                                    alertsDownstream = emptyList(),
+                                    context = RouteCardData.Context.StopOverview,
+                                ),
+                                RouteCardData.Leaf(
+                                    LineOrRoute.Route(route),
                                     stop,
                                     Direction(1, route),
                                     emptyList(),
                                     setOf(stop.id),
-                                    listOf(UpcomingTrip(trip, schedule = schedule)),
+                                    listOf(UpcomingTrip(trip1, schedule = schedule1)),
                                     alertsHere = emptyList(),
                                     allDataLoaded = true,
                                     hasSchedulesToday = true,
@@ -310,7 +342,7 @@ class StopOverviewTimeOrderedViewTest {
                 ),
             )
         setContent(vm)
-        composeTestRule.waitUntilExactlyOneExistsDefaultTimeout(hasText("Watertown Yard"))
+        composeTestRule.waitUntilExactlyOneExistsDefaultTimeout(hasText("Alewife"))
         composeTestRule.onNodeWithText("3 min").assertExists()
         composeTestRule.onNodeWithText("No upcoming departures").assertDoesNotExist()
         composeTestRule.onNodeWithText("Predictions not available").assertExists()

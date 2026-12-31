@@ -40,7 +40,7 @@ class LeafFormatTest {
             )
         val format =
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 "Overridden Headsign",
                 UpcomingFormat.Some(listOf(trip1, trip2, trip3), null),
             )
@@ -157,7 +157,7 @@ class LeafFormatTest {
     fun `Single tileData empty if no trips`() {
         val format =
             LeafFormat.Single(
-                displayRoute = null,
+                route = null,
                 headsign = null,
                 UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.NoSchedulesToday),
             )
@@ -186,7 +186,7 @@ class LeafFormatTest {
             )) {
             val format =
                 LeafFormat.Single(
-                    displayRoute = null,
+                    route = null,
                     headsign = null,
                     UpcomingFormat.NoTrips(noTrips),
                 )
@@ -222,7 +222,7 @@ class LeafFormatTest {
                 lastTrip,
             )
         val format =
-            LeafFormat.Single(displayRoute = null, headsign = null, UpcomingFormat.Some(trip, null))
+            LeafFormat.Single(route = null, headsign = null, UpcomingFormat.Some(trip, null))
         assertNull(format.noPredictionsStatus())
     }
 

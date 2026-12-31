@@ -39,7 +39,7 @@ public sealed class LeafFormat {
          * [RouteCardData.Leaf] comes from a grouped line, and therefore always worth showing if
          * set.
          */
-        val displayRoute: Route?,
+        val route: Route?,
         /** The headsign to show next to [format]. Overrides [Direction.destination] if set. */
         val headsign: String?,
         val format: UpcomingFormat,
@@ -54,7 +54,7 @@ public sealed class LeafFormat {
             return if (format is UpcomingFormat.Some) {
                 format.trips.map { trip ->
                     TileData(
-                        route = displayRoute,
+                        route = route,
                         headsign = headsign.takeUnless { it == directionDestination },
                         UpcomingFormat.Some(trip, format.warningAlert),
                         trip.trip,

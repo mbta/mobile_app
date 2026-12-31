@@ -315,9 +315,9 @@ class TimeOrderedDeparturesTest {
         assertEquals(objects.getRoute("Green-B"), result.departures.single().route)
         assertEquals(
             objects.getRoute("Green-C"),
-            result.predictionsUnavailable.single().displayRoute,
+            result.predictionsUnavailable.single().route,
         )
-        assertEquals(objects.getRoute("Green-D"), result.noDepartures.single().displayRoute)
+        assertEquals(objects.getRoute("Green-D"), result.noDepartures.single().route)
     }
 
     @Test

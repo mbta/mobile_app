@@ -202,7 +202,7 @@ fun MissingDeparturesSection(
                 modifier,
                 pillDecoration =
                     PillDecoration.OnRow(
-                        noDepartures.displayRoute?.let { LineOrRoute.Route(it) }
+                        noDepartures.route?.let { LineOrRoute.Route(it) }
                             ?: noDepartures.lineOrRoute,
                         isFavorite = isFavorite,
                     ),

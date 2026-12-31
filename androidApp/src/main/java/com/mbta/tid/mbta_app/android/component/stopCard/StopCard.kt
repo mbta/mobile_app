@@ -139,7 +139,7 @@ fun Departures(
                                 formatted.format,
                                 pillDecoration =
                                     PillDecoration.OnRow(
-                                        formatted.displayRoute?.let { LineOrRoute.Route(it) }
+                                        formatted.route?.let { LineOrRoute.Route(it) }
                                             ?: leaf.lineOrRoute,
                                     ),
                             )

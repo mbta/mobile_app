@@ -341,7 +341,7 @@ private fun FavoriteDepartures(
                                             direction,
                                             modifier = Modifier.weight(1f),
                                             pillDecoration =
-                                                formatted.displayRoute?.let {
+                                                formatted.route?.let {
                                                     PillDecoration.OnRow(LineOrRoute.Route(it))
                                                 },
                                         )

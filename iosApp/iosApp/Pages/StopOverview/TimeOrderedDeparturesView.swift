@@ -55,42 +55,28 @@ struct TimeOrderedDeparturesView: View {
                 .padding(.bottom, 14)
             }
 
-            if !data.noDepartures.isEmpty {
-                Text("No upcoming departures")
-                    .font(Typography.headlineBold)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            if !data.predictionsUnavailable.isEmpty || !data.noDepartures.isEmpty {
+                VStack(spacing: 0) {
+                    if !data.predictionsUnavailable.isEmpty {
+                        missingDeparturesSection(
+                            header: NSLocalizedString("Predictions not available",
+                                                      comment: "Header on a section of routes with service but missing predictions"),
+                            noDepartureRows: data.predictionsUnavailable
+                        )
+                    }
+
+                    if !data.noDepartures.isEmpty {
+                        missingDeparturesSection(
+                            header: NSLocalizedString("No upcoming departures",
+                                                      comment: "Header on a section of routes without service today"),
+                            noDepartureRows: data.noDepartures
+                        )
+                    }
+                }.background(Color.fill3)
+                    .withRoundedBorder(width: 2)
+                    .padding(.top, 2)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 14)
-                ForEach(data.noDepartures, id: \.id) { item in
-                    let filters = RouteStopPageFilters(
-                        stopId: item.stop.id,
-                        routeStopFilter: .init(routeId: item.lineOrRoute.id, directionId: item.direction.id),
-                        tileFilter: nil
-                    )
-                    switch onEnum(of: item.format) {
-                    case let .single(single):
-                        row(
-                            headsign: single.headsign ?? item.direction.destination ?? "",
-                            predictions: single.format,
-                            lineOrRoute: single.route.map {
-                                LineOrRoute.Route(route: $0)
-                            } ?? item.lineOrRoute,
-                            filters: filters
-                        )
-                    case let .branched(branched):
-                        ForEach(branched.branchRows) { branch in
-                            row(
-                                headsign: branch.headsign,
-                                predictions: branch.format,
-                                lineOrRoute: branch.route.map {
-                                    LineOrRoute.Route(route: $0)
-                                } ?? item.lineOrRoute,
-                                filters: filters,
-                                warningAlertIconName: branched.warningAlert?.iconName
-                            )
-                        }
-                    }
-                }
             }
         }
         .onReceive(inspection.notice) { inspection.visit(self, $0) }
@@ -131,22 +117,39 @@ struct TimeOrderedDeparturesView: View {
         ))
     }
 
-    private func row(
-        headsign: String,
-        predictions: UpcomingFormat,
-        lineOrRoute: LineOrRoute,
-        filters: RouteStopPageFilters,
-        warningAlertIconName: String? = nil
-    ) -> some View {
-        navigationLink(
-            headsign: headsign,
-            predictions: predictions,
-            lineOrRoute: lineOrRoute,
-            filters: filters,
-            warningAlertIconName: warningAlertIconName
-        )
-        .padding(.bottom, 14)
-        .accessibilityHint(Text("Open for more arrivals"))
+    @ViewBuilder
+    private func missingDeparturesSection(header: String,
+                                          noDepartureRows: [TimeOrderedDepartures.NoDepartures]) -> some View {
+        Text(header)
+            .font(Typography.subheadlineSemibold)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Color.fill2)
+        ForEach(Array(noDepartureRows.enumerated()), id: \.element.id) { index, noDepartureRow in
+            let filters = RouteStopPageFilters(
+                stopId: noDepartureRow.stop.id,
+                routeStopFilter: .init(
+                    routeId: noDepartureRow.lineOrRoute.id,
+                    directionId: noDepartureRow.direction.id
+                ),
+                tileFilter: nil
+            )
+            navigationLink(
+                headsign: noDepartureRow.headsign ?? noDepartureRow.direction.destination ?? "",
+                predictions: noDepartureRow.format,
+                lineOrRoute: noDepartureRow.route.map {
+                    LineOrRoute.Route(route: $0)
+                } ?? noDepartureRow.lineOrRoute,
+                filters: filters,
+            )
+            .padding(.vertical, 10)
+            .accessibilityHint(Text("Open for more arrivals"))
+
+            if index < data.departures.count - 1 {
+                HaloSeparator()
+            }
+        }
     }
 
     private func navigationLink(
