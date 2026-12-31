@@ -62,7 +62,7 @@ extension SharedString {
         case .notificationPresetWindows:
             "Notification preset windows" // dev only, no i18n
         case .parkingAlerts: NSLocalizedString(
-                "Parking Alerts",
+                "Parking Info",
                 comment: "A setting on the More page to toggle displaying parking alerts"
             )
         case .privacyPolicy:

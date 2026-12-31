@@ -38,11 +38,19 @@ final class OnboardingScreenViewTests: XCTestCase {
     }
 
     @MainActor func testStationAccessibilityFlow() throws {
-        let saveSettingsExp = expectation(description: "saves station accessibility setting")
-        let settingsRepo = MockSettingsRepository(settings: [.stationAccessibility: false], onSaveSettings: {
-            XCTAssertEqual($0, [.stationAccessibility: true])
-            saveSettingsExp.fulfill()
-        })
+        let saveAccessibilityExp = expectation(description: "saves station accessibility setting")
+        let saveParkingExp = expectation(description: "saves parking alerts setting")
+        let settingsRepo = MockSettingsRepository(
+            settings: [.stationAccessibility: false, .parkingAlerts: false],
+            onSaveSettings: {
+                if $0 == [.stationAccessibility: true] {
+                    saveAccessibilityExp.fulfill()
+                } else {
+                    XCTAssertEqual($0, [.parkingAlerts: true])
+                    saveParkingExp.fulfill()
+                }
+            }
+        )
         let advanceExp = expectation(description: "calls advance()")
         let sut = OnboardingScreenView(
             screen: .stationAccessibility,
@@ -52,13 +60,12 @@ final class OnboardingScreenViewTests: XCTestCase {
         ViewHosting.host(view: sut.environmentObject(SettingsCache(settingsRepo: settingsRepo)))
         defer { ViewHosting.expel() }
 
-        XCTAssertNotNil(try sut.inspect().find(where: { view in
-            try view.text().string()
-                .contains("we can show you which stations are inaccessible or have elevator closures.")
-        }))
+        XCTAssertNotNil(try sut.inspect().find(text: "Optional alerts"))
+        XCTAssertNotNil(try sut.inspect().find(text: "Opt in to specific alert types."))
         XCTAssertNotNil(try sut.inspect().find(button: "Continue"))
-        try sut.inspect().find(ViewType.Toggle.self).tap()
-        wait(for: [saveSettingsExp], timeout: 1)
+        try sut.inspect().find(ViewType.Toggle.self, containing: "Station Accessibility Info").tap()
+        try sut.inspect().find(ViewType.Toggle.self, containing: "Parking Info").tap()
+        wait(for: [saveAccessibilityExp, saveParkingExp], timeout: 1)
         try sut.inspect().find(button: "Continue").tap()
         wait(for: [advanceExp], timeout: 1)
     }

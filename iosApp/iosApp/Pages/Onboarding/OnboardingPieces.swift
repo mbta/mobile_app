@@ -224,11 +224,6 @@ enum OnboardingPieces {
                 .padding(.horizontal, 16)
                 .frame(minHeight: 44)
                 .background(Color.fill3)
-                .clipShape(.rect(cornerRadius: 8.0))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8.0)
-                        .stroke(Color.halo, lineWidth: 1.0)
-                )
                 .enableInjection()
         }
     }

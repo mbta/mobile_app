@@ -132,6 +132,7 @@ struct OnboardingScreenView: View {
                         toggleSetting: { localHideMaps = !localHideMaps },
                         label: Text("Map Display")
                     )
+                    .withRoundedBorder()
                     OnboardingPieces.KeyButton(
                         text: Text("Continue"),
                         action: {
@@ -178,38 +179,77 @@ struct OnboardingScreenView: View {
 
             case .stationAccessibility:
                 OnboardingPieces.PageColumn(content: {
-                    Spacer()
-                    if typeSize < .xxxLarge {
-                        HStack {
-                            Image(.accessibilityIconAccessible)
-                                .resizable()
-                                .frame(width: 196, height: 196)
-                                .accessibilityHidden(true)
-                        }.frame(maxWidth: .infinity, alignment: .center)
+                    GeometryReader { proxy in
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 16) {
+                                Spacer()
+                                if typeSize < .xxxLarge {
+                                    HStack(spacing: -20) {
+                                        Image(.accessibilityIconAccessible)
+                                            .resizable()
+                                            .frame(width: 160, height: 160)
+                                            .frame(maxHeight: .infinity, alignment: .top)
+                                        Image(.parkingIcon)
+                                            .resizable()
+                                            .frame(width: 160, height: 160)
+                                            .frame(maxHeight: .infinity, alignment: .bottom)
+                                    }
+                                    .frame(height: 220)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .accessibilityHidden(true)
+                                    Spacer()
+                                }
+                                OnboardingPieces.PageDescription(
+                                    headerText: Text(
+                                        "Optional alerts",
+                                        comment: "Header on the onboarding screen for opting in to optional alert types"
+                                    ),
+                                    bodyText: Text(
+                                        "Opt in to specific alert types.",
+                                        comment: "Body text on the onboarding screen for opting in to optional alerts"
+                                    ),
+                                    focusBinding: $focusHeader,
+                                    focusValue: .stationAccessibility,
+                                    context: .onboarding
+                                )
+                                .padding(.bottom, 8)
+                                VStack(spacing: 1) {
+                                    OnboardingPieces.SettingsToggle(
+                                        getSetting: { settingsCache.get(.stationAccessibility) },
+                                        toggleSetting: { settingsCache.set(
+                                            .stationAccessibility,
+                                            !settingsCache.get(.stationAccessibility)
+                                        ) },
+                                        label: Text("Station Accessibility Info")
+                                    )
+                                    OnboardingPieces.SettingsToggle(
+                                        getSetting: { settingsCache.get(.parkingAlerts) },
+                                        toggleSetting: { settingsCache.set(
+                                            .parkingAlerts,
+                                            !settingsCache.get(.parkingAlerts)
+                                        ) },
+                                        label: Text("Parking Info")
+                                    )
+                                }
+                                .background(Color.halo)
+                                .withRoundedBorder()
+                                .padding(.horizontal, 1)
+                                OnboardingPieces.KeyButton(text: Text(
+                                    "Continue",
+                                    comment: "Button to advance to next scren in onboarding flow"
+                                ), action: { advance() })
+                                Text(
+                                    """
+                                    Required for push notifications about **Station Accessibility** and **Parking** \
+                                    at favorite stops.
+                                    """,
+                                    comment: "Footer on the onboarding screen for opting in to optional alert types"
+                                )
+                                .font(Typography.body)
+                            }
+                            .frame(minHeight: proxy.size.height)
+                        }
                     }
-                    OnboardingPieces.PageDescription(
-                        headerText: Text("Set station accessibility info preference"),
-                        bodyText: Text(
-                            "By opting in, we can show you which stations are inaccessible or have elevator closures."
-                        ),
-                        focusBinding: $focusHeader,
-                        focusValue: .stationAccessibility,
-                        context: .onboarding
-                    )
-                    .padding(.bottom, 8)
-                    OnboardingPieces.SettingsToggle(
-                        getSetting: { settingsCache.get(.stationAccessibility) },
-                        toggleSetting: { settingsCache.set(
-                            .stationAccessibility,
-                            !settingsCache.get(.stationAccessibility)
-                        ) },
-                        label: Text("Station Accessibility Info")
-                    )
-                    OnboardingPieces.KeyButton(text: Text(
-                        "Continue",
-                        comment: "Button to advance to next scren in onboarding flow"
-                    ), action: { advance() })
-
                 }, background: {
                     OnboardingPieces.BackgroundImage(.onboardingBackgroundMap)
                 })
