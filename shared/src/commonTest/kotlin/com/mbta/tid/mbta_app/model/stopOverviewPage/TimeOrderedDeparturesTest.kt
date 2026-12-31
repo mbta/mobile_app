@@ -1,8 +1,9 @@
 package com.mbta.tid.mbta_app.model.stopOverviewPage
 
 import com.mbta.tid.mbta_app.model.Alert
+import com.mbta.tid.mbta_app.model.Alert.InformedEntity.Activity
 import com.mbta.tid.mbta_app.model.Direction
-import com.mbta.tid.mbta_app.model.LeafFormat
+import com.mbta.tid.mbta_app.model.Line
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.ObjectCollectionBuilder
 import com.mbta.tid.mbta_app.model.Route
@@ -16,6 +17,7 @@ import com.mbta.tid.mbta_app.model.UpcomingFormat
 import com.mbta.tid.mbta_app.model.UpcomingTrip
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
+import com.mbta.tid.mbta_app.utils.TestData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -28,6 +30,11 @@ class TimeOrderedDeparturesTest {
     private val stop = objects.stop()
     private val red = objects.route {
         id = "Red"
+        type = RouteType.HEAVY_RAIL
+    }
+
+    private val orange = objects.route {
+        id = "Orange"
         type = RouteType.HEAVY_RAIL
     }
     private val bus = objects.route {
@@ -187,21 +194,130 @@ class TimeOrderedDeparturesTest {
             build(
                 listOf(
                     card(red, leaf(red, 0, listOf(predicted(red, 2)))),
+                    card(orange, leaf(orange, 0, listOf(scheduled(orange, 2)))),
                     card(bus, leaf(bus, 0, emptyList())),
                 ),
             )
 
         assertEquals(1, result.departures.size)
+
+        val predictionsUnavailable = result.predictionsUnavailable.single()
+        assertEquals(LineOrRoute.Route(orange), predictionsUnavailable.lineOrRoute)
+        assertEquals(
+            UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.PredictionsUnavailable),
+            predictionsUnavailable.format,
+        )
+
         val noDepartures = result.noDepartures.single()
         assertEquals(LineOrRoute.Route(bus), noDepartures.lineOrRoute)
         assertEquals(
-            LeafFormat.Single(
-                null,
-                null,
-                UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.ServiceEndedToday),
-            ),
+            UpcomingFormat.NoTrips(UpcomingFormat.NoTripsFormat.ServiceEndedToday),
             noDepartures.format,
         )
+    }
+
+    @Test
+    fun `branched route split between departures and unavailable and no service`() {
+        val objects = TestData.clone()
+        val lineOrRoute =
+            LineOrRoute.Line(
+                objects.getLine("line-Green"),
+                routes =
+                    setOf(
+                        objects.getRoute("Green-B"),
+                        objects.getRoute("Green-C"),
+                        objects.getRoute("Green-D"),
+                    ),
+            )
+        val patterns =
+            objects.routePatterns.values.filter { it.routeId.idText.startsWith("Green-") }
+        val stop = objects.getStop("place-pktrm")
+        val result =
+            TimeOrderedDepartures.build(
+                listOf(
+                    RouteCardData(
+                        lineOrRoute,
+                        listOf(
+                            RouteCardData.RouteStopData(
+                                lineOrRoute,
+                                stop,
+                                listOf(
+                                    RouteCardData.Leaf(
+                                        lineOrRoute = lineOrRoute,
+                                        stop = stop,
+                                        direction = Direction(0, lineOrRoute.sortRoute),
+                                        routePatterns = patterns.filter { it.directionId == 0 },
+                                        stopIds = setOf(stop.id),
+                                        upcomingTrips =
+                                            listOf(
+                                                UpcomingTrip(
+                                                    trip =
+                                                        objects.getTrip("canonical-Green-B-C1-0"),
+                                                    prediction =
+                                                        objects.prediction {
+                                                            trip =
+                                                                objects.getTrip(
+                                                                    "canonical-Green-B-C1-0",
+                                                                )
+                                                            stopId = "place-pktrm"
+                                                            directionId = 0
+                                                            departureTime = now.plus(2.minutes)
+                                                        },
+                                                ),
+                                                UpcomingTrip(
+                                                    trip =
+                                                        objects.getTrip("canonical-Green-C-C1-0"),
+                                                    schedule =
+                                                        objects.schedule {
+                                                            trip =
+                                                                objects.getTrip(
+                                                                    "canonical-Green-C-C1-0",
+                                                                )
+                                                            stopId = "place-pktrm"
+                                                            departureTime = now.plus(5.minutes)
+                                                        },
+                                                ),
+                                            ),
+                                        alertsHere =
+                                            listOf(
+                                                objects.alert {
+                                                    effect = Alert.Effect.Suspension
+                                                    informedEntity(
+                                                        activities =
+                                                            listOf(
+                                                                Activity.Board,
+                                                                Activity.Exit,
+                                                                Activity.Ride,
+                                                            ),
+                                                        0,
+                                                        route = "Green-D",
+                                                    )
+                                                },
+                                            ),
+                                        allDataLoaded = true,
+                                        hasSchedulesToday = true,
+                                        subwayServiceStartTime = null,
+                                        alertsDownstream = emptyList(),
+                                        context = RouteCardData.Context.StopOverview,
+                                    ),
+                                ),
+                            ),
+                        ),
+                        now,
+                    ),
+                ),
+                emptySet(),
+                emptySet(),
+                GlobalResponse(objects),
+                now,
+            )
+
+        assertEquals(objects.getRoute("Green-B"), result.departures.single().route)
+        assertEquals(
+            objects.getRoute("Green-C"),
+            result.predictionsUnavailable.single().displayRoute,
+        )
+        assertEquals(objects.getRoute("Green-D"), result.noDepartures.single().displayRoute)
     }
 
     @Test
@@ -216,8 +332,8 @@ class TimeOrderedDeparturesTest {
             )
 
         assertEquals(listOf(bus.id), result.departures.map { it.route.id })
-        val format = result.noDepartures.single().format as LeafFormat.Single
-        assertTrue(format.format is UpcomingFormat.Disruption)
+        val format = result.noDepartures.single().format
+        assertTrue(format is UpcomingFormat.Disruption)
     }
 
     @Test

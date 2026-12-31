@@ -115,6 +115,7 @@ public data class TimeOrderedDepartures(
                     when (format) {
                         is LeafFormat.Single ->
                             listOf(Triple(format.displayRoute, format.headsign, format.format))
+
                         is LeafFormat.Branched ->
                             format.branchRows.map { Triple(it.route, it.headsign, it.format) }
                     }.distinct()
@@ -133,6 +134,7 @@ public data class TimeOrderedDepartures(
                         is UpcomingFormat.Disruption -> {
                             noDepartures.add(noDeparturesRecord)
                         }
+
                         is UpcomingFormat.NoTrips -> {
                             if (
                                 upcomingTripFormat.noTripsFormat
@@ -143,20 +145,21 @@ public data class TimeOrderedDepartures(
                                 noDepartures.add(noDeparturesRecord)
                             }
                         }
+
                         else -> {}
                     }
                 }
 
                 if (!format.isAllServiceDisrupted) {
-                    leaf.upcomingTrips
-                        .withFormat(
-                            now,
-                            leaf.lineOrRoute.sortRoute,
-                            leaf.context.toTripInstantDisplayContext(),
-                        )
-                        .forEach { withFormat ->
-                            withFormat.format?.let {
-                                departures.add(
+                    val leafDepartures =
+                        leaf.upcomingTrips
+                            .withFormat(
+                                now,
+                                leaf.lineOrRoute.sortRoute,
+                                leaf.context.toTripInstantDisplayContext(),
+                            )
+                            .mapNotNull { withFormat ->
+                                withFormat.format?.let {
                                     Departure(
                                         leaf.lineOrRoute,
                                         route =
@@ -167,24 +170,16 @@ public data class TimeOrderedDepartures(
                                         withFormat.trip.headsign,
                                         withFormat.format,
                                         format.warningAlert,
-                                    ),
-                                )
+                                    )
+                                }
                             }
-                        }
-                    continue
-                }
-
-                val firstDepartureIndex = departures.size
-                val lastIndex =
-                    (firstDepartureIndex until departures.size).maxWithOrNull(
-                        compareBy { departures[it].formatted.trip.time },
-                    )
-                if (lastIndex != null) {
-                    val last = departures[lastIndex]
+                    val last = leafDepartures.maxWithOrNull(compareBy { it.formatted.trip.time })
                     val hasLaterTrips =
-                        leaf.hasLaterTripsWithoutPredictions(last.formatted.trip.time)
-                    departures[lastIndex] =
-                        last.copy(showLaterPredictionsUnavailable = hasLaterTrips)
+                        last?.let { leaf.hasLaterTripsWithoutPredictions(it.formatted.trip.time) }
+                            ?: false
+                    leafDepartures.mapTo(departures) {
+                        it.copy(showLaterPredictionsUnavailable = hasLaterTrips && it == last)
+                    }
                 }
             }
 
