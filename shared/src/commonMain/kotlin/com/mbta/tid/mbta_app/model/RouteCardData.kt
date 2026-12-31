@@ -395,7 +395,7 @@ public data class RouteCardData(
                         }
             ) {
                 return LeafFormat.Single(
-                    route = null,
+                    displayRoute = null,
                     null,
                     UpcomingFormat.Disruption(
                         disruptedHeadsigns.first().value.majorAlert!!,

@@ -54,11 +54,12 @@ public data class TimeOrderedDepartures(
 
     public data class NoDepartures(
         val lineOrRoute: LineOrRoute,
-        val headsign: String,
+        val displayRoute: Route?,
         val stop: Stop,
         val direction: Direction,
+        val headsign: String?,
         /** Either a [UpcomingFormat.NoTrips] or [UpcomingFormat.Disruption] explaining why. */
-        val format: LeafFormat,
+        val format: UpcomingFormat,
     ) {
         val id: String = "${stop.id}-${lineOrRoute.id}-${direction.id}-${Uuid.random()}"
     }
@@ -110,92 +111,70 @@ public data class TimeOrderedDepartures(
 
             for (leaf in leaves) {
                 val format = leaf.format(now, globalData)
-
-                if (format.isAllServiceDisrupted) {
-                    noDepartures.add(
-                        NoDepartures(
-                            leaf.lineOrRoute,
-                            leaf.stop,
-                            leaf.direction,
-                            format,
-                        ),
-                    )
-                    continue
-                }
-
                 val upcomingTripFormats =
                     when (format) {
-                        is LeafFormat.Single -> listOf(format.format)
-                        is LeafFormat.Branched -> format.branchRows.map { it.format }
+                        is LeafFormat.Single ->
+                            listOf(Triple(format.displayRoute, format.headsign, format.format))
+                        is LeafFormat.Branched ->
+                            format.branchRows.map { Triple(it.route, it.headsign, it.format) }
                     }.distinct()
 
-                val firstDepartureIndex = departures.size
-                upcomingTripFormats.forEach { upcomingTripFormat ->
+                upcomingTripFormats.forEach { (displayRoute, headsign, upcomingTripFormat) ->
+                    val noDeparturesRecord =
+                        NoDepartures(
+                            leaf.lineOrRoute,
+                            displayRoute,
+                            leaf.stop,
+                            leaf.direction,
+                            headsign,
+                            upcomingTripFormat,
+                        )
                     when (upcomingTripFormat) {
                         is UpcomingFormat.Disruption -> {
-                            noDepartures.add(
-                                NoDepartures(
-                                    leaf.lineOrRoute,
-                                    leaf.stop,
-                                    leaf.direction,
-                                    format,
-                                ),
-                            )
+                            noDepartures.add(noDeparturesRecord)
                         }
-                        UpcomingFormat.Loading -> {}
-
                         is UpcomingFormat.NoTrips -> {
                             if (
                                 upcomingTripFormat.noTripsFormat
                                     is UpcomingFormat.NoTripsFormat.PredictionsUnavailable
                             ) {
-                                predictionsUnavailable.add(
-                                    NoDepartures(
-                                        leaf.lineOrRoute,
-                                        leaf.stop,
-                                        leaf.direction,
-                                        format,
-                                    ),
-                                )
+                                predictionsUnavailable.add(noDeparturesRecord)
                             } else {
-                                noDepartures.add(
-                                    NoDepartures(
+                                noDepartures.add(noDeparturesRecord)
+                            }
+                        }
+                        else -> {}
+                    }
+                }
+
+                if (!format.isAllServiceDisrupted) {
+                    leaf.upcomingTrips
+                        .withFormat(
+                            now,
+                            leaf.lineOrRoute.sortRoute,
+                            leaf.context.toTripInstantDisplayContext(),
+                        )
+                        .forEach { withFormat ->
+                            withFormat.format?.let {
+                                departures.add(
+                                    Departure(
                                         leaf.lineOrRoute,
+                                        route =
+                                            globalData?.getRoute(withFormat.trip.routeId)
+                                                ?: leaf.lineOrRoute.sortRoute,
                                         leaf.stop,
                                         leaf.direction,
-                                        format,
+                                        withFormat.trip.headsign,
+                                        withFormat.format,
+                                        format.warningAlert,
                                     ),
                                 )
                             }
                         }
-                        is UpcomingFormat.Some -> {
-                            leaf.upcomingTrips
-                                .withFormat(
-                                    now,
-                                    leaf.lineOrRoute.sortRoute,
-                                    leaf.context.toTripInstantDisplayContext(),
-                                )
-                                .forEach { withFormat ->
-                                    withFormat.format?.let {
-                                        departures.add(
-                                            Departure(
-                                                leaf.lineOrRoute,
-                                                route =
-                                                    globalData?.getRoute(withFormat.trip.routeId)
-                                                        ?: leaf.lineOrRoute.sortRoute,
-                                                leaf.stop,
-                                                leaf.direction,
-                                                withFormat.trip.headsign,
-                                                withFormat.format,
-                                                upcomingTripFormat.warningAlert,
-                                            ),
-                                        )
-                                    }
-                                }
-                        }
-                    }
+                    continue
                 }
 
+                val firstDepartureIndex = departures.size
                 val lastIndex =
                     (firstDepartureIndex until departures.size).maxWithOrNull(
                         compareBy { departures[it].formatted.trip.time },

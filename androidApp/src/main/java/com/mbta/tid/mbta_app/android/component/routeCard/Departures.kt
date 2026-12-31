@@ -95,7 +95,7 @@ fun Departures(
                                 ),
                                 formatted.format,
                                 pillDecoration =
-                                    formatted.route?.let {
+                                    formatted.displayRoute?.let {
                                         PillDecoration.OnDirectionDestination(it)
                                     },
                             )
