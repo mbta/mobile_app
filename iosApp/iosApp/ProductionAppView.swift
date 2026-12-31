@@ -186,7 +186,14 @@ struct ProductionAppView: View {
     private static func initSentry() {
         if let sentryDsn = Bundle.main.object(forInfoDictionaryKey: "SENTRY_DSN_IOS") as? String {
             let sentryEnv = Bundle.main.object(forInfoDictionaryKey: "SENTRY_ENVIRONMENT") as? String ?? "debug"
-            AppSetupKt.initializeSentry(dsn: sentryDsn, environment: sentryEnv)
+            let versionName = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+            let versionCode = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+            AppSetupKt.initializeSentry(
+                dsn: sentryDsn,
+                environment: sentryEnv,
+                versionName: versionName,
+                versionCode: versionCode
+            )
         } else {
             Logger().warning("skipping sentry initialization - SENTRY_DSN_IOS not configured")
         }

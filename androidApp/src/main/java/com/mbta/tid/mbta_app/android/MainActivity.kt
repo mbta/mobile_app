@@ -79,7 +79,12 @@ class MainActivity : ComponentActivity() {
         val env = BuildConfig.SENTRY_ENVIRONMENT
 
         if (dsn.isNotEmpty() && !BuildConfig.DEBUG) {
-            initializeSentry(dsn, env.ifEmpty { "debug" })
+            initializeSentry(
+                dsn,
+                env.ifEmpty { "debug" },
+                BuildConfig.VERSION_NAME,
+                BuildConfig.VERSION_CODE.toString(),
+            )
             Log.i("MainActivity", "Sentry initialized")
         } else {
             Log.w("MainActivity", "skipping sentry initialization")
