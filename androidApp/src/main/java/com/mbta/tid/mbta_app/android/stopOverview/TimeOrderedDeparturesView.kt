@@ -2,16 +2,15 @@ package com.mbta.tid.mbta_app.android.stopOverview
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -21,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mbta.tid.mbta_app.android.R
@@ -31,7 +31,6 @@ import com.mbta.tid.mbta_app.android.component.PredictionsNotAvailableYetRow
 import com.mbta.tid.mbta_app.android.util.Typography
 import com.mbta.tid.mbta_app.android.util.modifiers.haloContainer
 import com.mbta.tid.mbta_app.model.DepartureGroupingMode
-import com.mbta.tid.mbta_app.model.LeafFormat
 import com.mbta.tid.mbta_app.model.LineOrRoute
 import com.mbta.tid.mbta_app.model.RouteStopDirection
 import com.mbta.tid.mbta_app.model.RouteStopFilter
@@ -133,49 +132,81 @@ fun LazyListScope.timeOrderedDepartureItems(
         }
     }
 
-    if (departures.noDepartures.isNotEmpty()) {
-        item(key = "no-departures-header") {
-            Text("No upcoming departures", style = Typography.headlineBold)
-        }
-        items(departures.noDepartures, key = { it.id }) { noDepartures ->
-            val routeStopPageFilters =
-                RouteStopPageFilters(
-                    noDepartures.stop.id,
-                    RouteStopFilter(noDepartures.lineOrRoute.id, noDepartures.direction.id),
-                    null,
-                )
-            val defaultRoute = noDepartures.lineOrRoute.sortRoute
-            val isFavorited = isFavorite(routeStopPageFilters.routeStopDirection) == true
-            val modifier = Modifier.clickable { openRouteStop(routeStopPageFilters) }
-            when (val format = noDepartures.format) {
-                is LeafFormat.Single ->
-                    HeadsignRowView(
-                        format.headsign ?: noDepartures.direction.destination ?: "",
-                        format.format,
-                        modifier,
-                        pillDecoration =
-                            PillDecoration.OnRow(
-                                format.route?.let { LineOrRoute.Route(it) }
-                                    ?: noDepartures.lineOrRoute,
-                                isFavorite = isFavorited,
-                            ),
+    if (departures.predictionsUnavailable.isNotEmpty() || departures.noDepartures.isNotEmpty()) {
+        item(key = "missing-departures-section") {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+                modifier =
+                    Modifier.haloContainer(2.dp).background(MaterialTheme.colorScheme.outline),
+            ) {
+                if (departures.predictionsUnavailable.isNotEmpty()) {
+                    MissingDeparturesSection(
+                        stringResource(R.string.predictions_not_available),
+                        departures.predictionsUnavailable,
+                        openRouteStop,
+                        isFavorite,
                     )
-                is LeafFormat.Branched ->
-                    format.branchRows.forEach { branch ->
-                        HeadsignRowView(
-                            branch.headsign,
-                            branch.format,
-                            modifier,
-                            pillDecoration =
-                                PillDecoration.OnRow(
-                                    branch.route?.let { LineOrRoute.Route(it) }
-                                        ?: noDepartures.lineOrRoute,
-                                    isFavorite = isFavorited,
-                                    warningAlertIconName = format.warningAlert?.iconName,
-                                ),
-                        )
-                    }
+                }
+
+                if (departures.noDepartures.isNotEmpty()) {
+                    MissingDeparturesSection(
+                        stringResource(R.string.no_upcoming_departures),
+                        departures.noDepartures,
+                        openRouteStop,
+                        isFavorite,
+                    )
+                }
             }
+        }
+    }
+}
+
+@Composable
+fun MissingDeparturesSection(
+    header: String,
+    noDepartureRows: List<TimeOrderedDepartures.NoDepartures>,
+    openRouteStop: (RouteStopPageFilters) -> Unit,
+    isFavorite: (RouteStopDirection) -> Boolean?,
+) {
+    Row(
+        modifier =
+            Modifier.fillMaxWidth()
+                .background(
+                    colorResource(R.color.fill2),
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Text(
+            header,
+            style = Typography.subheadlineSemibold,
+        )
+    }
+    noDepartureRows.forEach { noDepartures ->
+        val routeStopPageFilters =
+            RouteStopPageFilters(
+                noDepartures.stop.id,
+                RouteStopFilter(noDepartures.lineOrRoute.id, noDepartures.direction.id),
+                null,
+            )
+        val isFavorite = isFavorite(routeStopPageFilters.routeStopDirection) == true
+        NavDrilldownRow(
+            onClick = {
+                openRouteStop(routeStopPageFilters)
+            },
+            onClickLabel = stringResource(R.string.departure_tile_on_click_label),
+            modifier = Modifier.padding(vertical = 10.dp, horizontal = 16.dp),
+        ) { modifier ->
+            HeadsignRowView(
+                noDepartures.headsign ?: noDepartures.direction.destination ?: "",
+                noDepartures.format,
+                modifier,
+                pillDecoration =
+                    PillDecoration.OnRow(
+                        noDepartures.route?.let { LineOrRoute.Route(it) }
+                            ?: noDepartures.lineOrRoute,
+                        isFavorite = isFavorite,
+                    ),
+            )
         }
     }
 }

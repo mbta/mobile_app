@@ -19,6 +19,7 @@ import com.mbta.tid.mbta_app.utils.EasternTimeInstant
 public data class TimeOrderedDepartures(
     val departures: List<Departure>,
     /** Route + direction combinations at this stop with nothing to show in [departures]. */
+    val predictionsUnavailable: List<NoDepartures>,
     val noDepartures: List<NoDepartures>,
     /** Every route serving this stop, for the filter pills, with favorites sorted first. */
     val filterOptions: List<FilterOption>,
@@ -52,12 +53,14 @@ public data class TimeOrderedDepartures(
 
     public data class NoDepartures(
         val lineOrRoute: LineOrRoute,
+        val route: Route?,
         val stop: Stop,
         val direction: Direction,
+        val headsign: String?,
         /** Either a [UpcomingFormat.NoTrips] or [UpcomingFormat.Disruption] explaining why. */
-        val format: LeafFormat,
+        val format: UpcomingFormat,
     ) {
-        val id: String = "${stop.id}-${lineOrRoute.id}-${direction.id}"
+        val id: String = "${stop.id}-${lineOrRoute.id}-${direction.id}-${headsign}"
     }
 
     public data class FilterOption(val lineOrRoute: LineOrRoute, val isFavorite: Boolean)
@@ -102,27 +105,77 @@ public data class TimeOrderedDepartures(
                     .flatMap { card -> card.stopData.flatMap { it.data } }
 
             val departures = mutableListOf<Departure>()
+            val predictionsUnavailable = mutableListOf<NoDepartures>()
             val noDepartures = mutableListOf<NoDepartures>()
 
             for (leaf in leaves) {
                 val format = leaf.format(now, globalData)
-                val leafDepartures =
-                    if (leaf.hasMajorAlertsAffectingAllTrips(now)) emptyList()
-                    else leafDepartures(leaf, format.warningAlert, globalData, now)
+                val upcomingTripFormats =
+                    when (format) {
+                        is LeafFormat.Single ->
+                            listOf(Triple(format.route, format.headsign, format.format))
 
-                if (leafDepartures.isEmpty()) {
-                    noDepartures.add(
+                        is LeafFormat.Branched ->
+                            format.branchRows.map { Triple(it.route, it.headsign, it.format) }
+                    }.distinct()
+
+                upcomingTripFormats.forEach { (route, headsign, upcomingTripFormat) ->
+                    val noDeparturesRecord =
                         NoDepartures(
                             leaf.lineOrRoute,
+                            route,
                             leaf.stop,
                             leaf.direction,
-                            format,
-                        ),
-                    )
-                } else {
-                    val last = leafDepartures.maxWith(compareBy { it.formatted.trip.time })
+                            headsign,
+                            upcomingTripFormat,
+                        )
+                    when (upcomingTripFormat) {
+                        is UpcomingFormat.Disruption -> {
+                            noDepartures.add(noDeparturesRecord)
+                        }
+
+                        is UpcomingFormat.NoTrips -> {
+                            if (
+                                upcomingTripFormat.noTripsFormat
+                                    is UpcomingFormat.NoTripsFormat.PredictionsUnavailable
+                            ) {
+                                predictionsUnavailable.add(noDeparturesRecord)
+                            } else {
+                                noDepartures.add(noDeparturesRecord)
+                            }
+                        }
+
+                        else -> {}
+                    }
+                }
+
+                if (!format.isAllServiceDisrupted) {
+                    val leafDepartures =
+                        leaf.upcomingTrips
+                            .withFormat(
+                                now,
+                                leaf.lineOrRoute.sortRoute,
+                                leaf.context.toTripInstantDisplayContext(),
+                            )
+                            .mapNotNull { withFormat ->
+                                withFormat.format?.let {
+                                    Departure(
+                                        leaf.lineOrRoute,
+                                        route =
+                                            globalData?.getRoute(withFormat.trip.routeId)
+                                                ?: leaf.lineOrRoute.sortRoute,
+                                        leaf.stop,
+                                        leaf.direction,
+                                        withFormat.trip.headsign,
+                                        withFormat.format,
+                                        format.warningAlert,
+                                    )
+                                }
+                            }
+                    val last = leafDepartures.maxWithOrNull(compareBy { it.formatted.trip.time })
                     val hasLaterTrips =
-                        leaf.hasLaterTripsWithoutPredictions(last.formatted.trip.time)
+                        last?.let { leaf.hasLaterTripsWithoutPredictions(it.formatted.trip.time) }
+                            ?: false
                     leafDepartures.mapTo(departures) {
                         it.copy(showLaterPredictionsUnavailable = hasLaterTrips && it == last)
                     }
@@ -131,6 +184,7 @@ public data class TimeOrderedDepartures(
 
             return TimeOrderedDepartures(
                 deduplicateMultiRouteTrips(departures).sortedBy { it.formatted.trip },
+                predictionsUnavailable,
                 noDepartures,
                 filterOptions,
                 activeSelection,
@@ -139,7 +193,13 @@ public data class TimeOrderedDepartures(
 
         /** Convenience for testing */
         public fun empty(): TimeOrderedDepartures {
-            return TimeOrderedDepartures(emptyList(), emptyList(), emptyList(), emptySet())
+            return TimeOrderedDepartures(
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                emptySet(),
+            )
         }
 
         public fun toggledRouteFilter(
@@ -167,33 +227,6 @@ public data class TimeOrderedDepartures(
                     duplicates.firstOrNull {
                         it.lineOrRoute.containsRoute(it.formatted.trip.trip.routeId)
                     } ?: duplicates.first()
-                }
-
-        private fun leafDepartures(
-            leaf: RouteCardData.Leaf,
-            warningAlert: UpcomingFormat.WarningAlert?,
-            globalData: GlobalResponse?,
-            now: EasternTimeInstant,
-        ): List<Departure> =
-            leaf.upcomingTrips
-                .withFormat(
-                    now,
-                    leaf.lineOrRoute.sortRoute,
-                    leaf.context.toTripInstantDisplayContext(),
-                )
-                .mapNotNull { it.format }
-                .map { formatted ->
-                    Departure(
-                        lineOrRoute = leaf.lineOrRoute,
-                        route =
-                            globalData?.getRoute(formatted.trip.routeId)
-                                ?: leaf.lineOrRoute.sortRoute,
-                        stop = leaf.stop,
-                        direction = leaf.direction,
-                        headsign = formatted.trip.headsign,
-                        formatted = formatted,
-                        warningAlert = warningAlert,
-                    )
                 }
     }
 }

@@ -193,9 +193,64 @@ final class TimeOrderedDeparturesViewTests: XCTestCase {
 
         let view = try sut.inspect()
         XCTAssertNotNil(try view.find(text: "No upcoming departures"))
+        XCTAssertThrowsError(try view.find(text: "Predictions not available"))
         XCTAssertNotNil(try view.find(text: "Watertown Yard"))
         XCTAssertNotNil(try view.find(text: "3 min"))
         XCTAssertNotNil(try view.find(text: "Service ended"))
+    }
+
+    func testPredictionsUnavailableWithOtherDepartures() throws {
+        let objects = ObjectCollectionBuilder()
+        let stop = objects.stop { $0.name = "Sample Stop" }
+        let red = objects.route {
+            $0.type = .heavyRail
+            $0.longName = "Red"
+            $0.directionDestinations = ["Alewife", "Ashmont"]
+        }
+        let trip0 = objects.trip {
+            $0.routeId = red.id.idText
+            $0.directionId = 0
+            $0.headsign = "Alewife"
+        }
+        let prediction = objects.prediction {
+            $0.trip = trip0
+            $0.stopId = stop.id
+            $0.departureTime = self.now.plus(minutes: 3)
+        }
+        let upcomingTrip0 = UpcomingTrip(trip: trip0, prediction: prediction)
+        let trip1 = objects.trip {
+            $0.routeId = red.id.idText
+            $0.directionId = 1
+        }
+        let schedule = objects.schedule {
+            $0.trip = trip1
+            $0.stopId = stop.id
+            $0.departureTime = self.now.plus(minutes: 5)
+        }
+
+        let upcomingTrip1 = UpcomingTrip(trip: trip1, schedule: schedule)
+        let data = TimeOrderedDepartures.companion.build(
+            routeCards: [
+                card(stop: stop,
+                     route: red,
+                     leaves: [
+                         leaf(stop: stop, route: red, upcomingTrips: [upcomingTrip0]),
+                         leaf(stop: stop, route: red, directionId: 1, upcomingTrips: [upcomingTrip1]),
+                     ]),
+            ],
+            selectedRouteIds: [],
+            favorites: [],
+            globalData: GlobalResponse(objects: objects),
+            now: now
+        )
+        let sut = TimeOrderedDeparturesView(data: data) { _ in }
+
+        let view = try sut.inspect()
+        XCTAssertThrowsError(try view.find(text: "No upcoming departures"))
+        XCTAssertNotNil(try view.find(text: "Predictions not available"))
+        XCTAssertNotNil(try view.find(text: "Predictions unavailable"))
+        XCTAssertNotNil(try view.find(text: "Alewife"))
+        XCTAssertNotNil(try view.find(text: "3 min"))
     }
 
     func testShowsLaterPredictionsUnavailableMessage() throws {

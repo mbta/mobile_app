@@ -96,7 +96,7 @@ fun StopOverviewFilterPills(
                         is PillFilter.ByRoute -> {
                             RoutePill(
                                 filterBy.route,
-                                line = filterBy.line,
+                                line = null,
                                 type = RoutePillType.Flex,
                                 isActive = isActive,
                                 modifier = pillModifier,

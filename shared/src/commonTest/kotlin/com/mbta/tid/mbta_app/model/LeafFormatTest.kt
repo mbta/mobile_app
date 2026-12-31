@@ -185,7 +185,11 @@ class LeafFormatTest {
                 UpcomingFormat.NoTripsFormat.NoSchedulesToday,
             )) {
             val format =
-                LeafFormat.Single(route = null, headsign = null, UpcomingFormat.NoTrips(noTrips))
+                LeafFormat.Single(
+                    route = null,
+                    headsign = null,
+                    UpcomingFormat.NoTrips(noTrips),
+                )
             assertEquals(noTrips, format.noPredictionsStatus())
         }
     }
