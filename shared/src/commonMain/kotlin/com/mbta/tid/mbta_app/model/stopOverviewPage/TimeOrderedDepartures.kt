@@ -14,7 +14,6 @@ import com.mbta.tid.mbta_app.model.UpcomingFormat
 import com.mbta.tid.mbta_app.model.response.GlobalResponse
 import com.mbta.tid.mbta_app.model.withFormat
 import com.mbta.tid.mbta_app.utils.EasternTimeInstant
-import kotlin.uuid.Uuid
 
 /** All departures for all routes at a stop, in a single time-ordered list. */
 public data class TimeOrderedDepartures(
@@ -61,7 +60,7 @@ public data class TimeOrderedDepartures(
         /** Either a [UpcomingFormat.NoTrips] or [UpcomingFormat.Disruption] explaining why. */
         val format: UpcomingFormat,
     ) {
-        val id: String = "${stop.id}-${lineOrRoute.id}-${direction.id}-${Uuid.random()}"
+        val id: String = "${stop.id}-${lineOrRoute.id}-${direction.id}-${headsign}"
     }
 
     public data class FilterOption(val lineOrRoute: LineOrRoute, val isFavorite: Boolean)
