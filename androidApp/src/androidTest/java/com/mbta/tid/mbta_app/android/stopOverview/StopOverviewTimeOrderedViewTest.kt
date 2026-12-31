@@ -248,7 +248,73 @@ class StopOverviewTimeOrderedViewTest {
         composeTestRule.waitUntilExactlyOneExistsDefaultTimeout(hasText("Watertown Yard"))
         composeTestRule.onNodeWithText("3 min").assertExists()
         composeTestRule.onNodeWithText("No upcoming departures").assertExists()
+        composeTestRule.onNodeWithText("Predictions not available").assertDoesNotExist()
         composeTestRule.onNodeWithText("Service ended").assertExists()
+    }
+
+    @Test
+    fun testPredictionsUnavailableWithOtherDepartures() {
+        val trip = builder.trip { routeId = route.id.idText }
+        val schedule = builder.schedule {
+            this.trip = trip
+            stopId = stop.id
+            arrivalTime = now.plus(5.minutes)
+        }
+
+        val routeCards =
+            listOf(
+                RouteCardData(
+                    lineOrRoute,
+                    listOf(
+                        RouteCardData.RouteStopData(
+                            route,
+                            stop,
+                            listOf(
+                                leafWithDepartures,
+                                RouteCardData.Leaf(
+                                    lineOrRoute,
+                                    stop,
+                                    Direction(1, route),
+                                    emptyList(),
+                                    setOf(stop.id),
+                                    listOf(UpcomingTrip(trip, schedule = schedule)),
+                                    alertsHere = emptyList(),
+                                    allDataLoaded = true,
+                                    hasSchedulesToday = true,
+                                    subwayServiceStartTime = null,
+                                    alertsDownstream = emptyList(),
+                                    context = RouteCardData.Context.StopOverview,
+                                ),
+                            ),
+                        ),
+                    ),
+                    now,
+                ),
+            )
+
+        val vm =
+            MockStopCentricViewModel(
+                StopCentricViewModel.State(
+                    StopCentricViewModel.RouteData.StopOverview(
+                        StopOverviewPageFilters(stop.id),
+                        routeCards,
+                        TimeOrderedDepartures.build(
+                            routeCards,
+                            emptySet(),
+                            emptySet(),
+                            global,
+                            now,
+                        ),
+                    ),
+                    departureGroupingMode = DepartureGroupingMode.ByTime,
+                ),
+            )
+        setContent(vm)
+        composeTestRule.waitUntilExactlyOneExistsDefaultTimeout(hasText("Watertown Yard"))
+        composeTestRule.onNodeWithText("3 min").assertExists()
+        composeTestRule.onNodeWithText("No upcoming departures").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Predictions not available").assertExists()
+        composeTestRule.onNodeWithText("Predictions unavailable").assertExists()
     }
 
     @Test
