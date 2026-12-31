@@ -619,9 +619,8 @@ final class RouteStopDeparturesViewTests: XCTestCase {
         let alert = objects.alert { alert in
             alert.effect = .parkingClosure
             alert.summaries = [.init(summary: "Parking summary")]
-            // board makes this a general stop alert as well as a parking alert
             alert.informedEntity(
-                activities: [.board, .parkCar],
+                activities: [.parkCar],
                 directionId: nil,
                 facility: nil,
                 route: nil,

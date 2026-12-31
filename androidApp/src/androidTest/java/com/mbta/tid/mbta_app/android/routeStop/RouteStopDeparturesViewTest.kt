@@ -824,7 +824,6 @@ class RouteStopDeparturesViewTest {
             summaries = listOf(AlertSummaryEntity("Parking summary"))
             informedEntity(
                 listOf(
-                    Alert.InformedEntity.Activity.Board,
                     Alert.InformedEntity.Activity.ParkCar,
                 ),
                 stop = stop.id,
